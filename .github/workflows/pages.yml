@@ -1,0 +1,50 @@
+# Publishes only the reviewed dist artifact to https://narbehouse.github.io/bennyshub/. Select GitHub Actions in Pages
+# settings. Never add a custom domain to this repo: bennyshub.com forwards to this address from its registrar.
+# Check and publish pushes to main; allow a manual retry too.
+# No configure-pages step: the first run builds and uploads the site before Pages is turned on, so only the short
+# deploy job had to run once it was on (no gap at /bennyshub/ while the old hub folder still existed).
+name: Publish reviewed hub
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          # Match the runtime used for the submitted, reproducible Companion ZIP.
+          node-version: '22.16.0'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Verify submitted Companion ZIP
+        run: sha256sum --check submission/COMPANION-SHA256SUMS.txt
+      - run: npm run audit:release
+      - run: npm run check:pages
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy reviewed artifact
+        id: deployment
+        uses: actions/deploy-pages@v4

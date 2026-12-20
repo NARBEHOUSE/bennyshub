@@ -1,0 +1,16 @@
+# Preserve the exact bytes of the submitted Companion release across platforms.
+/LICENSE -text
+/extension/** -text
+/shared/choice-scan.js -text
+/shared/voice-manager.js -text
+/shared/scan-status-badge.js -text
+/shared/scan-status-badge.css -text
+
+/shared/data-backup.js -text
+
+# Keep pinned speech runtime bytes identical to SOURCES.json on every checkout.
+/shared/communication-vendor/** -text
+/shared/communication-fast-vendor/** -text
+
+# Preserve offline engine and font bytes verified by their source manifest.
+/shared/offline-vendor/** -text

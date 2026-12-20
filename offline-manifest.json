@@ -1,0 +1,1626 @@
+{
+  "schema": 1,
+  "version": "37a47ade58848189d9ba8ade18e209e9027a5f2e5f986dd090153af88b772d99",
+  "totalBytes": 53898957,
+  "assets": [
+    {
+      "url": "./LICENSE",
+      "revision": "9033bf35c7471ed6973419afb239ffec0cea86a46f37cd07e38d15a07d35e8d3",
+      "bytes": 1289
+    },
+    {
+      "url": "./apps/games/BENNYSAYS/index.html",
+      "revision": "3f5483ce61dea3bb64eea8aaf963e324be990554359549ac8f57ccd852647dd0",
+      "bytes": 401
+    },
+    {
+      "url": "./apps/games/BENNYSBALLISTA/editor.html",
+      "revision": "fb0c4a94f65da431daa875f0ef364ec47fb27dfd5c33b0774c5ebb8d0394cb71",
+      "bytes": 477
+    },
+    {
+      "url": "./apps/games/BENNYSBALLISTA/index.html",
+      "revision": "aa31d3a62570218568e4395e1a8b248cea0dbf3f0da6e2f923d11ecee5eba2c6",
+      "bytes": 433
+    },
+    {
+      "url": "./apps/games/BENNYSBASEBALL2/index.html",
+      "revision": "c7959e5eecd279d0a738980331f7e48c2233decdfaaf076f4f19fef5f4596d2b",
+      "bytes": 433
+    },
+    {
+      "url": "./apps/games/BENNYSBASKETBALLSHOOTER/index.html",
+      "revision": "a67504ed0110bdbfb6d7bae25bd98b32f2e1b453bc058d4243aeb2c5044c35cf",
+      "bytes": 461
+    },
+    {
+      "url": "./apps/games/BENNYSBATTLEBOATS/index.html",
+      "revision": "10471851d369f08b7495ea0cb4fe514919af10c85d05d97d4f0e4ec122de3659",
+      "bytes": 457
+    },
+    {
+      "url": "./apps/games/BENNYSBOWLING/index.html",
+      "revision": "8d2786e2fc03007b24cd68c5b53948d4e04c336d8cc207717f0e2783efe0b9a7",
+      "bytes": 427
+    },
+    {
+      "url": "./apps/games/BENNYSBUGBLASTER/index.html",
+      "revision": "f3dcd62b0444c25f1f05ebdbfa460cc13dce536a2482ca920c91453550551aad",
+      "bytes": 451
+    },
+    {
+      "url": "./apps/games/BENNYSCHESSCHECKERS/index.html",
+      "revision": "5ad49d63ca36fe1fdbb17d4e8bc9e66bb1dc7d5e5c6af940391b9da11869b58e",
+      "bytes": 477
+    },
+    {
+      "url": "./apps/games/BENNYSCONNECTFOUR/index.html",
+      "revision": "61c982d8fe30ba6c411a4d9f083bdad36526a7c27a60560994981c51f7cd6037",
+      "bytes": 457
+    },
+    {
+      "url": "./apps/games/BENNYSDICE/index.html",
+      "revision": "fc95adf38b84bffeb909280f9881a84ebbbeabff2cb0cf9eb362c298993a8e81",
+      "bytes": 409
+    },
+    {
+      "url": "./apps/games/BENNYSFISHMYSTERY/index.html",
+      "revision": "56619a7322a46d90012ee4cd435f26372626f531328858d839e700d9540c180f",
+      "bytes": 457
+    },
+    {
+      "url": "./apps/games/BENNYSFOOTBALL/art/animation-preview.html",
+      "revision": "ca29b08201ed508c98edd7c48dd1cf19ba8902fc7907ffde090c7899eaff4cd0",
+      "bytes": 537
+    },
+    {
+      "url": "./apps/games/BENNYSFOOTBALL/index.html",
+      "revision": "b16556772c2c0ad835d825b9197672dd91157a7a0f11bcdf1ee33a113b610b0f",
+      "bytes": 433
+    },
+    {
+      "url": "./apps/games/BENNYSMATCHYMATCH/editor.html",
+      "revision": "26a3394a0bd6f5d2e17c295b3e3446f91ba2861ccca4c27a2f639e17c44d3cb3",
+      "bytes": 501
+    },
+    {
+      "url": "./apps/games/BENNYSMATCHYMATCH/index.html",
+      "revision": "e755deb4b5136f814a730c34c0385677b70f3726e62373d458a7871901ac154e",
+      "bytes": 457
+    },
+    {
+      "url": "./apps/games/BENNYSMINIGOLF/index.html",
+      "revision": "e3a670dcd8325732dc8d7adf5c581e97b0f0029d817c174566afdc1c3049717d",
+      "bytes": 407
+    },
+    {
+      "url": "./apps/games/BENNYSPEGGLE/editor.html",
+      "revision": "f276ac8dd30c055b7219b0b877a20d66be10ebb84af5a96a3318b3308a569a46",
+      "bytes": 463
+    },
+    {
+      "url": "./apps/games/BENNYSPEGGLE/index.html",
+      "revision": "205727ea3f582dcb2ec9baf421f1ff54205146e2ff77fa86034f007c36e8d296",
+      "bytes": 419
+    },
+    {
+      "url": "./apps/games/BENNYSRACETRACKS/index.html",
+      "revision": "7301f38ddfc9b78a8c4094a8795fe0ad196b449a1ab1f92c31863cb779af8d45",
+      "bytes": 451
+    },
+    {
+      "url": "./apps/games/BENNYSSHOWNSOUND/editor.html",
+      "revision": "ac8a93c871f0105efe939c8a60c0469ea405e0508aa896ca5ba8ddf3b170a9e8",
+      "bytes": 501
+    },
+    {
+      "url": "./apps/games/BENNYSSHOWNSOUND/index.html",
+      "revision": "dbdd9ff4325d31e4517b21e090eff5da2eed410631eb995ba85c490c7417bfcb",
+      "bytes": 457
+    },
+    {
+      "url": "./apps/games/BENNYSSLOTMACHINE/index.html",
+      "revision": "b1bad7a70579b03124f201fa4ec5e9ef80c2863939c8ce958dcb0dcefc21fffd",
+      "bytes": 439
+    },
+    {
+      "url": "./apps/games/BENNYSSPHERESPLASH/index.html",
+      "revision": "26d0eea94422f3c43c630a0a3c2fe74f2d475dada48b10cb43efd8a937657382",
+      "bytes": 463
+    },
+    {
+      "url": "./apps/games/BENNYSTICTACTOE/index.html",
+      "revision": "023365e6bad3511b1c3a5bd41aa41bb19e7fe8eaee9f1a3914f9d4659d57f52f",
+      "bytes": 451
+    },
+    {
+      "url": "./apps/games/BENNYSWORDJUMBLE/editor.html",
+      "revision": "b391eb3e8798eba9356468634af87eb14bdbbefae363e7b40c42334f4c7314e2",
+      "bytes": 495
+    },
+    {
+      "url": "./apps/games/BENNYSWORDJUMBLE/index.html",
+      "revision": "6492f57dec2d1f9cfe3709ed9cd24c2fa1cc4aa76422b0b6158d63f0f4304ba4",
+      "bytes": 451
+    },
+    {
+      "url": "./apps/games/CHASINGRAINBOWS/index.html",
+      "revision": "3096fc12428c3d03649cca8a5391b19eecba58a1492960bdddf8ebba307ef8a1",
+      "bytes": 437
+    },
+    {
+      "url": "./apps/games/ELOUISESWORDSEARCH/editor.html",
+      "revision": "7d39f2f4d9c81f9af8b2c5dc38cd07698e93452e69be2c2989b95c6b5a9ccf8f",
+      "bytes": 507
+    },
+    {
+      "url": "./apps/games/ELOUISESWORDSEARCH/index.html",
+      "revision": "7a3d3626c1cf97eb7d574eb847b4dc14d180060ba566dfdb349f4fbd66c7cce3",
+      "bytes": 463
+    },
+    {
+      "url": "./apps/games/NARBEANIMALFRIENDS/index.html",
+      "revision": "b203ea9cdc98b4f4e3205347b9a89013d9712c26e18aaf677a2fbca5771f5291",
+      "bytes": 437
+    },
+    {
+      "url": "./apps/games/NARBEBUILDNBASH/index.html",
+      "revision": "19d759c9820b78cbded0dd7d2b45d1a95d58cc2502d01073e57a6cb4056fe18a",
+      "bytes": 425
+    },
+    {
+      "url": "./apps/games/NARBEBUILDNRIDE/index.html",
+      "revision": "5e1ac0297e84aab7f0efc03fbd9f7d5a21a44fdd021ce95e2107a0129045e027",
+      "bytes": 425
+    },
+    {
+      "url": "./apps/games/NARBEGLOWPOP/index.html",
+      "revision": "308a9f8b9f3751c3912ecc8bf3aa7045a4e313931febe7ddb71f6a16eeeef293",
+      "bytes": 389
+    },
+    {
+      "url": "./apps/games/NARBEKART/index.html",
+      "revision": "66bb2fee42534e19bc87a8ff563801d96495c3eb8e8401fe82f6351a38e22277",
+      "bytes": 407
+    },
+    {
+      "url": "./apps/games/NARBELOOPS/index.html",
+      "revision": "fffd8595f56bc50e1f31371aeba15aa5cc9ce4e9ac1cabcca6def12f0b3932ce",
+      "bytes": 407
+    },
+    {
+      "url": "./apps/games/NARBEMAGICBUTTON/index.html",
+      "revision": "40bcb856a45a87f65c5c57ca4a0dda1838ff5602fcffef28039f963d4c269e4d",
+      "bytes": 425
+    },
+    {
+      "url": "./apps/games/NARBEMINIGOLF/editor.html",
+      "revision": "4cb934f1f8b761aa45790eabc6f93cbe046094923dc5160a96177264bc44d8e1",
+      "bytes": 451
+    },
+    {
+      "url": "./apps/games/NARBEMINIGOLF/index.html",
+      "revision": "e3a670dcd8325732dc8d7adf5c581e97b0f0029d817c174566afdc1c3049717d",
+      "bytes": 407
+    },
+    {
+      "url": "./apps/games/NARBEPETPALS/index.html",
+      "revision": "f143cdb31f63b8275b143b21ecf01edb23b40da49ababc0fc9d68a3ce6f26d9c",
+      "bytes": 401
+    },
+    {
+      "url": "./apps/games/NARBEPICKLEBALL/index.html",
+      "revision": "9b47b6cc8a2b5e049aac3bc4c7db56127a2f383cf015927cd29683f306111b21",
+      "bytes": 449
+    },
+    {
+      "url": "./apps/games/NARBESPACEEXPLORER/index.html",
+      "revision": "1b6cc77c574bc40dfe5edc5379e9e727efac48e6cab5ad885fd751e338668299",
+      "bytes": 437
+    },
+    {
+      "url": "./apps/games/NARBESWITCHSONGS/index.html",
+      "revision": "cc49a6d7f26444c3f904a035c0af81b16867a8240c9a58f2e7380f1018e08eec",
+      "bytes": 425
+    },
+    {
+      "url": "./apps/games/NARBESWITCHSTORIES/index.html",
+      "revision": "2fa912bc846560f6b6ef8f01ed315f04fe25a599f626fcb3e297184cc3908f6b",
+      "bytes": 425
+    },
+    {
+      "url": "./apps/games/PICKLEBALLRALLY/index.html",
+      "revision": "083f5123f72ae212f72b410cee355d4ae9d30e3519dbdace8fdfd54052b57209",
+      "bytes": 473
+    },
+    {
+      "url": "./apps/games/ROBOTBASEBALL/index.html",
+      "revision": "ad7c2bb15f3f1abcc964cb0e190edb0c0a592cb6b5fbb9713856da536ad2f55e",
+      "bytes": 425
+    },
+    {
+      "url": "./apps/games/ROBOTFOOTBALL/index.html",
+      "revision": "d757af9978b5f665530d805c84392823b4340012c243cd68e51d334ec1e970f0",
+      "bytes": 425
+    },
+    {
+      "url": "./apps/games/TRIVIAMASTER/index.html",
+      "revision": "a0f5513e7607547debd0565ab32bab76844e57403f43e9fcbb80a1319b83491e",
+      "bytes": 419
+    },
+    {
+      "url": "./apps/games/TRIVIAMASTER/trivia%20editor/index.html",
+      "revision": "91fa62edb1d91f450f17e16309b37439c7e4e0e5760f5a984e81eca945ddd987",
+      "bytes": 523
+    },
+    {
+      "url": "./apps/games/games.json",
+      "revision": "78ad8f4b619a25d3155ad6c3868239e1bd2b6e1c9ab4e70c0a3c02c029692041",
+      "bytes": 14868
+    },
+    {
+      "url": "./apps/tools/calc/app.js",
+      "revision": "98d6e9d7f768145b334208eb3e448365bbf389579d2e10f01153c4fe13e49689",
+      "bytes": 27095
+    },
+    {
+      "url": "./apps/tools/calc/calc-engine.js",
+      "revision": "d5a536fd6792bac7b2d6026652b8a1783b9df62d0da30238086c2a44559e0ae2",
+      "bytes": 13093
+    },
+    {
+      "url": "./apps/tools/calc/index.html",
+      "revision": "0660f71a323872864fa7ecbdac13be46e5cddb3dfe3c6aa2fff32116d40bfa02",
+      "bytes": 4921
+    },
+    {
+      "url": "./apps/tools/calc/style.css",
+      "revision": "ba40e895d0b0d85ba6543fc21bec1811be9d6e5bec13a870763d08bafe2ff46a",
+      "bytes": 15812
+    },
+    {
+      "url": "./apps/tools/dayhub/app.js",
+      "revision": "f241b9da23f874adf2241323e40303ed6224de7f67578f4ef115f6d5fda619e3",
+      "bytes": 27386
+    },
+    {
+      "url": "./apps/tools/dayhub/day-services.js",
+      "revision": "7199b141d517ec8df0c593960b24d294262af19e2cf9f53063395f352ce7c75a",
+      "bytes": 672
+    },
+    {
+      "url": "./apps/tools/dayhub/index.html",
+      "revision": "57552e2d2af9a8035dc926f05ad5b499a564eb82ed218b8c7d6c7ded0f9be34b",
+      "bytes": 7354
+    },
+    {
+      "url": "./apps/tools/dayhub/style.css",
+      "revision": "7d1812bf3aefe6bab880f4f18129593a7dac0a584f5f57bdd97911f39d53cc79",
+      "bytes": 7867
+    },
+    {
+      "url": "./apps/tools/journal/app.js",
+      "revision": "278fd44e277fe457a3536b4f4ba7bcd6fa322a0ad58af0d2e647166ae976b4e4",
+      "bytes": 48764
+    },
+    {
+      "url": "./apps/tools/journal/calendar-view.js",
+      "revision": "e111dc2143277617c839408b7104a98fd6c4df24d78e813a4e347e85e048b061",
+      "bytes": 4921
+    },
+    {
+      "url": "./apps/tools/journal/entries.json",
+      "revision": "364b37738032a28a72829f4d2192b70bd9353c9ee8dddfc5b70c2785f995d6ac",
+      "bytes": 20
+    },
+    {
+      "url": "./apps/tools/journal/index.html",
+      "revision": "2c4dbfa4214f8ffcee489eee813b9b483618ce52441e33242b65e482c6f1ae48",
+      "bytes": 8938
+    },
+    {
+      "url": "./apps/tools/journal/journal-look.css",
+      "revision": "cda74ffc1edba636bc8beee70fbdb9e6ddb9bb4fa7b6802408c6a4c06ae041c6",
+      "bytes": 9925
+    },
+    {
+      "url": "./apps/tools/journal/predictions.js",
+      "revision": "58b750bc4ebefe7a222d9b18d706b546f032d236fe4f4796c1765f548e9fc012",
+      "bytes": 14129
+    },
+    {
+      "url": "./apps/tools/journal/questions.json",
+      "revision": "8f69a44cacdb5e568b52e2e8d67f8cdab0341b65906e621475394960222597b6",
+      "bytes": 15251
+    },
+    {
+      "url": "./apps/tools/journal/style.css",
+      "revision": "6f84597d8a1697c43426fd2d8fb1766e893300b4f0d3e84a743c9e9df24ede7d",
+      "bytes": 12987
+    },
+    {
+      "url": "./apps/tools/keyboard/app.js",
+      "revision": "568c874ba8b4c3f10c345f24f4e91c88e40735e08e5ff6ee263440a06f1c277a",
+      "bytes": 41887
+    },
+    {
+      "url": "./apps/tools/keyboard/index.html",
+      "revision": "769d67e42888f8f73b1663412902fbd9291a64725e03b865032c91525fc98561",
+      "bytes": 4570
+    },
+    {
+      "url": "./apps/tools/keyboard/predictions.js",
+      "revision": "97c133cd123a564cae77d0ecc3e9b54836bc45eb99d91fef80aa30f30d5577a7",
+      "bytes": 14550
+    },
+    {
+      "url": "./apps/tools/keyboard/style.css",
+      "revision": "8b771be21c9d109fd479844e24fd1870e2bd4da107b9e55a85dfc0bd1b916b02",
+      "bytes": 17786
+    },
+    {
+      "url": "./apps/tools/keyboard/web_keyboard_predictions.json",
+      "revision": "b32e4f11892ba8c5d54358fcf7a43baf7991429e921c54e4319dc7abfd9a05d0",
+      "bytes": 11284632
+    },
+    {
+      "url": "./apps/tools/phraseboard/board-choice.js",
+      "revision": "ceb43fa24fae422f012185c085e9be2d2d0de647116c0d56db8525ece335d7ef",
+      "bytes": 11522
+    },
+    {
+      "url": "./apps/tools/phraseboard/board-core.js",
+      "revision": "1c8fa1e800b998d45ae5c3c153ee14c45a952a77adb48e002c14c076516e78d0",
+      "bytes": 8337
+    },
+    {
+      "url": "./apps/tools/phraseboard/board-enhancements.css",
+      "revision": "7786a947acde46ea050c94bc7d335837cc6a22069d35a2a0ce0162ca62c0094c",
+      "bytes": 4516
+    },
+    {
+      "url": "./apps/tools/phraseboard/board-live.js",
+      "revision": "800ac71970caaafe1d3f0a107840dee35a16d1a67efaabf2774f24544689d032",
+      "bytes": 16860
+    },
+    {
+      "url": "./apps/tools/phraseboard/boards/NARBE_Default.csv",
+      "revision": "54ad122636e155d517f9b9f3dec4f4fb477d986d2bd00ac9b6cb8640b4d73acd",
+      "bytes": 41034
+    },
+    {
+      "url": "./apps/tools/phraseboard/boards/NARBE_Words.csv",
+      "revision": "8f423476102d8952c888be207664957de5b84eab73ac299c03de61831298575d",
+      "bytes": 786880
+    },
+    {
+      "url": "./apps/tools/phraseboard/boards/YouTube_Videos.csv",
+      "revision": "a681b9a78e08a402b96098ec54ce21534c6a3501cfe030e91206cfc74a495423",
+      "bytes": 262883
+    },
+    {
+      "url": "./apps/tools/phraseboard/boards/index.json",
+      "revision": "40cf25e785ba5f8fa092bbb3be94f471d8cee3ee4c8c843d3f4fcc882a74d1bb",
+      "bytes": 101
+    },
+    {
+      "url": "./apps/tools/phraseboard/boards/opensymbols-attribution.json",
+      "revision": "8d3ff82de18bab79a90fc8ef875c4ac414ce51ceeaf56897534a68cd586013d6",
+      "bytes": 2725619
+    },
+    {
+      "url": "./apps/tools/phraseboard/editor-bulk.js",
+      "revision": "3425e972601976e829b222e0786e99b2d5da2425f436f8f517955786a4f188cd",
+      "bytes": 5944
+    },
+    {
+      "url": "./apps/tools/phraseboard/editor-default-boards.js",
+      "revision": "3614d71ccf24c7e84b6881792e4e504e37a9e94b0075013dafb65ab350a066ee",
+      "bytes": 4073
+    },
+    {
+      "url": "./apps/tools/phraseboard/editor-images.js",
+      "revision": "fc0672bc0ba893024b783fd7c0faf8c26838b7863c635f28c1fcf9dbcd53c33f",
+      "bytes": 9825
+    },
+    {
+      "url": "./apps/tools/phraseboard/editor-legacy.js",
+      "revision": "651fd077aa226b14042a86142363bf1f5eabc7dd77a951c608e67b7dc3af7f98",
+      "bytes": 10030
+    },
+    {
+      "url": "./apps/tools/phraseboard/editor-map-viewport.js",
+      "revision": "67eb7d319366b6dc650fe7bcf994eb92cc3b5e57f4ee6665365f5517837cc5a7",
+      "bytes": 6672
+    },
+    {
+      "url": "./apps/tools/phraseboard/editor-map.js",
+      "revision": "74900f24196faf90557ae8d79001cc8e615d1ab5c5eddfa2f9c4f8d8ce9cd6d8",
+      "bytes": 12124
+    },
+    {
+      "url": "./apps/tools/phraseboard/editor-navigation.js",
+      "revision": "cfc8f0752ceab4bb1e429cdb51b9a61558f819d8e072ef9b77996bfdc002db63",
+      "bytes": 2584
+    },
+    {
+      "url": "./apps/tools/phraseboard/editor-predictions.js",
+      "revision": "6af18702e5b2c047c922016c3ff5682d610cf75e86a21b9fe731d4384869f850",
+      "bytes": 5542
+    },
+    {
+      "url": "./apps/tools/phraseboard/editor-search.js",
+      "revision": "d2a68f33adeea30a1188897eae3463155e7cd6b5e41926afee761783b8cf36fa",
+      "bytes": 4139
+    },
+    {
+      "url": "./apps/tools/phraseboard/editor.css",
+      "revision": "1242518743a86351b54288641043cd6cdaa95a669a515b31fb31f0c6fd86e7ad",
+      "bytes": 23920
+    },
+    {
+      "url": "./apps/tools/phraseboard/editor.js",
+      "revision": "177cd7a8925d2995be8e356841dcdb0a51bd2f4bd4356d5bf93d7d494d26d219",
+      "bytes": 22052
+    },
+    {
+      "url": "./apps/tools/phraseboard/index.html",
+      "revision": "b7609f56367e401fcc858ac729db668e712e4a0aaa113e09bab841d64788b131",
+      "bytes": 105008
+    },
+    {
+      "url": "./apps/tools/phraseboard/phrase-builder.html",
+      "revision": "8cd3581ba434322d27cbcdb8ebdec7a96e4a53ba7a8b289784c4e1ee5ae0b968",
+      "bytes": 568
+    },
+    {
+      "url": "./apps/tools/phraseboard/phrase-editor.html",
+      "revision": "348fdf6cc6a7abf2781277228d77bf69edf4087dc62775a679bf930b809c72d2",
+      "bytes": 14329
+    },
+    {
+      "url": "./apps/tools/phraseboard/prediction-data.js",
+      "revision": "9366686935c42dd60405c0e4ce33daf6047e5e2818e5301009b74cb2d6211328",
+      "bytes": 2062980
+    },
+    {
+      "url": "./apps/tools/phraseboard/prediction-engine.js",
+      "revision": "da232b681ceffcf2b7f5f0afa637effa357f02fc251ff96097219b04921629e3",
+      "bytes": 14437
+    },
+    {
+      "url": "./apps/tools/phraseboard/prediction-worker.js",
+      "revision": "621a8517e611db6018a87446fb26d8e11bfc7ab338bfa9fdfe14b497a62c2bbd",
+      "bytes": 3123
+    },
+    {
+      "url": "./apps/tools/rtc-lite/THIRD-PARTY-NOTICES.txt",
+      "revision": "ff796dbc82ac2d661381e58e90478178018c6e3091fcd317b4027280daf384d2",
+      "bytes": 3823
+    },
+    {
+      "url": "./apps/tools/rtc-lite/ai-generation.js",
+      "revision": "026a0e98e759417f94f7c2b8e773f65683b2a750fe664332207e1d000303a427",
+      "bytes": 2241
+    },
+    {
+      "url": "./apps/tools/rtc-lite/ai-worker.js",
+      "revision": "30c21c34275e0a08767d96538f1c792a4d67bbbc8191fbd201cf826e37261926",
+      "bytes": 1059
+    },
+    {
+      "url": "./apps/tools/rtc-lite/api-server.js",
+      "revision": "0bb245ad926b06726eac5c1f8f4509a815802b1f33e63f4d9d695742472f3b5e",
+      "bytes": 2573
+    },
+    {
+      "url": "./apps/tools/rtc-lite/app.js",
+      "revision": "15425db76a23faf243d3974be910dd56b2db8a352b507e69f7ea2854d08524ca",
+      "bytes": 57958
+    },
+    {
+      "url": "./apps/tools/rtc-lite/core.js",
+      "revision": "55509fd745eaa0dd9c2bef93768f88410d99d5fffe397c4923d8fa10bc671176",
+      "bytes": 16139
+    },
+    {
+      "url": "./apps/tools/rtc-lite/dictionary.js",
+      "revision": "d9670dd0f5dd76a5b3254d366cfce551db14b579a4f5fd6f1114f675333d7703",
+      "bytes": 5136
+    },
+    {
+      "url": "./apps/tools/rtc-lite/index.html",
+      "revision": "24ece2243796024c1083b5b83aa38b1c43483bb542150c0d1fe1471c337ab1b0",
+      "bytes": 40893
+    },
+    {
+      "url": "./apps/tools/rtc-lite/providers.js",
+      "revision": "1323206a9590135eddaad59bb36d33a6a1a7414c56699183ce5852b36b52fe54",
+      "bytes": 6768
+    },
+    {
+      "url": "./apps/tools/rtc-lite/speech.js",
+      "revision": "dedc24cc36ada0c5a3cd5e81932c5e6024623a6dc33ecd8ccd1805619de103c8",
+      "bytes": 14870
+    },
+    {
+      "url": "./apps/tools/rtc-lite/web-config.js",
+      "revision": "b86db69cd833a477dd1399a132ec0bfcae475391428463a7de3d8a750d01a4f4",
+      "bytes": 149
+    },
+    {
+      "url": "./apps/tools/rtc-lite/whisper-worker.js",
+      "revision": "026945de658f9cb7358c6089ccaa2adbb3f04a9074c29ab940703297b0a6da26",
+      "bytes": 1332
+    },
+    {
+      "url": "./apps/tools/streaming/app.js",
+      "revision": "45add9f776b5b2a8a36bdb2bf9743d4b1c6b249630cd8ca63c6f22aa8920934d",
+      "bytes": 85475
+    },
+    {
+      "url": "./apps/tools/streaming/collections/disney-starter.json",
+      "revision": "a921c536b06ceb7b76ce9b7918bf276d3b3a7a9d40257185968d8b80d5bf7c78",
+      "bytes": 95242
+    },
+    {
+      "url": "./apps/tools/streaming/collections/hulu-starter.json",
+      "revision": "8e8b31131b35fd90a1fcee89aed54ea61b19699d291cfeec1bdfb19f9ddf61cb",
+      "bytes": 45147
+    },
+    {
+      "url": "./apps/tools/streaming/collections/index.json",
+      "revision": "8056afd5d0e51faf841c72cfbd831047eb5f8709fd1720529c09a1673f63096d",
+      "bytes": 1926
+    },
+    {
+      "url": "./apps/tools/streaming/collections/netflix-starter.json",
+      "revision": "2cfb72901da82b17501cd999c6638757af3dd7261d918e45560afcd9f4904da4",
+      "bytes": 52998
+    },
+    {
+      "url": "./apps/tools/streaming/collections/prime-starter.json",
+      "revision": "41071907707d1ba4db5ba265a5c450e2bee7f8b1bf1955a1e66580a65cbdeac1",
+      "bytes": 15170
+    },
+    {
+      "url": "./apps/tools/streaming/collections/tubi-starter.json",
+      "revision": "270c04ad2fba1efd7446d7af74504a76f9113926d0d9321135eb0a8f35e463d3",
+      "bytes": 45467
+    },
+    {
+      "url": "./apps/tools/streaming/collections/youtube-starter.json",
+      "revision": "c2559d712b39f996a46db8211e70f2d2b190a6b634adf48045af5d70924f2e5f",
+      "bytes": 5888
+    },
+    {
+      "url": "./apps/tools/streaming/data.json",
+      "revision": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f",
+      "bytes": 4
+    },
+    {
+      "url": "./apps/tools/streaming/editor-files.js",
+      "revision": "c8101a3b6e054e7ebf8a4c00a4a2c8c8ab01d5ed8207ae290f71e6d09b5e98c6",
+      "bytes": 3144
+    },
+    {
+      "url": "./apps/tools/streaming/editor.html",
+      "revision": "d906f872c667d6d3b4899494d4c51964536a48f2c42835ad7871a543b83d7e12",
+      "bytes": 17226
+    },
+    {
+      "url": "./apps/tools/streaming/editor.js",
+      "revision": "54f9b72c8254a34782849677e4f2115d55970bb1be652c468956031b8b8ea239",
+      "bytes": 57097
+    },
+    {
+      "url": "./apps/tools/streaming/episode-editor.css",
+      "revision": "30cd80fb7ff0426fa5c2f0df3c7742572af3423d7d723fb5d29a8fe4276ea61f",
+      "bytes": 1797
+    },
+    {
+      "url": "./apps/tools/streaming/episode-editor.js",
+      "revision": "7a74cb10ab291fcd6a0d0b3d72c7e9012bcb5ea8eae2c898974750949c866cde",
+      "bytes": 9462
+    },
+    {
+      "url": "./apps/tools/streaming/episodes.json",
+      "revision": "e3566b3a06430868d71e9287dfd6c6c520a3da027aabea01951d407ee131dc2f",
+      "bytes": 4
+    },
+    {
+      "url": "./apps/tools/streaming/index.html",
+      "revision": "e35fc9dae8b44ee1d27e3f67297d1ec7bb72eb7a7cae5b7c9f2cdf4024c10400",
+      "bytes": 10012
+    },
+    {
+      "url": "./apps/tools/streaming/keyboard_integration.js",
+      "revision": "fad69e28a8e1fe424156d27d082e559a4334ca3b29f58c04105abf199b12c7f2",
+      "bytes": 15152
+    },
+    {
+      "url": "./apps/tools/streaming/library-merge.js",
+      "revision": "d0b730fd07e6d9bfc47edc7f9ea944a83d61e03f384fb81b4a4d5b75ba9d024d",
+      "bytes": 4072
+    },
+    {
+      "url": "./apps/tools/streaming/logos/crunchyroll-com.png",
+      "revision": "beaa2f87e130b8b83363dc30f9143c3712094be82f61d2c4037b91fceff86b85",
+      "bytes": 649
+    },
+    {
+      "url": "./apps/tools/streaming/logos/disneyplus-com.ico",
+      "revision": "9ed7d0dea2d3bdf1e60430939e9d99e5f8cdfec196def106c56c486b4d743e21",
+      "bytes": 9662
+    },
+    {
+      "url": "./apps/tools/streaming/logos/favicons.json",
+      "revision": "01e301b3498d2013b1acddf8abe907894dc4cb757142fd5c7dae6131f76397c3",
+      "bytes": 2153
+    },
+    {
+      "url": "./apps/tools/streaming/logos/hbomax-com.ico",
+      "revision": "7131c44a67dc6982c5f749838b776d5d077ecd38cd2f21a69605a7c689c4f841",
+      "bytes": 728362
+    },
+    {
+      "url": "./apps/tools/streaming/logos/hulu-com.png",
+      "revision": "d0f842712b25dfe7586fcc68ef05d080c88c74c3a5343e2a7825e02785bb4ced",
+      "bytes": 859
+    },
+    {
+      "url": "./apps/tools/streaming/logos/netflix-com.ico",
+      "revision": "abe8012eb65c0dc0ac3e87dcc1e60e1908ebd8f12b7c47a5df1856f7a7bb1edd",
+      "bytes": 16958
+    },
+    {
+      "url": "./apps/tools/streaming/logos/paramountplus-com.ico",
+      "revision": "2eb242f1a74415a222ad7a898a9a7b1e4b7ea1684d0aff0e7e11c660170f2081",
+      "bytes": 101524
+    },
+    {
+      "url": "./apps/tools/streaming/logos/peacocktv-com.ico",
+      "revision": "b3b4f02fbef161dd42eb378877d6a915061609cb76a0fd18a7f4efff1e8cac2d",
+      "bytes": 2187
+    },
+    {
+      "url": "./apps/tools/streaming/logos/plex-tv.png",
+      "revision": "d09114c15de6aa76983a0f9df8a8c08d830c3ea6a41d75c312823c5637143209",
+      "bytes": 511
+    },
+    {
+      "url": "./apps/tools/streaming/logos/pluto-tv.ico",
+      "revision": "139ee8b1f3487dda5e448d67896c0b31ef5d7fee837d03cce6aa25d0833b525a",
+      "bytes": 3715
+    },
+    {
+      "url": "./apps/tools/streaming/logos/primevideo-com.ico",
+      "revision": "be49c84879168dead59c66fa0777e1307bd2ab889a9600c497f64c7428bc3c81",
+      "bytes": 1150
+    },
+    {
+      "url": "./apps/tools/streaming/logos/therokuchannel-roku-com.ico",
+      "revision": "6cd5a3b5b2d59fc740509337743bf29ec70c83055101a6fbcab8992830729508",
+      "bytes": 1078
+    },
+    {
+      "url": "./apps/tools/streaming/logos/tubitv-com.png",
+      "revision": "490f6af5812e1ef2c0ec82d691bfea5561d63c82bf8939beed798813855ba1b6",
+      "bytes": 2897
+    },
+    {
+      "url": "./apps/tools/streaming/logos/tv-apple-com.png",
+      "revision": "7d57afb682fc0257e26ceb63aced547be5a84982f44c7e86d8ae8099fac4228c",
+      "bytes": 647
+    },
+    {
+      "url": "./apps/tools/streaming/logos/youtube-com.ico",
+      "revision": "8bb1d0fa43a17436d59dd546f6f74c76dc44735def7522c22d8031166db8911d",
+      "bytes": 1150
+    },
+    {
+      "url": "./apps/tools/streaming/metadata-config.js",
+      "revision": "1b6eaebbdcf67b07b373ae3e09eea2b1a2fa7c008b62d931c4471408fad15e8e",
+      "bytes": 191
+    },
+    {
+      "url": "./apps/tools/streaming/playback-links.js",
+      "revision": "666b11a3618f949878325c69dbcbc5f2782d01ee8523a3c388ed1038aebb141a",
+      "bytes": 27525
+    },
+    {
+      "url": "./apps/tools/streaming/predictions.js",
+      "revision": "a4d2fe5a1f39f31ddde1bc204da424e81011a3ce10147dfcf91066599af9f438",
+      "bytes": 4287
+    },
+    {
+      "url": "./apps/tools/streaming/quick-add.css",
+      "revision": "2a2a813ac28edcd8de168c01d3e2ada91632bc068654f6ce594f6cfa9420d5d9",
+      "bytes": 3511
+    },
+    {
+      "url": "./apps/tools/streaming/quick-add.js",
+      "revision": "a997098fc5b5304f869e1cfe11b2be49fbbd4e152bd87ac3e636bd2775a2614d",
+      "bytes": 6735
+    },
+    {
+      "url": "./apps/tools/streaming/services.js",
+      "revision": "46f9f1ce707d67822e64ef5b077b531fd35adc7f71d2d37b6d619cdfcb23b33d",
+      "bytes": 3763
+    },
+    {
+      "url": "./apps/tools/streaming/style.css",
+      "revision": "ed302a5c95873823bbac880e3d73c06d4b9c0480785c9c181bd7e1d9ce863a40",
+      "bytes": 25795
+    },
+    {
+      "url": "./apps/tools/streaming/tmdb-logo.svg",
+      "revision": "8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c",
+      "bytes": 2065
+    },
+    {
+      "url": "./apps/tools/streaming/web-streaming.js",
+      "revision": "28a21fb23a305f0f6422654a3400df202f86a16a437bddbcfd108d35b8c6f8db",
+      "bytes": 11778
+    },
+    {
+      "url": "./apps/tools/tools.json",
+      "revision": "77f3ddad07ac7190edd8bda2f4dd44b6de810648a616377d4286909eeee5d37b",
+      "bytes": 2720
+    },
+    {
+      "url": "./apps/tools/ytsearch/index.html",
+      "revision": "9edbcebbc278029a3d69c68bd6750c0396e112806c5d58b3c8758f3b773ba847",
+      "bytes": 18441
+    },
+    {
+      "url": "./apps/tools/ytsearch/js/app.js",
+      "revision": "ec18c0970080930880aa0bedbd6b5a7f7446d49b1df155a477ddbb0bb58198e0",
+      "bytes": 35455
+    },
+    {
+      "url": "./apps/tools/ytsearch/js/history.js",
+      "revision": "6e1f5c3c24b95c02c8cebc920685f60a1e5cd67d6ec45dc47a416593273832e4",
+      "bytes": 6582
+    },
+    {
+      "url": "./apps/tools/ytsearch/js/predictions.js",
+      "revision": "e74cece58cc32652497cb173529582f093bd52d07699c92c9e72cad5ccafecc6",
+      "bytes": 8844
+    },
+    {
+      "url": "./apps/tools/ytsearch/js/scanning.js",
+      "revision": "4edf93e7370c6dd8809d39a053c0023cd23dde6b1a8e0895860079a8ce265323",
+      "bytes": 8610
+    },
+    {
+      "url": "./apps/tools/ytsearch/js/search.js",
+      "revision": "fb225770e43f58612ecab063e78c21db6ebc85f93db48404097c08764162c012",
+      "bytes": 34514
+    },
+    {
+      "url": "./apps/tools/ytsearch/js/speech.js",
+      "revision": "39a427bac32f4c7e3236fb3d30ee30d54457d6f3f0ec06f4bb321561ea00700e",
+      "bytes": 4770
+    },
+    {
+      "url": "./apps/tools/ytsearch/js/startup.js",
+      "revision": "4eab5197eb7d1425beefd8c0b1426fee334ed52404a8aa2d3fd1386562016595",
+      "bytes": 4843
+    },
+    {
+      "url": "./apps/tools/ytsearch/startup.css",
+      "revision": "1f6c59b72dc903a8e3c305f1552532ebd392827cc901e9ee9a2a4ab0934cfd47",
+      "bytes": 844
+    },
+    {
+      "url": "./apps/tools/ytsearch/styles.css",
+      "revision": "6312c95ca567653bac2f5b89217241a55dd7f90f89bd5613e53d84800fee7870",
+      "bytes": 17179
+    },
+    {
+      "url": "./companion-privacy.html",
+      "revision": "813b010fff59b5c395b20586adb40777d9525277d24d7d510ab45420f221cd9a",
+      "bytes": 13070
+    },
+    {
+      "url": "./companion-setup.css",
+      "revision": "ed987a163d77152409552a66e2ea196235d988a35c330e5741290b25609d9b30",
+      "bytes": 3484
+    },
+    {
+      "url": "./data-settings.html",
+      "revision": "d83b6363bd41b4bf2193ec74b512e9a7cdcc4cfe0e0e53b36124aa41172b6cb9",
+      "bytes": 2477
+    },
+    {
+      "url": "./data-settings.js",
+      "revision": "5ce273198d14054d5fa4e0d29c374c159feff763b9f83c268d7c6404d220bfbb",
+      "bytes": 16158
+    },
+    {
+      "url": "./extension-setup.html",
+      "revision": "2fdf8a4207d70d1cf2aef404797c84d121dc9a7bde8f16779a586d36d6581dac",
+      "bytes": 9017
+    },
+    {
+      "url": "./images/BeaminBenny.png",
+      "revision": "02c1bbb86148925386d7065cc9bf70b3b6f4057aff35f82f9120f20cce410ff0",
+      "bytes": 2367894
+    },
+    {
+      "url": "./images/apple-touch-icon.png",
+      "revision": "cbb491a0a1bee3d83bbbdf1d657717ffafd1bd78a805613c9562f6123302ab63",
+      "bytes": 28681
+    },
+    {
+      "url": "./images/favicon-16.png",
+      "revision": "a8f2594cdfb5b2782060f8737c925d13c29825a002031ba26612d50e0e3bc0ee",
+      "bytes": 857
+    },
+    {
+      "url": "./images/favicon-32.png",
+      "revision": "b80ddce12fe0638ff4b5ff48a3f1352fbb527f2403ef6bfe18f1ed1522a625fe",
+      "bytes": 2443
+    },
+    {
+      "url": "./images/games/battleboats.png",
+      "revision": "38f8ffdd75e39e60d07c2ecfda9471efb74f5ef39a047ef00fcef4a4d866abae",
+      "bytes": 369958
+    },
+    {
+      "url": "./images/games/bennysays.png",
+      "revision": "e875f74f59585de579a334144dab3ce57a3214f2b6d881e3cf2dbf601961ad9b",
+      "bytes": 12694
+    },
+    {
+      "url": "./images/games/bennysballista.png",
+      "revision": "8668a20a8d1341ecdf51cd33fb8fc5003f5e6ab34939a3a662790ec0c5bc0fe3",
+      "bytes": 451351
+    },
+    {
+      "url": "./images/games/bennysbaseball.png",
+      "revision": "057ec50ddf4898c345a6c70075255fd3f7f41ca69b188b77cdf9b3b78e19e37f",
+      "bytes": 527410
+    },
+    {
+      "url": "./images/games/bennysbasketball.png",
+      "revision": "dc271b225157ba9e96c629275a0e4e9bbf85e1d4aef7b80a91620eaa5969cddd",
+      "bytes": 1141348
+    },
+    {
+      "url": "./images/games/bennysbowling.png",
+      "revision": "1719886ebb951817a5df09d8938280d030f34a836d9a29b3b6500370f8b00001",
+      "bytes": 1081194
+    },
+    {
+      "url": "./images/games/bennysbugblaster.png",
+      "revision": "6caa0a4d56ea863264e3a0ebc5835956382cace371fe96db39b92b8dab77e041",
+      "bytes": 888567
+    },
+    {
+      "url": "./images/games/bennyscheckers.png",
+      "revision": "646fd9283a36dadb00a07a97a8d45e3dbc1b91e829aeba8d454f01a0854c395a",
+      "bytes": 378242
+    },
+    {
+      "url": "./images/games/bennysdice.png",
+      "revision": "e8e0c0c10f125235d7d7c00db9eb70d5874fd2b8df98249d4e4adf223b5c522b",
+      "bytes": 51770
+    },
+    {
+      "url": "./images/games/bennysfishmystery.png",
+      "revision": "1cbae4318b2b73b701f50385148f01da3430e978add406c330e3b60369e25f36",
+      "bytes": 1397423
+    },
+    {
+      "url": "./images/games/bennysfootball.png",
+      "revision": "1d0d341097c688b7ac27c7f7ea89617ffbb3e0ff590240a5794cd21d7df41f17",
+      "bytes": 161525
+    },
+    {
+      "url": "./images/games/bennysmatchymatch.png",
+      "revision": "dbd222569eb9fcac1181a343d9ca56fd31c8fbf222cff707ba106ddef04ad909",
+      "bytes": 183617
+    },
+    {
+      "url": "./images/games/bennyspeggle.png",
+      "revision": "14bac85e6e003b79296dd3767a12fed2330072ed50ddc66fe5e7d101047c7c93",
+      "bytes": 1319840
+    },
+    {
+      "url": "./images/games/bennyspheresplash-20261017.png",
+      "revision": "4303eb66d7815623bea0c319e7efdfd7671745b2ff994f0e2d8eec994fc35ae0",
+      "bytes": 656709
+    },
+    {
+      "url": "./images/games/bennysracetrack.png",
+      "revision": "89f98e9b505a972d1b521dc1555ae78cf3371910d13a7e98899bc5628000aa82",
+      "bytes": 657139
+    },
+    {
+      "url": "./images/games/bennysslotmachine.png",
+      "revision": "31255fdb4606d17715a24e29e42075ee507a98492155f8e765ee971f190413e7",
+      "bytes": 433274
+    },
+    {
+      "url": "./images/games/bennystictactoe.png",
+      "revision": "09923b2b64e1a42e577626c4aebff1184bb3a8bac71e8deac5a0e5fbefed7b76",
+      "bytes": 227152
+    },
+    {
+      "url": "./images/games/bennyswordjumble.png",
+      "revision": "c7e4230a2e565558aaee2b7714507436120468fae3431651aed887a523c7fa22",
+      "bytes": 354906
+    },
+    {
+      "url": "./images/games/bensfoodcourt.png",
+      "revision": "f317f620a59d36dabb287c904564c1f65306d7c30ccd8aab623721f30864ffd3",
+      "bytes": 1374713
+    },
+    {
+      "url": "./images/games/chasingrainbows.png",
+      "revision": "e9c9669960c86cd3ac73b66bc97deffc2bc792db3371598c103c1c6ea5d37659",
+      "bytes": 568437
+    },
+    {
+      "url": "./images/games/connectfour.png",
+      "revision": "7cabbdef1df7dddefcf62ee704e147835bcfdf2523a36df8af13cbf2a07e1e77",
+      "bytes": 375458
+    },
+    {
+      "url": "./images/games/elouiseswordsearch.png",
+      "revision": "fc941f295ef3f82ce100fe336bab20c04dddedf9212cc4b0eb9ab929eacfd0eb",
+      "bytes": 490222
+    },
+    {
+      "url": "./images/games/glowpop.png",
+      "revision": "ab6c0e738f4601bf9d87e836288aed9c0216f596910641bb7e0b6ef14c1dc2b4",
+      "bytes": 185187
+    },
+    {
+      "url": "./images/games/narbe-pickleball-2026-10.png",
+      "revision": "0e16745b2ac0bdf1f30cb1c22bbd0ec179e6f5d5d73fe7e1ff47fa62dc888e6d",
+      "bytes": 276895
+    },
+    {
+      "url": "./images/games/narbeamazeinstories.png",
+      "revision": "b68a7a0cd417f0e309b062048c87b3a5195e914796f70774b83d328fbfb0755a",
+      "bytes": 1334655
+    },
+    {
+      "url": "./images/games/narbeanimalfriends.png",
+      "revision": "15f9fa4be7e8d65d7271684adf4ba8ca997a688cfd7fa5b77024c2e8bd002ff9",
+      "bytes": 1075350
+    },
+    {
+      "url": "./images/games/narbebuildnbash.png",
+      "revision": "344ee74e0df0fbd6db9ec49860da03f5f715666ace9c0c03556f52641e8ca70b",
+      "bytes": 516707
+    },
+    {
+      "url": "./images/games/narbebuildnride.png",
+      "revision": "f7cfebf580eadb6cf22942151fbebdb1b11a370855346df5e9e3031f8b38b989",
+      "bytes": 331149
+    },
+    {
+      "url": "./images/games/narbecolorsplash.png",
+      "revision": "bbd12f972299a6cadf7ffaca48fc2f692d8b8d96447b2263737944fb6ba391ba",
+      "bytes": 193559
+    },
+    {
+      "url": "./images/games/narbeloops-gameplay.webp",
+      "revision": "8df1d73b3a966fb8318c632747ce4a34747b223e8958e2ae99644e74bc52b8d1",
+      "bytes": 75652
+    },
+    {
+      "url": "./images/games/narbemagicbutton.png",
+      "revision": "c6b1f7acfaf058f034b38392df06527e9608b9b97f79efea954c09175c80f45f",
+      "bytes": 296815
+    },
+    {
+      "url": "./images/games/narbeminigolf.png",
+      "revision": "675a0dd0266eec956a6f4b98c0fd3cb38077836519e8e4c92ff2d68001c7f204",
+      "bytes": 1366798
+    },
+    {
+      "url": "./images/games/narbepetpals.png",
+      "revision": "a9ce2c896e9ffa8adcf1403619e946cc3cc02b7a8c1919e94cc7052b5397b32d",
+      "bytes": 39623
+    },
+    {
+      "url": "./images/games/narberacer.png",
+      "revision": "743244956c54a1e9e73032164be225c85962c1c2564c160f4c4dcfa4fd60df93",
+      "bytes": 457046
+    },
+    {
+      "url": "./images/games/narbespaceexplorer.png",
+      "revision": "c43395643170bb60bf3b0ec4dbc2a5194993d973eef00075b318001c2a8057e1",
+      "bytes": 299656
+    },
+    {
+      "url": "./images/games/narbeswitchsongs-gameplay.webp",
+      "revision": "1c8594e47366b0e9b8ababc4bfee7fbc1ea54b13949bfdc7e1b4b557dc862193",
+      "bytes": 89538
+    },
+    {
+      "url": "./images/games/robotbaseball.png",
+      "revision": "56552c38517b2d0af55c54ff436af9f28ea88c4121eeda7342a8351a43daac66",
+      "bytes": 192193
+    },
+    {
+      "url": "./images/games/robotfootball.png",
+      "revision": "85ef5213a8e376c05a956d80a49abae6c0d37f6f8e7c41d7c4d12ea011dd0a68",
+      "bytes": 724363
+    },
+    {
+      "url": "./images/games/shownsound.png",
+      "revision": "f79a3ff211ac9099c5130f206d00a9cb3728296558fdfee229292c7937dfbafd",
+      "bytes": 361279
+    },
+    {
+      "url": "./images/games/switchstories.png",
+      "revision": "0dcf06e09e0e4ba66a83b62b1e42f8a2eb129920cb756927a5afd9be84fc0b1d",
+      "bytes": 978080
+    },
+    {
+      "url": "./images/games/triviamaster.png",
+      "revision": "6b8f5f4ba9ffc99f8425295e02febf9f9526296c917a6104e6d1f6ba5af089ab",
+      "bytes": 109281
+    },
+    {
+      "url": "./images/narbefoundation.png",
+      "revision": "fe01d4c8f8c4a6ded911b9acd5869fd7a637683c6084d50bb9f02ed6b2328a0d",
+      "bytes": 119575
+    },
+    {
+      "url": "./images/og-image.png",
+      "revision": "e1b860077858aadd1fc892c796f7ad30f45d42a2d75380a55dd0c2c407c4fb32",
+      "bytes": 96437
+    },
+    {
+      "url": "./images/pwa-192.png",
+      "revision": "4e8291b638fee71dbaf291f0f75f6f6929589eb2db93cefe2302912ef9708371",
+      "bytes": 36244
+    },
+    {
+      "url": "./images/pwa-512.png",
+      "revision": "5f1b9dae661308e0342d7cc77d064e2cf24da8e62482dbbed53b53a9aa009258",
+      "bytes": 129219
+    },
+    {
+      "url": "./images/tools/calc.svg",
+      "revision": "acac0e5bea939f866ded46f26076456708eb9eb970752138e9c6333bddc39c9f",
+      "bytes": 6096
+    },
+    {
+      "url": "./images/tools/dayhub.png",
+      "revision": "af0c96669a3d58d8a56510228dc77de9096c1f5cb8661d66b28738c0c23caed2",
+      "bytes": 77118
+    },
+    {
+      "url": "./images/tools/journal.png",
+      "revision": "7a4f02d772eadfd0f95820ad4d7b4da8c1868de9680c47a286672ca37334e8b5",
+      "bytes": 13322
+    },
+    {
+      "url": "./images/tools/keyboard.png",
+      "revision": "e0f8e1a46157d4b5622545d0fb60e72b81c7a589d440410cd68995d0cc72b195",
+      "bytes": 58813
+    },
+    {
+      "url": "./images/tools/phraseboard.png",
+      "revision": "6c9882e4c6fcc09b24a3d0613f49593efdd18fae2db180dad751136da259565e",
+      "bytes": 91830
+    },
+    {
+      "url": "./images/tools/rtc-lite.png",
+      "revision": "980c79f8204d08aa317770c7aba775d1a9432a9fb79297fac1d4a040575b0f37",
+      "bytes": 73489
+    },
+    {
+      "url": "./images/tools/streaming.png",
+      "revision": "b2635235349410646d010a98beea8f401960136fda2b90f87e0005a26a211e66",
+      "bytes": 521890
+    },
+    {
+      "url": "./images/tools/ytsearch.png",
+      "revision": "c13a52d3596ee3972933774df00090b4910e3b117a08eafe17a89e2426cb5867",
+      "bytes": 88046
+    },
+    {
+      "url": "./index.html",
+      "revision": "5b4bfeedd1189d22656fab4aba33a21c98809f3b12f5b074c660fd5cf452f2f2",
+      "bytes": 145614
+    },
+    {
+      "url": "./manifest.webmanifest",
+      "revision": "d7ad05bc0e5809cd22968a51953e3168efdfaf513c6bca562d982108b476e7a0",
+      "bytes": 318
+    },
+    {
+      "url": "./pwa.js",
+      "revision": "281813fed0e18eda0006db912102584e450fb08097b007137314eb8caa589e5f",
+      "bytes": 6336
+    },
+    {
+      "url": "./setup.js",
+      "revision": "8fe736dedcc1735614cecda1b5b50fbb2756fe0ca12a56e5712b65ede34c66e9",
+      "bytes": 2029
+    },
+    {
+      "url": "./shared/app-storage.js",
+      "revision": "5970b7caa4ae597ca02b5089da9cee22d2dfbda36d0879205e49d1a943a6eade",
+      "bytes": 13661
+    },
+    {
+      "url": "./shared/byok-client.js",
+      "revision": "e0a9ea3d6239034b35bba53507fc9562d99e98250ef7fd0e1f804ef699b65ca4",
+      "bytes": 4707
+    },
+    {
+      "url": "./shared/choice-scan-adapter.js",
+      "revision": "b3116d14faa7019e0349b8dae10ee31313c81179764edd41200b0e26bf7193f6",
+      "bytes": 13289
+    },
+    {
+      "url": "./shared/choice-scan.js",
+      "revision": "5f7d8b9bbfe185b6c039a38228c31bbbde61abe828e2f11fd0f208e350034c81",
+      "bytes": 15321
+    },
+    {
+      "url": "./shared/communication-channel.js",
+      "revision": "c549f4d15dc3e9fd17a9aadcc42116e0df3a903008ccd618ca7a0cd59f6ef2f4",
+      "bytes": 5630
+    },
+    {
+      "url": "./shared/communication-companion.js",
+      "revision": "ac4a8ab30894d01c584b43f46eeedf092a84c64ae6662de9c9f74b7b2a4481e4",
+      "bytes": 2100
+    },
+    {
+      "url": "./shared/communication-fast-worker.js",
+      "revision": "018806fa43dc34935bad498fac8516b21483eaf6088d4b4c6176a6692efd5e01",
+      "bytes": 7323
+    },
+    {
+      "url": "./shared/communication-pocket-worker.js",
+      "revision": "965d1d7edfc555c7931a374072d506f34b8adb1c6a35b4f707274fc0b6ee11fc",
+      "bytes": 1892
+    },
+    {
+      "url": "./shared/communication-pocket.js",
+      "revision": "a18dbdd09ca6e536aaf832e5d7b644009f1f72a748a6efe70411d6d7bc2eb878",
+      "bytes": 14011
+    },
+    {
+      "url": "./shared/communication-settings.js",
+      "revision": "6a47a766086b2f81d647988ceb0bb033eafd77f638a9df32be909d7337935060",
+      "bytes": 8729
+    },
+    {
+      "url": "./shared/communication-speech.js",
+      "revision": "1eef073921d7bd6362c74196d9219ca87d580b26c557008d0f4fdc64f1a108a3",
+      "bytes": 16542
+    },
+    {
+      "url": "./shared/communication-voices.js",
+      "revision": "7671444e84772caf6b413d114dc7a13e288754222273258d5571ef7745731a62",
+      "bytes": 3329
+    },
+    {
+      "url": "./shared/communication-worker.js",
+      "revision": "a50074c19c69fb82ad4d624a0dfdb2fe598013188cd79493fe85d622451b469c",
+      "bytes": 6124
+    },
+    {
+      "url": "./shared/data-backup.js",
+      "revision": "e367eff8d99646338535650e71a89970ca7cefe2640815f7c7098e0f4e0eab9b",
+      "bytes": 9986
+    },
+    {
+      "url": "./shared/extension-client.js",
+      "revision": "e5d247d4d0513ce355a03ed9f07d7e9f363c86d9816d2f21ac15907352dff1ff",
+      "bytes": 3217
+    },
+    {
+      "url": "./shared/game-offline-sw.js",
+      "revision": "2fb75fc6d6e56860b95fab3792eab6efdc18d3889c338a5c6b0c4d44105c72b6",
+      "bytes": 2979
+    },
+    {
+      "url": "./shared/graphics-quality.js",
+      "revision": "460726fed487483796179e44454e3b944496ce93d0c7e6795ab25e163e160b17",
+      "bytes": 6249
+    },
+    {
+      "url": "./shared/hub-library.js",
+      "revision": "b3e7aec373001da9240c4e95c480195330d988edfa99b63fd243bf50cdc52c6f",
+      "bytes": 3039
+    },
+    {
+      "url": "./shared/hub-toggle-cycle.js",
+      "revision": "b5127be0fa54dff723e6700a5a7ffcfcf4366090e6e8322dfb5698c278ceb75a",
+      "bytes": 2104
+    },
+    {
+      "url": "./shared/ios-audio-fix.js",
+      "revision": "c35db7dbb96e2cfa928ada60d34bd3dd8b55fe25df1c70a5f8e6a9a6b9966e94",
+      "bytes": 4461
+    },
+    {
+      "url": "./shared/journal-storage.js",
+      "revision": "40066c7adcb4f083d3f9a4bad4cf6c30636c9b657cc9fb24e490fbc77c46299a",
+      "bytes": 12109
+    },
+    {
+      "url": "./shared/offline-vendor/OBJLoader-r128.js",
+      "revision": "e3c4cf3a6b061b6956e8e8d5cc360cf95da456dcced32961f859c8be6849a579",
+      "bytes": 21560
+    },
+    {
+      "url": "./shared/offline-vendor/SOURCES.json",
+      "revision": "ea5ad2938d49212d08609f19f9083e0f4210235b2c4c0659b0109a2d075a5edf",
+      "bytes": 16540
+    },
+    {
+      "url": "./shared/offline-vendor/THIRD-PARTY-NOTICES.txt",
+      "revision": "85e875540841b731d7aebe4fe8ba0624479ea5632f1b99b5e7f6fbe03ea7f1ed",
+      "bytes": 1262
+    },
+    {
+      "url": "./shared/offline-vendor/cannon-0.6.2.min.js",
+      "revision": "54e8b646e97daef2cff3c7af99fcd0fe768dc74e7d46498f68a869c7dc9dc906",
+      "bytes": 132199
+    },
+    {
+      "url": "./shared/offline-vendor/cannon-es-0.20.0.js",
+      "revision": "f0700cbd3a482954949b9d58c1b0f76dcc74767750297647a39d8c40dd63d37c",
+      "bytes": 346256
+    },
+    {
+      "url": "./shared/offline-vendor/color-thief-2.3.0.umd.js",
+      "revision": "4fd5c6dc5fa8656dc82046f9e0c5f3f52826c7bdcd10b4824319dd69637d008d",
+      "bytes": 6548
+    },
+    {
+      "url": "./shared/offline-vendor/es-module-shims-1.6.3.js",
+      "revision": "b6f6e400a37224a164181b596838dd43b0b2797a8480d4f7b61f710ebe4ab22e",
+      "bytes": 54312
+    },
+    {
+      "url": "./shared/offline-vendor/fontawesome/css/all.min.css",
+      "revision": "8d321d88cb97fdedc3189506c25de9292c6e73a60ebaab496243346c6404480e",
+      "bytes": 89220
+    },
+    {
+      "url": "./shared/offline-vendor/fontawesome/webfonts/fa-brands-400.ttf",
+      "revision": "9e122861bc5f7d6190d580b22acc5b1c3f8cdba9f495593cccd3b47d2cbfa2fd",
+      "bytes": 180148
+    },
+    {
+      "url": "./shared/offline-vendor/fontawesome/webfonts/fa-brands-400.woff2",
+      "revision": "29bc44694c394921d1f00271128a2e4cd8293516216e24eac07a73fa821fc1f5",
+      "bytes": 104544
+    },
+    {
+      "url": "./shared/offline-vendor/fontawesome/webfonts/fa-regular-400.ttf",
+      "revision": "709034805d10429d24862ad685d561808328329debdbca4f70487b508320a3ff",
+      "bytes": 60380
+    },
+    {
+      "url": "./shared/offline-vendor/fontawesome/webfonts/fa-regular-400.woff2",
+      "revision": "fa79fc4f2559112ff3dd27cf5be216d9b5f88066ceef728264f5a3a1a195fc1e",
+      "bytes": 23900
+    },
+    {
+      "url": "./shared/offline-vendor/fontawesome/webfonts/fa-solid-900.ttf",
+      "revision": "1782156bfa2054db429277b42f143298a1ce03437c05e2779ca7875112b19d3c",
+      "bytes": 303480
+    },
+    {
+      "url": "./shared/offline-vendor/fontawesome/webfonts/fa-solid-900.woff2",
+      "revision": "1b099f88c06ed0869872561c157f0ec9cbe133a0939d9ece4ee1e1f54bd4683d",
+      "bytes": 126828
+    },
+    {
+      "url": "./shared/offline-vendor/fontawesome/webfonts/fa-v4compatibility.ttf",
+      "revision": "fde941c0964fab984f6af0697b3fec92e7df384eec9941babfd3e4cbbd6211c2",
+      "bytes": 10556
+    },
+    {
+      "url": "./shared/offline-vendor/fontawesome/webfonts/fa-v4compatibility.woff2",
+      "revision": "b3abfccce275536beaaeba990e900a0c08ed2fefbabf4a8bcbb2e2ffe3f2431f",
+      "bytes": 4956
+    },
+    {
+      "url": "./shared/offline-vendor/fonts/9Bt23C1KxNDXMspQ1lPyU89-1h6ONRlW45GE5Q.ttf",
+      "revision": "daa4fc7275d21266748afad0563d8f57e075933686ca6995f06ed8619e99e9e4",
+      "bytes": 52476
+    },
+    {
+      "url": "./shared/offline-vendor/fonts/9Bt73C1KxNDXMspQ1lPyU89-1h6ONRlW45G8WbcNcw.ttf",
+      "revision": "b5d9490cf95d925a28ab7b1560e76385134c9bca6cd2d83eee1e51d8c7b1295f",
+      "bytes": 53416
+    },
+    {
+      "url": "./shared/offline-vendor/fonts/GftH7vZKsggXMf9n_J5X-A.ttf",
+      "revision": "47405193f6ef4e993e60078dd6f70c3b83e685b59ce2be07956f5119aa2d7ef6",
+      "bytes": 75864
+    },
+    {
+      "url": "./shared/offline-vendor/fonts/HTxwL3I-JCGChYJ8VI-L6OO_au7B46r2_3E.ttf",
+      "revision": "7dde307fa887fc65ff5830cfada77a7decc5dae8d3c816c9d39ba3f1af1c4ed7",
+      "bytes": 87120
+    },
+    {
+      "url": "./shared/offline-vendor/fonts/HTxwL3I-JCGChYJ8VI-L6OO_au7B47b1_3E.ttf",
+      "revision": "73bc9e17231e9073780d3c81574c7253cecd5645c93544df1a935054b39a364f",
+      "bytes": 87556
+    },
+    {
+      "url": "./shared/offline-vendor/fonts/HTxwL3I-JCGChYJ8VI-L6OO_au7B4873_3E.ttf",
+      "revision": "0d85af813fc3ed87db0c6265515689b2eef5cbaf7aab17922528dfc95a2cd73f",
+      "bytes": 86636
+    },
+    {
+      "url": "./shared/offline-vendor/fonts/JTUSjIg69CK48gW7PXooxW4.ttf",
+      "revision": "939fea723dad24504f40faadc34eeffadfbbee558754f70c3c736e13786b0ab6",
+      "bytes": 56136
+    },
+    {
+      "url": "./shared/offline-vendor/fonts/LDI2apCSOBg7S-QT7pa8FsOs.ttf",
+      "revision": "8b2fbb04ed3af38ea941d7351fc5bcf917d239d0bfb64c9bb8916510d8774495",
+      "bytes": 372568
+    },
+    {
+      "url": "./shared/offline-vendor/fonts/LDI2apCSOBg7S-QT7pasEcOs.ttf",
+      "revision": "b6b2b19ad724f2d88330cfe83bbe7a2c88f81f9d937dd94ec5c9942c87b96fd6",
+      "bytes": 356844
+    },
+    {
+      "url": "./shared/offline-vendor/fonts/LDI2apCSOBg7S-QT7pb0EMOs.ttf",
+      "revision": "7377b0a3421b01dae185fc1262ea34a45f6ba226155f531e9e72f5262b56d802",
+      "bytes": 357212
+    },
+    {
+      "url": "./shared/offline-vendor/fonts/LDI2apCSOBg7S-QT7pbYF8Os.ttf",
+      "revision": "bcffd70c330f38f97f49fbb41cad34a1628a7852c0e6d1d1418ebc162add3144",
+      "bytes": 362824
+    },
+    {
+      "url": "./shared/offline-vendor/fonts/LDIxapCSOBg7S-QT7q4A.ttf",
+      "revision": "fd30002d951c14f9ca6322601720b73ef4a9877167a241ab9498cc9039c596e9",
+      "bytes": 351464
+    },
+    {
+      "url": "./shared/offline-vendor/fonts/atkinson-jersey.css",
+      "revision": "3dd7ca9e584be899ad969a98440cb249646f15741f5efc7c849584ece07981b2",
+      "bytes": 558
+    },
+    {
+      "url": "./shared/offline-vendor/fonts/atkinson.css",
+      "revision": "d3c93f9443d96ecd4b46f96d89de9c380ef9c51e61709d84c65835a079686d77",
+      "bytes": 392
+    },
+    {
+      "url": "./shared/offline-vendor/fonts/baloo2.css",
+      "revision": "cfe137cf0bf5568e5b243d33fe638da534138646cef39056d324ffdbf04ea312",
+      "bytes": 534
+    },
+    {
+      "url": "./shared/offline-vendor/fonts/basketball.css",
+      "revision": "4be43438546d4b2d4714cd5c89fd5f2bc5a88b460f7574ce9143d61e57305a22",
+      "bytes": 726
+    },
+    {
+      "url": "./shared/offline-vendor/fonts/slotmachine.css",
+      "revision": "4144831ba321dcdf2e021283d94dc054156de2160d695b7d3c66b03c486a27bf",
+      "bytes": 1917
+    },
+    {
+      "url": "./shared/offline-vendor/fonts/wXK0E3kTposypRydzVT08TS3JnAmtdiayqpv.ttf",
+      "revision": "db932b3668b6188413fcde58993f7667371033579f131d524cfed3f83c62d7e2",
+      "bytes": 417564
+    },
+    {
+      "url": "./shared/offline-vendor/fonts/wXK0E3kTposypRydzVT08TS3JnAmtdj9yqpv.ttf",
+      "revision": "99a6754d6cc35c0dd6935077d20e569cfd73c7ecd210765c43fd67819eb6f62a",
+      "bytes": 417960
+    },
+    {
+      "url": "./shared/offline-vendor/fonts/wXK0E3kTposypRydzVT08TS3JnAmtdjEyqpv.ttf",
+      "revision": "393259b936ba314be8a928c37a7bbfde9fc09b442b6b6de5e610f093daf5ad53",
+      "bytes": 418088
+    },
+    {
+      "url": "./shared/offline-vendor/fonts/yMJMMIlzdpvBhQQL_SC3X9yhF25-T1nyGy6xpg.ttf",
+      "revision": "59c2bc6487139f1b8c5754e0cc98ea431ab4c1c1ee142d9d2433ecabe444b59a",
+      "bytes": 17752
+    },
+    {
+      "url": "./shared/offline-vendor/fonts/yMJMMIlzdpvBhQQL_SC3X9yhF25-T1nyKS6xpg.ttf",
+      "revision": "e1dd2875a4cf1711615b7bc7eb2ae8d05bef3861f87a7fdd847a78199169b458",
+      "bytes": 17800
+    },
+    {
+      "url": "./shared/offline-vendor/fonts/yMJMMIlzdpvBhQQL_SC3X9yhF25-T1ny_Cmxpg.ttf",
+      "revision": "a24fe8031eefd8451d40e31882868d768ce6bed7c3659293281b3c5c7732a952",
+      "bytes": 17708
+    },
+    {
+      "url": "./shared/offline-vendor/fonts/yMJMMIlzdpvBhQQL_SC3X9yhF25-T1nymymxpg.ttf",
+      "revision": "d900c29674397e73c06d533fbf740c9c1c6d209d49b7cd00364e7ec0b1fac278",
+      "bytes": 17768
+    },
+    {
+      "url": "./shared/offline-vendor/fonts/yMJMMIlzdpvBhQQL_SC3X9yhF25-T1nysimxpg.ttf",
+      "revision": "27cd313045d12280384256b4fba922366a4883e32ffb866b9acd62c5a859de61",
+      "bytes": 16884
+    },
+    {
+      "url": "./shared/offline-vendor/fonts/yMJMMIlzdpvBhQQL_SC3X9yhF25-T1nyxSmxpg.ttf",
+      "revision": "35733d7ccbd96f55d5efef560d2a234cb1c398aa51d3bc2eea03a51689b4f0eb",
+      "bytes": 17796
+    },
+    {
+      "url": "./shared/offline-vendor/licenses/atkinsonhyperlegible-OFL.txt",
+      "revision": "f32d22b3908fcad2c86a74000614ec22e6a7f66ea7e867e616026a27aebdc143",
+      "bytes": 4352
+    },
+    {
+      "url": "./shared/offline-vendor/licenses/baloo2-OFL.txt",
+      "revision": "ad09b05dc8bc678c9daf7c4c5f7ef1f55e5726127f4330b2e98e40b9dffcb860",
+      "bytes": 4384
+    },
+    {
+      "url": "./shared/offline-vendor/licenses/barlowcondensed-OFL.txt",
+      "revision": "186d750eb496a4c17a76385f82be6aea2ac1cf2de074a811d63786cf374ea73f",
+      "bytes": 4377
+    },
+    {
+      "url": "./shared/offline-vendor/licenses/bebasneue-OFL.txt",
+      "revision": "72082f6cb4d04be2ecf7cc7d9e1e7d73787f0af8a5a278a47cade70c16b78341",
+      "bytes": 4337
+    },
+    {
+      "url": "./shared/offline-vendor/licenses/cannon-LICENSE.txt",
+      "revision": "4714d0272f50cb21fe46fe29333c7c600d3c85b5ebd2a80f4db07e8cfccbf5b2",
+      "bytes": 1125
+    },
+    {
+      "url": "./shared/offline-vendor/licenses/cannon-es-LICENSE.txt",
+      "revision": "4714d0272f50cb21fe46fe29333c7c600d3c85b5ebd2a80f4db07e8cfccbf5b2",
+      "bytes": 1125
+    },
+    {
+      "url": "./shared/offline-vendor/licenses/color-thief-LICENSE.txt",
+      "revision": "4468f5c71227b4b4797f0f4785c8c551ea3c8a643bc6a8738a5aff7baee28b83",
+      "bytes": 1080
+    },
+    {
+      "url": "./shared/offline-vendor/licenses/es-module-shims-LICENSE.txt",
+      "revision": "1fdec1aac505eee4dc4ea920432c66d2af22dbd718cdc2d4c0dd2742b8659db2",
+      "bytes": 1095
+    },
+    {
+      "url": "./shared/offline-vendor/licenses/font-awesome-LICENSE.txt",
+      "revision": "e779748dfe75e84f974df3c7bc07f842011a100159158b0f1f49b2f2a5a515cb",
+      "bytes": 1548
+    },
+    {
+      "url": "./shared/offline-vendor/licenses/jersey10-OFL.txt",
+      "revision": "436d5836064cec796c7ddde6fb4faeabdb6f2f17443a24a30d0c38b75d13f922",
+      "bytes": 4395
+    },
+    {
+      "url": "./shared/offline-vendor/licenses/orbitron-OFL.txt",
+      "revision": "ab609b0e110d622435ff337cdf233288556e011bbf9bd0550be98846c0630819",
+      "bytes": 4426
+    },
+    {
+      "url": "./shared/offline-vendor/licenses/phaser-LICENSE.txt",
+      "revision": "7daf539dfe294d96c756418f4206aca95a282a7040137662ba4b72840eaf1e08",
+      "bytes": 1099
+    },
+    {
+      "url": "./shared/offline-vendor/licenses/rajdhani-OFL.txt",
+      "revision": "f62ef357d3a1c3d27edd35a6e1ba350e8a8d13499797964eeadefbf0b3b15d1f",
+      "bytes": 4373
+    },
+    {
+      "url": "./shared/offline-vendor/licenses/three-LICENSE.txt",
+      "revision": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d",
+      "bytes": 1081
+    },
+    {
+      "url": "./shared/offline-vendor/phaser-3.60.0.min.js",
+      "revision": "d16aca3f36470e2d1eac3a37ba708261e2a496bfad896f8c0172597df42f3455",
+      "bytes": 1158769
+    },
+    {
+      "url": "./shared/offline-vendor/three-0.150.1.module.js",
+      "revision": "02c8e18af8a24a7e55aa0d1899e68ab5923a9c5dc49964793c4bc06a0b051388",
+      "bytes": 1178963
+    },
+    {
+      "url": "./shared/offline-vendor/three-r128.min.js",
+      "revision": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2",
+      "bytes": 603445
+    },
+    {
+      "url": "./shared/offline-vendor/wood-pattern.png",
+      "revision": "acb9fe949393af7b8a14b810e25fe787f2e19613775262dbddfe1ae0db6dedeb",
+      "bytes": 113602
+    },
+    {
+      "url": "./shared/platform.js",
+      "revision": "537eb88f80dbcb015af467e7c920752172e2fc44661c8c282317bd2fe6421226",
+      "bytes": 7715
+    },
+    {
+      "url": "./shared/safe-audio.js",
+      "revision": "637acf161865e0958b0f76269d551077868ceaf4b7c56951fab50d5dd357622a",
+      "bytes": 11963
+    },
+    {
+      "url": "./shared/scan-manager.js",
+      "revision": "f941a828f7670e4176ba8ce0854ca1fefc03b4fa530a105e6eadd9a1dfa64d47",
+      "bytes": 12478
+    },
+    {
+      "url": "./shared/scan-settings.js",
+      "revision": "8918af9ec8a590c3727a3f9f8b7a3563a8fb1306a810a7374be6e06b6ea0e030",
+      "bytes": 6917
+    },
+    {
+      "url": "./shared/scan-status-badge.css",
+      "revision": "2c1b75c6bb1226287ab6c3cf3b35ae19ad5cfcbea57130d4db33ee409acafcb5",
+      "bytes": 904
+    },
+    {
+      "url": "./shared/scan-status-badge.js",
+      "revision": "2582d769af2d5f19065742a426a9067d8517e11ee68c0db4a83665cef103d7b9",
+      "bytes": 1718
+    },
+    {
+      "url": "./shared/tool-gate.js",
+      "revision": "b8f71ff8361141e7e1968c4cd211c98d616bb85dfa90458a655e5f92433a49ef",
+      "bytes": 5864
+    },
+    {
+      "url": "./shared/tutorial-modal.js",
+      "revision": "81394b32b4f690d254ff6b61e70269ee86d8e107bdef6663563f7a7f2bb0d9ec",
+      "bytes": 10789
+    },
+    {
+      "url": "./shared/usage-analytics.js",
+      "revision": "49a3b79f9ddf24c5148dad4da147654f82b28d2626d32abac49319a0cc56d5ee",
+      "bytes": 6027
+    },
+    {
+      "url": "./shared/voice-manager.js",
+      "revision": "c92737fabe993e5cb4afdacda4c32055dc0c03fe3e1e411378c297dca9c17004",
+      "bytes": 8829
+    },
+    {
+      "url": "./shared/web-data.js",
+      "revision": "7d5fd8327b345d91b2630444a6f5f456275bf0661d66b4508a889a0a6dff5106",
+      "bytes": 802
+    },
+    {
+      "url": "./shared/web-tool-ui.js",
+      "revision": "8a310d3a00c4990667047f85221943afe15f368e53d46cbb36d849703668d27a",
+      "bytes": 2480
+    },
+    {
+      "url": "./shared/web-tool.css",
+      "revision": "fb3aaf9f73a818447bb0c9f5cec593199d05c5598247dfcd0efb924591ce8d1f",
+      "bytes": 2765
+    }
+  ],
+  "excludedFeatures": [
+    "Streaming and online services",
+    "Optional AI models and downloaded voices"
+  ]
+}

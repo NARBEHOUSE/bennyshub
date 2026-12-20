@@ -1,0 +1,46 @@
+# Private runtime data must never be committed or deployed.
+**/chrome_profile/
+**/__pycache__/
+*.pyc
+*.log
+.env
+.env.*
+!.env.example
+**/*.pem
+**/*.key
+.dev.vars
+.dev.vars.*
+workers/**/.wrangler/
+workers/**/dist/
+
+# Dependencies, builds and test output.
+node_modules/
+dist/
+.test-profile/
+artifacts/
+releases/
+output/
+backups/
+playwright-report/
+test-results/
+tmp/
+*.zip
+# Old Companion test packages kept on this computer; the build makes the public one.
+/downloads/
+
+# Windows and editor clutter
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Kept on this computer, not published. GitHub holds what runs the hub, what its build and tests need, and docs
+# for other people; development notes, history, AI instructions and the tools' own local tests stay local.
+/AGENTS.md
+/CLAUDE.md
+/CHANGELOG.md
+/docs/history/
+# Holds a path on this computer (the PC Hub); copies games into ../GAMES, never needed on GitHub.
+/scripts/copy-big-game.cjs
+/apps/tools/*/tests/
+/apps/tools/rtc-lite/RTC-LITE-CONTEXT.md
+**/DESKTOP_PROMPT.txt
