@@ -2716,6 +2716,16 @@
       return true;
     }
     window.addEventListener('hashchange',companionNavigation);
+    // Fixed destination for "Open Settings" links (SwitchedGames): #settings only.
+    function settingsNavigation(){
+      if(!companionNavigationReady||location.hash!=='#settings')return false;
+      history.replaceState(null,'',location.pathname+location.search);
+      closeModal();
+      if(iframeContainer.classList.contains('active'))closeIframe();
+      showScreen('settings');
+      return true;
+    }
+    window.addEventListener('hashchange',settingsNavigation);
 
     // Initialize application
     window.addEventListener('load', async () => {
@@ -2758,7 +2768,7 @@
       hubMenusReady=true;
       syncHubMenuOwnership({fresh:true});
       companionNavigationReady=true;
-      if(!companionNavigation())announceFreshHubMenu(switchChoiceOpen ? 'How many switches do you use? 1 switch, auto scan. Or 2 switches.' : 'Use Fullscreen for the Best Experience.', ' Press spacebar to start.');
+      if(!companionNavigation()&&!settingsNavigation())announceFreshHubMenu(switchChoiceOpen ? 'How many switches do you use? 1 switch, auto scan. Or 2 switches.' : 'Use Fullscreen for the Best Experience.', ' Press spacebar to start.');
     });
 
     // Listen for messages from iframe content
