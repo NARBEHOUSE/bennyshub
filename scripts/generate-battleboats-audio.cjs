@@ -2,7 +2,7 @@
 // Original procedural PCM effects. No external assets or AudioContext required.
 // Regenerate with: node tools/generate-battleboats-audio.cjs
 const fs=require('node:fs'),path=require('node:path');
-const output=path.resolve(__dirname,'../bennys-battle-boats/audio');
+const output=path.resolve(__dirname,'../../GAMES/bennys-battle-boats/audio');
 fs.mkdirSync(output,{recursive:true});
 const rate=22050;
 let seed=97213;

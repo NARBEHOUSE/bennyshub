@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "37a47ade58848189d9ba8ade18e209e9027a5f2e5f986dd090153af88b772d99",
-  "totalBytes": 53898957,
+  "version": "cc1941586864b524ea54a5c83500d0d55ec7ba71af196cb77943e0f97c35c31c",
+  "totalBytes": 53898387,
   "assets": [
     {
       "url": "./LICENSE",
@@ -67,11 +67,6 @@
       "url": "./apps/games/BENNYSFISHMYSTERY/index.html",
       "revision": "56619a7322a46d90012ee4cd435f26372626f531328858d839e700d9540c180f",
       "bytes": 457
-    },
-    {
-      "url": "./apps/games/BENNYSFOOTBALL/art/animation-preview.html",
-      "revision": "ca29b08201ed508c98edd7c48dd1cf19ba8902fc7907ffde090c7899eaff4cd0",
-      "bytes": 537
     },
     {
       "url": "./apps/games/BENNYSFOOTBALL/index.html",
@@ -1130,8 +1125,8 @@
     },
     {
       "url": "./index.html",
-      "revision": "5b4bfeedd1189d22656fab4aba33a21c98809f3b12f5b074c660fd5cf452f2f2",
-      "bytes": 145614
+      "revision": "f3facda21df20ad6d813b00f0c3931e0667cbbc9b586d71a19226be239e85d44",
+      "bytes": 145581
     },
     {
       "url": "./manifest.webmanifest",
