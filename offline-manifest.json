@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "cc1941586864b524ea54a5c83500d0d55ec7ba71af196cb77943e0f97c35c31c",
-  "totalBytes": 53898387,
+  "version": "d2503754418d26bd14925c5b5a5197f6a7470e0d4c90d640d165efc9e0442f08",
+  "totalBytes": 54540773,
   "assets": [
     {
       "url": "./LICENSE",
@@ -250,8 +250,8 @@
     },
     {
       "url": "./apps/games/games.json",
-      "revision": "78ad8f4b619a25d3155ad6c3868239e1bd2b6e1c9ab4e70c0a3c02c029692041",
-      "bytes": 14868
+      "revision": "2b9ebaa1379f7cd81b3a759c37a62e49ef38ebccbc4a55af53b6c01c3181eb6b",
+      "bytes": 15243
     },
     {
       "url": "./apps/tools/calc/app.js",
@@ -1064,6 +1064,11 @@
       "bytes": 109281
     },
     {
+      "url": "./images/games/winterbuilder.png",
+      "revision": "fdb1ad5da2bfa31508b645a1afea4fbf4536a3c3b10d3e8c75cc1c7992af23ed",
+      "bytes": 641514
+    },
+    {
       "url": "./images/narbefoundation.png",
       "revision": "fe01d4c8f8c4a6ded911b9acd5869fd7a637683c6084d50bb9f02ed6b2328a0d",
       "bytes": 119575
@@ -1125,8 +1130,8 @@
     },
     {
       "url": "./index.html",
-      "revision": "f3facda21df20ad6d813b00f0c3931e0667cbbc9b586d71a19226be239e85d44",
-      "bytes": 145581
+      "revision": "cf605014140e125d4f974bc94b6c082504aa611426902c7bdd92f1c3cae7d55f",
+      "bytes": 146078
     },
     {
       "url": "./manifest.webmanifest",

@@ -456,6 +456,17 @@
         "Puzzle",
         "Interactive"
       ]
+    },
+    {
+      "id": "winterbuilder",
+      "title": "Winter Builder",
+      "description": "Build a snowman, gingerbread man, tree, house, reindeer or snow globe. Pick every detail or get a surprise.",
+      "path": "/winter-builder/",
+      "image": "images/games/winterbuilder.png?v=fdb1ad5da2bf",
+      "genres": [
+        "Interactive",
+        "Simulation"
+      ]
     }
   ]
 }

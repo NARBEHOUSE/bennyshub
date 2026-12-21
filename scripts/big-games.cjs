@@ -7,6 +7,12 @@
 // paths that are copied (everything else stays on the PC). exclude: PC paths never copied. keep: website-owned files
 // the copy never overwrites or removes.
 const GAMES={
+  'winter-builder':{
+    source:'WINTERBUILDER',
+    publish:['index.html','css/','js/','LICENSE'],
+    keep:['README.md','.github/','.gitignore','.gitattributes','.nojekyll','sw.js','offline.json'],
+    cacheTag:true,
+  },
   'bennys-fish-mystery':{
     source:'BENNYSFISHMYSTERY',
     publish:['index.html','lake.css','js/','images/','audio/','THIRD-PARTY-LICENSES.txt'],
