@@ -259,17 +259,6 @@
       "needsServer": true
     },
     {
-      "id": "bennysmegaslot",
-      "title": "Benny's Mega Slot",
-      "description": "A casino-style slot machine with bonus modes, lots of themes and big sound effects.",
-      "path": "/bennys-mega-slot/",
-      "image": "images/games/bennysslotmachine.png",
-      "genres": [
-        "Casino",
-        "Arcade"
-      ]
-    },
-    {
       "id": "pickleballrally",
       "title": "NARBE Robot Pickleball",
       "description": "First-person robot pickleball with aimed serves, automatic returns and slow motion. With SCSU and Lily Flack.",
@@ -300,17 +289,6 @@
       "genres": [
         "Racing",
         "Arcade"
-      ]
-    },
-    {
-      "id": "narbeanimalfriends",
-      "title": "NARBE Animal Friends",
-      "description": "Meet 60 animals at the barn, aquarium and safari. Open the doors, pick an animal or play Listen and Find.",
-      "path": "/animal-friends/",
-      "image": "images/games/narbeanimalfriends.png?v=3be723dfafc6",
-      "genres": [
-        "Interactive",
-        "Educational"
       ]
     },
     {

@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "0bd7d40dbf744ce987ea76c2d887b9d5fd2a3774189284e39151ed2baace4f5b",
-  "totalBytes": 61168667,
+  "version": "78de8f3db94cbc75a6b558fd09b61fb0a678c3549be8238aeaa57eac957ae52f",
+  "totalBytes": 61167940,
   "assets": [
     {
       "url": "./LICENSE",
@@ -255,8 +255,8 @@
     },
     {
       "url": "./apps/games/games.json",
-      "revision": "d596c0f2b7f433ded546213706ee77fb59be0968636fad548f0311086cb9948d",
-      "bytes": 15883
+      "revision": "fd3b98a8d8ba55c9d3a12f549c1a3c73d42f8442e27235622560158f5be0c41c",
+      "bytes": 15156
     },
     {
       "url": "./apps/tools/calc/app.js",

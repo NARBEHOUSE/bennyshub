@@ -549,9 +549,7 @@ The current web catalog contains **41 games**, verified against `apps/games/game
 | **Trivia Master** | Scan answers and select. Pause follows the last answer on the game screen; there is no hold-to-pause, and a long Enter press selects. Includes a quiz builder. |
 | **Benny's Dice** | Free Throw, Yarkle and Fahtzee. Scan Roll and other available actions, including Pause; Fahtzee also scans dice to keep, while Yarkle keeps scoring dice automatically. Scanning waits during rolling, initiative and CPU turns. |
 | **Benny's Bug Blaster** | Tower defence — scan placement positions and upgrades, select. Turn-paced, not twitch. |
-| **Benny's Mega Slot** | Scan Spin, bet controls, Auto Play and Pause during ordinary play. Bonus mechanics retain their own input. A spin gives an immediate audio-visual payoff. |
 | **Benny's Show n Sound** | Cause and effect: a spinning-wheel See 'n Say. Press to spin, hear the panel named. The play scan is **Spin / Pause**; New Game and Main Menu are inside the pause menu. Phaser-based. |
-| **NARBE Animal Friends** | Scan the reveal action in Peekaboo play, or animal choices in the other play modes, then select on Enter release. Pause is always last in the play scan and remains available while an animal reveal is busy. Space steps, or Auto advances for one-switch play. No score, deadline or losing. |
 | **Benny's Fish Mystery** | Choose a row, then a piece of gear in the tackle box. Hold to cast or steer. By default, press during a bite and hold to reel. In **Settings → Fishing assists & motion**, **Wait for my switch** keeps bites available and **Toggle reel** lets a press start or stop reeling. The **Options** choice opens pause and settings. Requires an internet connection on the web. |
 
 **Benny's Mini Golf (`BENNYSMINIGOLF`)** is a separate legacy direct-URL build; the catalog's NARBE Mini Golf points to `NARBEMINIGOLF` instead.
@@ -831,10 +829,8 @@ routes are:
 | Benny's Football | Pause in play calling and receiver selection. |
 | Robot Football | Playbook, receiver selection, return choices, results and the optional Choose direction movement controls. |
 | Robot Baseball | Pause in the at-bat menu (Pick a Swing, or Ready to swing in Hold to Charge), the pitch-zone choices and the frozen throw choice. The charge itself is a mechanic with no pause inside it. |
-| NARBE Animal Friends | Pause is always last in the play scan, including during reveals. |
 | Elouise's Word Search | Pause in the root row scan, after the word bank; Back returns from the later stages. |
 | Benny's Dice | Pause among the available turn controls; scanning waits during rolling, initiative and CPU turns. |
-| Benny's Mega Slot | Pause in the ordinary play scan; bonus mechanics use their own controls. |
 | Benny's Fish Mystery | **Options** at the end of world/scene scans opens pause and settings; live fishing/boat controls remain separate. |
 | NARBE Build n Bash | Pause is always in the play scan, after Build and Destroy, including while a destroyer runs. No hold route; Escape and pointer also pause. |
 | NARBE Build n Ride | Pause is always last in the play scan: riding, building, Quick Build, and while Connect lays the way home. No hold route (held Enter on Undo or Quick Build's Build repeats that choice, never pauses); Escape and pointer also pause. |
