@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "d2503754418d26bd14925c5b5a5197f6a7470e0d4c90d640d165efc9e0442f08",
-  "totalBytes": 54540773,
+  "version": "de349cfd3b8722cf0b33fc2856ee454a08170df0de5a509932724a282824f07b",
+  "totalBytes": 60676859,
   "assets": [
     {
       "url": "./LICENSE",
@@ -49,9 +49,14 @@
       "bytes": 451
     },
     {
-      "url": "./apps/games/BENNYSCHESSCHECKERS/index.html",
-      "revision": "5ad49d63ca36fe1fdbb17d4e8bc9e66bb1dc7d5e5c6af940391b9da11869b58e",
-      "bytes": 477
+      "url": "./apps/games/BENNYSCHECKERS/index.html",
+      "revision": "0a818afc52712691a7db45aa3b3a0c65b205a3de1d4f233c2c1e3f9db6fff42f",
+      "bytes": 433
+    },
+    {
+      "url": "./apps/games/BENNYSCHESS/index.html",
+      "revision": "9d6cd91791013581e3a081b734cf1ebab43c4608ae8dec42f33686b6f4333b9d",
+      "bytes": 415
     },
     {
       "url": "./apps/games/BENNYSCONNECTFOUR/index.html",
@@ -250,8 +255,8 @@
     },
     {
       "url": "./apps/games/games.json",
-      "revision": "2b9ebaa1379f7cd81b3a759c37a62e49ef38ebccbc4a55af53b6c01c3181eb6b",
-      "bytes": 15243
+      "revision": "d8658f3c6b40f46f8a86eca68979468a15baa0040e91602b4c9ccb1812b9d7bb",
+      "bytes": 15883
     },
     {
       "url": "./apps/tools/calc/app.js",
@@ -860,13 +865,13 @@
     },
     {
       "url": "./images/games/battleboats.png",
-      "revision": "38f8ffdd75e39e60d07c2ecfda9471efb74f5ef39a047ef00fcef4a4d866abae",
-      "bytes": 369958
+      "revision": "ba2c4a4523a7d2a5750b26bb8bbb50240a69b0c0609f274ac1bb511d1df84c45",
+      "bytes": 679020
     },
     {
       "url": "./images/games/bennysays.png",
-      "revision": "e875f74f59585de579a334144dab3ce57a3214f2b6d881e3cf2dbf601961ad9b",
-      "bytes": 12694
+      "revision": "1b6f196e65dae97feec8ab896e6652acc375810b4aae6c9e0a5072ea139e0dd2",
+      "bytes": 452980
     },
     {
       "url": "./images/games/bennysballista.png",
@@ -875,8 +880,8 @@
     },
     {
       "url": "./images/games/bennysbaseball.png",
-      "revision": "057ec50ddf4898c345a6c70075255fd3f7f41ca69b188b77cdf9b3b78e19e37f",
-      "bytes": 527410
+      "revision": "3809175dd53f190e8254c6ae192dd085dd973853aef06931d5122cf3fb7b88d3",
+      "bytes": 516408
     },
     {
       "url": "./images/games/bennysbasketball.png",
@@ -895,13 +900,18 @@
     },
     {
       "url": "./images/games/bennyscheckers.png",
-      "revision": "646fd9283a36dadb00a07a97a8d45e3dbc1b91e829aeba8d454f01a0854c395a",
-      "bytes": 378242
+      "revision": "01bb0b1d6ee9c142857554a007b44f74e39b55e157f4ca7fadf7bc49fa39409f",
+      "bytes": 1247392
+    },
+    {
+      "url": "./images/games/bennyschess.png",
+      "revision": "056651f28d48c466051e4aaeafd1358fba53fb27d8e25e0cd0e5076194e0d263",
+      "bytes": 1271427
     },
     {
       "url": "./images/games/bennysdice.png",
-      "revision": "e8e0c0c10f125235d7d7c00db9eb70d5874fd2b8df98249d4e4adf223b5c522b",
-      "bytes": 51770
+      "revision": "57dfb88675e92ab1f902f928a713ebe6eb83842c0e0823884988b5914eff19fa",
+      "bytes": 307678
     },
     {
       "url": "./images/games/bennysfishmystery.png",
@@ -910,13 +920,13 @@
     },
     {
       "url": "./images/games/bennysfootball.png",
-      "revision": "1d0d341097c688b7ac27c7f7ea89617ffbb3e0ff590240a5794cd21d7df41f17",
-      "bytes": 161525
+      "revision": "6887270f46e810f3a776f0697171b4b66f4785cc0c9dbabc556f33824ae2c8d1",
+      "bytes": 852879
     },
     {
       "url": "./images/games/bennysmatchymatch.png",
-      "revision": "dbd222569eb9fcac1181a343d9ca56fd31c8fbf222cff707ba106ddef04ad909",
-      "bytes": 183617
+      "revision": "648f78ff56e4da839b92df8aa72e2c6cb4f68bc35a59c75399f15f6e69ce2706",
+      "bytes": 1153858
     },
     {
       "url": "./images/games/bennyspeggle.png",
@@ -940,13 +950,13 @@
     },
     {
       "url": "./images/games/bennystictactoe.png",
-      "revision": "09923b2b64e1a42e577626c4aebff1184bb3a8bac71e8deac5a0e5fbefed7b76",
-      "bytes": 227152
+      "revision": "ab20df17bc761331a647073d938cc3f8994965b24975bf98075e279d6736a9db",
+      "bytes": 943868
     },
     {
       "url": "./images/games/bennyswordjumble.png",
-      "revision": "c7e4230a2e565558aaee2b7714507436120468fae3431651aed887a523c7fa22",
-      "bytes": 354906
+      "revision": "9aa2186bf769a48a9769db1993ff033c8f407bb3dc7f4af8451692771d025959",
+      "bytes": 326761
     },
     {
       "url": "./images/games/bensfoodcourt.png",
@@ -960,13 +970,13 @@
     },
     {
       "url": "./images/games/connectfour.png",
-      "revision": "7cabbdef1df7dddefcf62ee704e147835bcfdf2523a36df8af13cbf2a07e1e77",
-      "bytes": 375458
+      "revision": "caf1a03e4f837ca51faa7b2a292071f2c7e1c0f70b3b0a2c113e26886e880ec8",
+      "bytes": 594804
     },
     {
       "url": "./images/games/elouiseswordsearch.png",
-      "revision": "fc941f295ef3f82ce100fe336bab20c04dddedf9212cc4b0eb9ab929eacfd0eb",
-      "bytes": 490222
+      "revision": "2f654d9a454cf95235159dc65a83d047ef9c44f04c7493ded40948268cf66bd9",
+      "bytes": 710843
     },
     {
       "url": "./images/games/glowpop.png",
@@ -985,13 +995,13 @@
     },
     {
       "url": "./images/games/narbeanimalfriends.png",
-      "revision": "15f9fa4be7e8d65d7271684adf4ba8ca997a688cfd7fa5b77024c2e8bd002ff9",
-      "bytes": 1075350
+      "revision": "3be723dfafc6811e5e7ff913a3d1579768844912847fe092c46263aeeba31232",
+      "bytes": 190065
     },
     {
       "url": "./images/games/narbebuildnbash.png",
-      "revision": "344ee74e0df0fbd6db9ec49860da03f5f715666ace9c0c03556f52641e8ca70b",
-      "bytes": 516707
+      "revision": "efa6c7e5020d56894b7b69a7ff9eaca0f3c3fee59b13ba4d652d5c2acc459a88",
+      "bytes": 207729
     },
     {
       "url": "./images/games/narbebuildnride.png",
@@ -1050,8 +1060,8 @@
     },
     {
       "url": "./images/games/shownsound.png",
-      "revision": "f79a3ff211ac9099c5130f206d00a9cb3728296558fdfee229292c7937dfbafd",
-      "bytes": 361279
+      "revision": "cad2fcf9f77b5c84c5535f1aa18b08a98e455201640ccfb21b098ba0c0f3047d",
+      "bytes": 638250
     },
     {
       "url": "./images/games/switchstories.png",
@@ -1060,8 +1070,8 @@
     },
     {
       "url": "./images/games/triviamaster.png",
-      "revision": "6b8f5f4ba9ffc99f8425295e02febf9f9526296c917a6104e6d1f6ba5af089ab",
-      "bytes": 109281
+      "revision": "e9f653a237d8a50b331636a81c592697d196b5657f4dba24b041082301ee0d25",
+      "bytes": 1130769
     },
     {
       "url": "./images/games/winterbuilder.png",
@@ -1152,6 +1162,31 @@
       "url": "./shared/app-storage.js",
       "revision": "5970b7caa4ae597ca02b5089da9cee22d2dfbda36d0879205e49d1a943a6eade",
       "bytes": 13661
+    },
+    {
+      "url": "./shared/board-duo/art.js",
+      "revision": "b2e0c7068c75abb412c396e4091c803ba2e59b57fbd5466269758a48a3880222",
+      "bytes": 7684
+    },
+    {
+      "url": "./shared/board-duo/scan-access.js",
+      "revision": "9697145e7e30b5f5133f7adf74992f8b899eb962426cafbb3fcd784bb300d101",
+      "bytes": 3892
+    },
+    {
+      "url": "./shared/board-duo/scene.js",
+      "revision": "25e80728d8599b93caacd2e747ce3e76b000e1783dfa875b1f02da5be224225b",
+      "bytes": 8796
+    },
+    {
+      "url": "./shared/board-duo/script.js",
+      "revision": "c10abf3c76e931061085904ac3fb907dccd058c431d0477102277e4161b370d0",
+      "bytes": 31666
+    },
+    {
+      "url": "./shared/board-duo/style.css",
+      "revision": "9b91ff575b48b14eed6e82438e8a78b33d24c7b0132be215135e06924a80ef8c",
+      "bytes": 11734
     },
     {
       "url": "./shared/byok-client.js",
@@ -1582,6 +1617,31 @@
       "url": "./shared/scan-status-badge.js",
       "revision": "2582d769af2d5f19065742a426a9067d8517e11ee68c0db4a83665cef103d7b9",
       "bytes": 1718
+    },
+    {
+      "url": "./shared/sports-art.js",
+      "revision": "764fe417346b313cc01898249a6708294c0eee43e42a5dc900cc8cfd8ff87e10",
+      "bytes": 11330
+    },
+    {
+      "url": "./shared/sports-menu.css",
+      "revision": "0e5f11f07825b61df69a7bc23fef5b01c6b262bf7f3b982a5298e361b513626c",
+      "bytes": 9361
+    },
+    {
+      "url": "./shared/sports-menu.js",
+      "revision": "72d68c226591d24ec2ece1e980d9062c3faa8a5716f0084283ab3469fb8108b1",
+      "bytes": 10129
+    },
+    {
+      "url": "./shared/sports-portrait.css",
+      "revision": "2f0a3a0fa5044737def6a0324e0d9d50e14ca63341893822dbbd1e1e9bd78eb7",
+      "bytes": 5202
+    },
+    {
+      "url": "./shared/sports-portrait.js",
+      "revision": "e555dfabba14054da6f2d3a6c69803090d5ff4f0aafe44e62fbb377ba6d59d3a",
+      "bytes": 6121
     },
     {
       "url": "./shared/tool-gate.js",

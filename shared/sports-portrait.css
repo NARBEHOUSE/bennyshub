@@ -1,0 +1,134 @@
+/* Place touch targets in unused space only. Leave Phaser's field and pointer
+   coordinates alone, including portrait tablets and mid-play orientation changes. */
+.sports-portrait {display:none}
+@media (orientation:portrait) {
+    .sports-portrait {
+        --accent:#339bff;
+        --panel:#071c3a;
+        --ink:#102340;
+        display:block;
+        z-index:12;
+        position:fixed;
+        inset:0;
+        pointer-events:none;
+        color:#fff;
+        text-align:center;
+        user-select:none;
+        font:650 clamp(15px,4.3vw,28px)/1.2 'Segoe UI',Arial,sans-serif;
+    }
+    [data-sport=baseball] .sports-portrait {--accent:#ef4967}
+    [data-colorblind=deuteranopia] .sports-portrait {filter:url(#cb-deuteranopia)}
+    [data-colorblind=protanopia] .sports-portrait {filter:url(#cb-protanopia)}
+    [data-colorblind=tritanopia] .sports-portrait {filter:url(#cb-tritanopia)}
+    .sports-portrait header {
+        position:absolute;
+        inset:0 0 auto;
+        display:flex;
+        flex-direction:column;
+        align-items:center;
+        justify-content:center;
+        overflow:hidden;
+        gap:min(1.4vh,2.5vw);
+        padding:env(safe-area-inset-top) 5% 0;
+        background:
+            linear-gradient(110deg,transparent 9%,#ffffff05 9% 11%,transparent 11% 90%,#ffffff05 90% 92%,transparent 92%),
+            radial-gradient(ellipse at top,#173f70,transparent 85%),
+            var(--panel);
+        border-bottom:3px solid var(--accent);
+    }
+    .sports-portrait h2 {
+        max-width:100%;
+        font:900 clamp(14px,min(4.1vw,2.3vh),28px)/1.18 'Segoe UI',Arial,sans-serif;
+        text-transform:uppercase;
+        letter-spacing:.035em;
+        color:#aeebff;
+    }
+    .sports-portrait h2::before,.sports-portrait h2::after {
+        content:'';
+        display:inline-block;
+        width:1.45em;
+        height:.2em;
+        background:var(--accent);
+        margin:0 .55em;
+        vertical-align:middle;
+        transform:skew(-18deg);
+    }
+    .sports-portrait strong {
+        font:italic 900 clamp(22px,min(8.4vw,5.3vh),48px)/1.1 'Arial Black',Arial,sans-serif;
+        text-transform:uppercase;
+        color:#ffdc59;
+        text-shadow:0 .08em #03142a;
+        overflow-wrap:anywhere;
+    }
+    .sports-portrait strong.long {font-size:clamp(18px,min(5.3vw,3.7vh),34px)}
+    .sports-portrait p {font-size:clamp(15px,min(4.1vw,2.7vh),23px);max-width:34em}
+    .sports-touch-choices {
+        pointer-events:auto;
+        position:absolute;
+        inset:auto 0 0;
+        display:grid;
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:clamp(9px,1.3vh,16px);
+        align-content:safe center;
+        padding:12px max(12px,4vw) max(14px,env(safe-area-inset-bottom));
+        overflow-y:auto;
+        overscroll-behavior:contain;
+        scrollbar-color:#83b2df var(--panel);
+        border-top:3px solid var(--accent);
+        background:linear-gradient(175deg,#102f58,var(--panel) 68%);
+    }
+    .sports-touch-choices button {
+        min-height:clamp(48px,7.8vh,94px);
+        min-width:0;
+        border:2px solid #83b2df;
+        border-radius:13px;
+        color:#fff;
+        background:linear-gradient(160deg,#245384,#0e264c);
+        box-shadow:0 4px 0 #020f23;
+        font:inherit;
+        padding:.4em .25em;
+        overflow-wrap:anywhere;
+        cursor:pointer;
+        touch-action:manipulation;
+    }
+    .sports-touch-choices button:only-child,
+    .sports-touch-choices button:last-child:nth-child(odd),
+    .sports-touch-choices button:nth-last-child(2):first-child,
+    .sports-touch-choices button:nth-child(2):last-child {grid-column:1/-1}
+    .sports-touch-choices button small {
+        display:block;
+        font-weight:600;
+        margin-top:3px;
+        font-size:clamp(12px,3.3vw,21px);
+        color:#c7edff;
+    }
+    .sports-touch-choices button.risky small {color:#ffce9f}
+    .sports-touch-choices button[data-play-choice=pause i]::before {
+        content:'';
+        display:inline-block;
+        width:.21em;
+        height:.69em;
+        border-inline:.22em solid currentColor;
+        margin-right:.5em;
+    }
+    .sports-touch-choices button.current, .sports-touch-choices button:active {
+        color:var(--ink);
+        border-color:white;
+        background:linear-gradient(#fff096,#ffca2c);
+        box-shadow:0 4px 0 #050f1e,0 0 0 2px #ffcf35;
+    }
+    .sports-touch-choices button:is(.current,:active) small {color:inherit}
+    .sports-touch-choices button:focus-visible {outline:3px solid white;outline-offset:3px}
+    .sports-touch-choices button.braked {outline:3px dotted white;outline-offset:4px}
+    .sports-touch-choices:has(button:nth-child(7)) button {min-height:48px;font-size:.92em}
+    .sports-portrait.contrast :is(header,.sports-touch-choices,button:not(.current)) {
+        background:black;
+        border-color:white;
+    }
+}
+@media (orientation:portrait) and (min-aspect-ratio: 3/4) {
+    .sports-portrait p {display:none}
+    .sports-touch-choices button {min-height:48px}
+    .sports-touch-choices:has(button:nth-child(5)) {grid-template-columns:repeat(3,minmax(0,1fr))}
+    .sports-touch-choices:has(button:nth-child(5)) button:last-child {grid-column:auto}
+}

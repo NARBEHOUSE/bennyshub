@@ -69,7 +69,7 @@ const MOVED={
   'bennys-ballista':'BENNYSBALLISTA','benny-says':'BENNYSAYS','bennys-baseball':'BENNYSBASEBALL2',
   'bennys-basketball':'BENNYSBASKETBALLSHOOTER','bennys-football':'BENNYSFOOTBALL','robot-football':'ROBOTFOOTBALL',
   'robot-baseball':'ROBOTBASEBALL','bennys-battle-boats':'BENNYSBATTLEBOATS','bennys-bowling':'BENNYSBOWLING',
-  'bennys-bug-blaster':'BENNYSBUGBLASTER','bennys-chess-checkers':'BENNYSCHESSCHECKERS',
+  'bennys-bug-blaster':'BENNYSBUGBLASTER','bennys-chess':'BENNYSCHESS','bennys-checkers':'BENNYSCHECKERS',
   'bennys-connect-four':'BENNYSCONNECTFOUR','bennys-matchy-match':'BENNYSMATCHYMATCH','bennys-p3gl':'BENNYSPEGGLE',
   'bennys-tic-tac-toe':'BENNYSTICTACTOE','bennys-dice':'BENNYSDICE','bennys-word-jumble':'BENNYSWORDJUMBLE',
   'elouises-word-search':'ELOUISESWORDSEARCH','trivia-master':'TRIVIAMASTER','bennys-mega-slot':'BENNYSSLOTMACHINE',

@@ -4,7 +4,7 @@ const {chromium}=require('@playwright/test');
 const fs=require('node:fs/promises'),path=require('node:path'),assert=require('node:assert/strict'),crypto=require('node:crypto');
 const out=path.resolve('artifacts/scan-outline-only/classic');
 const dependencies=path.resolve('artifacts/scan-completion-classic/dependencies');
-const apps=['BENNYSAYS','BENNYSBASKETBALLSHOOTER','BENNYSBATTLEBOATS','BENNYSBUGBLASTER','BENNYSCHESSCHECKERS','BENNYSCONNECTFOUR','BENNYSMATCHYMATCH','BENNYSTICTACTOE','BENNYSDICE','BENNYSWORDJUMBLE','ELOUISESWORDSEARCH','TRIVIAMASTER','BENNYSSLOTMACHINE'];
+const apps=['BENNYSAYS','BENNYSBASKETBALLSHOOTER','BENNYSBATTLEBOATS','BENNYSBUGBLASTER','BENNYSCHESS','BENNYSCHECKERS','BENNYSCONNECTFOUR','BENNYSMATCHYMATCH','BENNYSTICTACTOE','BENNYSDICE','BENNYSWORDJUMBLE','ELOUISESWORDSEARCH','TRIVIAMASTER','BENNYSSLOTMACHINE'];
 const assets={'https://unpkg.com/three@0.150.1/build/three.module.js':'three-0.150.1.module.js','https://unpkg.com/cannon-es@0.20.0/dist/cannon-es.js':'cannon-es-0.20.0.js','https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js':'three-r128.min.js','https://cdnjs.cloudflare.com/ajax/libs/cannon.js/0.6.2/cannon.min.js':'cannon-0.6.2.min.js','https://unpkg.com/three@0.128.0/examples/js/loaders/OBJLoader.js':'OBJLoader-0.128.0.js'};
 const report={checks:[],errors:[]};let browser,page;
 (async()=>{

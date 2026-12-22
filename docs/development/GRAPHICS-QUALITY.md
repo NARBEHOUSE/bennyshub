@@ -16,7 +16,7 @@ Saved Lightweight choices migrate to Low. Basketball/P3GL's earlier explicit Hig
 
 ## Profiles
 
-All twelve Three.js games cap the internal renderer at **921,600 pixels (1280 × 720)** with its own aspect ratio and at most pixel ratio 1 in Low. Low remains bounded on every render/resize path. HTML menus, scan highlights and HUD text keep their normal CSS resolution. Resolution is recomputed on resize, including split-screen Racer's total canvas. Gameplay geometry, simulation steps, seeds, targets and picking coordinates are unchanged.
+Three.js games cap the internal renderer at **921,600 pixels (1280 × 720)** with its own aspect ratio and at most pixel ratio 1 in Low. Low remains bounded on every render/resize path. HTML menus, scan highlights and HUD text keep their normal CSS resolution. Resolution is recomputed on resize, including split-screen Racer's total canvas. Gameplay geometry, simulation steps, seeds, targets and picking coordinates are unchanged.
 
 | Game / public ID | Additional Low changes |
 | --- | --- |
@@ -51,7 +51,8 @@ The 16 other games were assessed from their entry points/render loops:
 - Bug Blaster and legacy Benny's Mini Golf draw 2D canvases with essential gameplay feedback; legacy Mini Golf already uses a 1280×720 design resolution. Brief celebrations and glow effects are not a measured sustained bottleneck. Keep these profiles unchanged.
 - Slot Machine uses HTML/CSS reels, a bounded 30–250-particle celebration burst and 2D overlay that stops drawing when empty. No measured sustained graphics bottleneck; no profile introduced. Any later particle reduction must preserve random-number consumption so spin outcomes remain unaffected.
 - Original Pickleball Rally is the inexpensive preserved 2D game, separate from NARBE Pickleball. No selector added.
-- Battleboats, Chess/Checkers, Connect Four, Tic Tac Toe, Benny Says, Matchy Match, Word Jumble, Elouise's Word Search and Trivia Master use board/card/image/DOM interfaces or brief feedback effects. Keep normal text, images and feedback. No nonfunctional selectors added.
+- Tic Tac Toe, Connect Four, Chess, Checkers and Battle Boats each offer an Immersive board and a saved Classic view. Chess, Checkers and Tic Tac Toe inherit Hub graphics quality for their WebGL boards and retain HTML controls. Physical device checks are pending.
+- Benny Says, Matchy Match, Word Jumble, Elouise's Word Search and Trivia Master keep their text, images and feedback in a single presentation.
 
 These audit judgments are not hardware performance guarantees; measure a suspected 2D bottleneck before adding a profile.
 
