@@ -417,7 +417,7 @@
       "description": "Run a mall food court: customers order, and you make each order one step at a time. Earn stars to open new restaurants.",
       "path": "/bens-food-court/",
       "onlineOnly": true,
-      "image": "images/games/bensfoodcourt.png?v=f317f620a59d",
+      "image": "images/games/bensfoodcourt.png?v=61819c36f651",
       "genres": [
         "Simulation",
         "Interactive"

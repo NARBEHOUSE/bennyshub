@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "d0551f3de4281287a9d7889b711fca58161055418e18a02471ec86c22100b9df",
-  "totalBytes": 61178781,
+  "version": "a80e6b8eee859783f2d74de436daf84cda2b5d2560e01fb2cf1a258ac056b701",
+  "totalBytes": 61090562,
   "assets": [
     {
       "url": "./LICENSE",
@@ -255,7 +255,7 @@
     },
     {
       "url": "./apps/games/games.json",
-      "revision": "4a0daee13cb1bcf3a7eb529ccf0f2bfaa6d2baa4e9b02c10b3ee6aafc1e545d2",
+      "revision": "adc758d27a030f5515f74b2145b25f637fc58992658305d1b37135ad77aae1b0",
       "bytes": 15546
     },
     {
@@ -960,8 +960,8 @@
     },
     {
       "url": "./images/games/bensfoodcourt.png",
-      "revision": "f317f620a59d36dabb287c904564c1f65306d7c30ccd8aab623721f30864ffd3",
-      "bytes": 1374713
+      "revision": "61819c36f6511bf57721aad30ee98090aecb078e31dd20f12b0a0e135ed4241f",
+      "bytes": 1286494
     },
     {
       "url": "./images/games/chasingrainbows.png",
