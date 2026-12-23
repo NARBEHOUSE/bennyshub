@@ -7,6 +7,13 @@
 // paths that are copied (everything else stays on the PC). exclude: PC paths never copied. keep: website-owned files
 // the copy never overwrites or removes.
 const GAMES={
+  'bennys-museum-of-discovery':{
+    source:'ACCESSIBLESMITHSONIANTOUR',
+    publish:['index.html','museum*.js','museum.css','galleries.css','collection/','data/','exhibit/','sounds/','vendor/'],
+    runtimeFile:rel=>rel.endsWith('/') || /^(?:index\.html|museum(?:-[a-z-]+)?\.js|(?:galleries|museum)\.css|collection\/(?:[a-f0-9-]{36}|alignment|collection)\.js|exhibit\/(?:mammoth\.js|CREDITS\.md)|data\/(?:[a-z-]+\.js|photos\/(?:places|space|voyager)\/(?:[a-z0-9.-]+\.jpg|CREDITS\.md))|sounds\/(?:step[1-8]|arrival)\.wav|vendor\/(?:fonts\/[^/]+\.(?:css|ttf)|three\.min\.js|three-LICENSE\.txt|atkinsonhyperlegible-OFL\.txt))$/.test(rel),
+    keep:['README.md','LICENSE','CREDITS.md','collection/CREDITS.md','data/CREDITS.md','collection/28984fdd-fc16-4536-8ca5-395fe364ebdc.js','.github/','.gitignore','.gitattributes','.nojekyll','sw.js','offline.json'],
+    cacheTag:true,
+  },
   'winter-builder':{
     source:'WINTERBUILDER',
     publish:['index.html','css/','js/','LICENSE'],

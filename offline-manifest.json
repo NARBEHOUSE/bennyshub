@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "c4556f898cea75f3111b2628821f0bdbd892e0db7eb87d663dae5546e3c6a56a",
-  "totalBytes": 60956173,
+  "version": "1a1a9b5c833a2b3823d175a0edcfbb37f90ac61fc9831a788921ad8af5291432",
+  "totalBytes": 61603548,
   "assets": [
     {
       "url": "./LICENSE",
@@ -255,8 +255,8 @@
     },
     {
       "url": "./apps/games/games.json",
-      "revision": "039a50f6250be45a50b54eaea4913ff432dc7d05004f73fbca6212380167f1f6",
-      "bytes": 15546
+      "revision": "8a9236bfe03aadc4fd6c61f4d3e2a6decfed072bbf9b1faf3594b333c94f0c0e",
+      "bytes": 15975
     },
     {
       "url": "./apps/tools/calc/app.js",
@@ -862,6 +862,11 @@
       "url": "./images/favicon-32.png",
       "revision": "b80ddce12fe0638ff4b5ff48a3f1352fbb527f2403ef6bfe18f1ed1522a625fe",
       "bytes": 2443
+    },
+    {
+      "url": "./images/games/accessiblesmithsoniantour.png",
+      "revision": "dbeeb9dc77e3ab29675a8ed0b3f593791ad10e84b56c82170874a4b7d1182c7f",
+      "bytes": 646946
     },
     {
       "url": "./images/games/battleboats.png",
