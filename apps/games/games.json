@@ -292,6 +292,17 @@
       ]
     },
     {
+      "id": "narbeanimalfriends",
+      "title": "NARBE Animal Friends",
+      "description": "Meet 60 animals at the barn, aquarium and safari. Open the doors, pick an animal or play Listen and Find.",
+      "path": "/animal-friends/",
+      "image": "images/games/narbeanimalfriends.png?v=851312577a1f",
+      "genres": [
+        "Interactive",
+        "Educational"
+      ]
+    },
+    {
       "id": "bennysfishmystery",
       "title": "Benny's Fish Mystery",
       "description": "Tag fish, haul up lost treasures with a magnet and help Walt solve the mystery of Whispering Lake.",

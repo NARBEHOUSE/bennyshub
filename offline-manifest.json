@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "78de8f3db94cbc75a6b558fd09b61fb0a678c3549be8238aeaa57eac957ae52f",
-  "totalBytes": 61167940,
+  "version": "d0551f3de4281287a9d7889b711fca58161055418e18a02471ec86c22100b9df",
+  "totalBytes": 61178781,
   "assets": [
     {
       "url": "./LICENSE",
@@ -255,8 +255,8 @@
     },
     {
       "url": "./apps/games/games.json",
-      "revision": "fd3b98a8d8ba55c9d3a12f549c1a3c73d42f8442e27235622560158f5be0c41c",
-      "bytes": 15156
+      "revision": "4a0daee13cb1bcf3a7eb529ccf0f2bfaa6d2baa4e9b02c10b3ee6aafc1e545d2",
+      "bytes": 15546
     },
     {
       "url": "./apps/tools/calc/app.js",
@@ -995,8 +995,8 @@
     },
     {
       "url": "./images/games/narbeanimalfriends.png",
-      "revision": "3be723dfafc6811e5e7ff913a3d1579768844912847fe092c46263aeeba31232",
-      "bytes": 190065
+      "revision": "851312577a1f30bccd23dd28368fe4fbf42dcf0b690d635027de6089d7c53ff0",
+      "bytes": 200516
     },
     {
       "url": "./images/games/narbebuildnbash.png",
