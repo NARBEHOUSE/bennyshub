@@ -28,8 +28,8 @@ const GAMES={
     source:'NARBESWITCHSTORIES',             // bennyshub/apps/games/<source> in Ben's PC Hub
     // PC files that never go to the website: production references the game does not load.
     // ARTWORK.json/CHARACTERS.json: per-book image-generation prompts and art-continuity notes.
-    exclude:['**/source/','**/incoming/','**/reference/','**/art/','**/prototype/','**/*.pdf','stories/*/images/','**/*-PROMPTS.json',
-      'stories/*/ARTWORK.json','stories/*/CHARACTERS.json','ASSET-OPTIMIZATION.md'],
+    exclude:['**/source/','**/incoming/','**/reference/','**/prototype/','**/*.pdf','stories/*/images/','**/*-PROMPTS.json',
+      'stories/*/ARTWORK.json','stories/*/CHARACTERS.json','ASSET-OPTIMIZATION.md','SWITCH-STORIES-BIBLE.md'],
     // Website-owned files: made or changed for the website only. The copy never overwrites or removes them.
     // js/descriptions.js: the web copy reads descriptions through the parent page's offline cache.
     // DEVELOPMENT.md and tests/: kept in the local copy only; the repo's .gitignore leaves them out.

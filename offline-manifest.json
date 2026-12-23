@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "a80e6b8eee859783f2d74de436daf84cda2b5d2560e01fb2cf1a258ac056b701",
-  "totalBytes": 61090562,
+  "version": "c4556f898cea75f3111b2628821f0bdbd892e0db7eb87d663dae5546e3c6a56a",
+  "totalBytes": 60956173,
   "assets": [
     {
       "url": "./LICENSE",
@@ -255,7 +255,7 @@
     },
     {
       "url": "./apps/games/games.json",
-      "revision": "adc758d27a030f5515f74b2145b25f637fc58992658305d1b37135ad77aae1b0",
+      "revision": "039a50f6250be45a50b54eaea4913ff432dc7d05004f73fbca6212380167f1f6",
       "bytes": 15546
     },
     {
@@ -1065,8 +1065,8 @@
     },
     {
       "url": "./images/games/switchstories.png",
-      "revision": "0dcf06e09e0e4ba66a83b62b1e42f8a2eb129920cb756927a5afd9be84fc0b1d",
-      "bytes": 978080
+      "revision": "e21c1c7eabce9056240d943f7e2c9ca32ae5fc7b947a78bbc1f8051ca676aa9b",
+      "bytes": 843691
     },
     {
       "url": "./images/games/triviamaster.png",
