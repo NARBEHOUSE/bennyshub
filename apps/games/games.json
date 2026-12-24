@@ -1,6 +1,17 @@
 {
   "games": [
     {
+      "id": "narbeholidaylightstour",
+      "title": "Holiday Lights Tour",
+      "description": "Stroll through a snowy park at night past 24 giant light displays. Sit back, or choose where to look.",
+      "path": "/narbe-holiday-lights-tour/",
+      "image": "images/games/narbeholidaylightstour.png?v=9a00bd44b8b7",
+      "genres": [
+        "Interactive",
+        "Simulation"
+      ]
+    },
+    {
       "id": "accessiblesmithsoniantour",
       "title": "Museum of Discovery",
       "description": "Explore 58 Smithsonian works in 16 galleries. A virtual museum preview in collaboration with Anthony DeVergillo.",

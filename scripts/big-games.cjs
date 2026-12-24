@@ -7,6 +7,14 @@
 // paths that are copied (everything else stays on the PC). exclude: PC paths never copied. keep: website-owned files
 // the copy never overwrites or removes.
 const GAMES={
+  'narbe-holiday-lights-tour':{
+    source:'NARBEHOLIDAYLIGHTSTOUR',
+    // README.md, LICENSE.md (its own license: free to play, source-available) and CREDITS.md come from the PC copy, which
+    // is the same. Plans, tools and tests stay on the PC.
+    publish:['index.html','css/','js/','assets/','vendor/','README.md','LICENSE.md','CREDITS.md'],
+    keep:['.github/','.gitignore','.gitattributes','.nojekyll','sw.js','offline.json'],
+    cacheTag:true,
+  },
   'bennys-museum-of-discovery':{
     source:'ACCESSIBLESMITHSONIANTOUR',
     publish:['index.html','museum*.js','museum.css','galleries.css','collection/','data/','exhibit/','sounds/','vendor/'],

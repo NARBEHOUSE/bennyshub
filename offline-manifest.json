@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "398830e2ce06732a51babcb239fb43f44538709ccc600f3a7bcaeabaf4154da6",
-  "totalBytes": 61603540,
+  "version": "9abf15ed9e377d0d8aa81028ccc7caf2bb50327c2c10ae21cb780282d61b35a4",
+  "totalBytes": 62922683,
   "assets": [
     {
       "url": "./LICENSE",
@@ -255,8 +255,8 @@
     },
     {
       "url": "./apps/games/games.json",
-      "revision": "eface704aa2b968244aad7c366b4f0024b0513e064e03724ac304786361b0f42",
-      "bytes": 15967
+      "revision": "fed1ea8bbb5eddcc6ea62a216254c20a2818438f97433f80e8ff64cdae87fd6b",
+      "bytes": 16370
     },
     {
       "url": "./apps/tools/calc/app.js",
@@ -1019,6 +1019,11 @@
       "bytes": 193559
     },
     {
+      "url": "./images/games/narbeholidaylightstour.png",
+      "revision": "9a00bd44b8b7ce5672193126954c29feff3f08f617a2a6fb3686271d4db48a19",
+      "bytes": 1318599
+    },
+    {
       "url": "./images/games/narbeloops-gameplay.webp",
       "revision": "8df1d73b3a966fb8318c632747ce4a34747b223e8958e2ae99644e74bc52b8d1",
       "bytes": 75652
@@ -1145,8 +1150,8 @@
     },
     {
       "url": "./index.html",
-      "revision": "cf605014140e125d4f974bc94b6c082504aa611426902c7bdd92f1c3cae7d55f",
-      "bytes": 146078
+      "revision": "52c3fe70a232de8362cb238b10d6aa66049744ae93551db928cba7517e4d1484",
+      "bytes": 146219
     },
     {
       "url": "./manifest.webmanifest",
