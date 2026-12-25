@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script src="shared/switch-input.js?v=20261225"></script>
+  <script src="shared/switch-runtime.js?v=20261225"></script>
+  <script src="shared/aim-pause.js?v=20261225"></script>
+  <script src="shared/shot.js?v=20261225"></script>
   <!-- Google Analytics: shared visitor, launch and foreground-time tracking. -->
   <script src="shared/usage-analytics.js"></script>
 
@@ -15,19 +19,19 @@
   <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="images/favicon-16.png">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
-  <meta name="description" content="A library of tools and games accessible with one or two buttons (mapped to spacebar and return)." />
+  <meta name="description" content="Play games and use tools with one or two switches. Choose your buttons in Settings." />
   <!-- Link previews (bennyshub.com redirects here). og-image.png: 1200x630 screenshot of the Tools menu. -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://narbehouse.github.io/bennyshub/" />
   <meta property="og:title" content="Benny's Hub" />
-  <meta property="og:description" content="A library of tools and games accessible with one or two buttons (mapped to spacebar and return)." />
+  <meta property="og:description" content="Play games and use tools with one or two switches. Choose your buttons in Settings." />
   <meta property="og:image" content="https://narbehouse.github.io/bennyshub/images/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Benny's Hub Tools menu with the Keyboard highlighted for switch scanning" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Benny's Hub" />
-  <meta name="twitter:description" content="A library of tools and games accessible with one or two buttons (mapped to spacebar and return)." />
+  <meta name="twitter:description" content="Play games and use tools with one or two switches. Choose your buttons in Settings." />
   <meta name="twitter:image" content="https://narbehouse.github.io/bennyshub/images/og-image.png" />
   <meta name="twitter:image:alt" content="Benny's Hub Tools menu with the Keyboard highlighted for switch scanning" />
   <style>
@@ -70,92 +74,92 @@
     }
 
     /* Highlight Color variations */
-    body.highlight-blue .card-btn:focus,
-    body.highlight-blue .backbtn:focus,
+    body.highlight-blue .card-btn:is(:focus,[data-hub-row="active"]),
+    body.highlight-blue .backbtn:is(:focus,[data-hub-row="active"]),
     body.highlight-blue .modal-btn:focus,
     body.highlight-blue .iframe-back:focus,
-    body.highlight-blue .nav-btn:focus {
+    body.highlight-blue .nav-btn:is(:focus,[data-hub-row="active"]) {
       box-shadow: 0 0 0 4px rgba(91,176,255,.55), 0 10px 25px rgba(0,0,0,.35);
     }
-    body.highlight-green .card-btn:focus,
-    body.highlight-green .backbtn:focus,
+    body.highlight-green .card-btn:is(:focus,[data-hub-row="active"]),
+    body.highlight-green .backbtn:is(:focus,[data-hub-row="active"]),
     body.highlight-green .modal-btn:focus,
     body.highlight-green .iframe-back:focus,
-    body.highlight-green .nav-btn:focus {
+    body.highlight-green .nav-btn:is(:focus,[data-hub-row="active"]) {
       box-shadow: 0 0 0 4px rgba(0,255,136,.55), 0 10px 25px rgba(0,0,0,.35);
     }
-    body.highlight-purple .card-btn:focus,
-    body.highlight-purple .backbtn:focus,
+    body.highlight-purple .card-btn:is(:focus,[data-hub-row="active"]),
+    body.highlight-purple .backbtn:is(:focus,[data-hub-row="active"]),
     body.highlight-purple .modal-btn:focus,
     body.highlight-purple .iframe-back:focus,
-    body.highlight-purple .nav-btn:focus {
+    body.highlight-purple .nav-btn:is(:focus,[data-hub-row="active"]) {
       box-shadow: 0 0 0 4px rgba(157,78,221,.55), 0 10px 25px rgba(0,0,0,.35);
     }
-    body.highlight-red .card-btn:focus,
-    body.highlight-red .backbtn:focus,
+    body.highlight-red .card-btn:is(:focus,[data-hub-row="active"]),
+    body.highlight-red .backbtn:is(:focus,[data-hub-row="active"]),
     body.highlight-red .modal-btn:focus,
     body.highlight-red .iframe-back:focus,
-    body.highlight-red .nav-btn:focus {
+    body.highlight-red .nav-btn:is(:focus,[data-hub-row="active"]) {
       box-shadow: 0 0 0 4px rgba(255,0,110,.55), 0 10px 25px rgba(0,0,0,.35);
     }
-    body.highlight-yellow .card-btn:focus,
-    body.highlight-yellow .backbtn:focus,
+    body.highlight-yellow .card-btn:is(:focus,[data-hub-row="active"]),
+    body.highlight-yellow .backbtn:is(:focus,[data-hub-row="active"]),
     body.highlight-yellow .modal-btn:focus,
     body.highlight-yellow .iframe-back:focus,
-    body.highlight-yellow .nav-btn:focus {
+    body.highlight-yellow .nav-btn:is(:focus,[data-hub-row="active"]) {
       box-shadow: 0 0 0 4px rgba(255,183,3,.65), 0 10px 25px rgba(0,0,0,.35);
     }
-    body.highlight-white .card-btn:focus,
-    body.highlight-white .backbtn:focus,
+    body.highlight-white .card-btn:is(:focus,[data-hub-row="active"]),
+    body.highlight-white .backbtn:is(:focus,[data-hub-row="active"]),
     body.highlight-white .modal-btn:focus,
     body.highlight-white .iframe-back:focus,
-    body.highlight-white .nav-btn:focus {
+    body.highlight-white .nav-btn:is(:focus,[data-hub-row="active"]) {
       box-shadow: 0 0 0 4px rgba(255,255,255,.75), 0 10px 25px rgba(0,0,0,.35);
     }
 
     /* Highlight Style - Full Cell variations */
-    body.highlight-style-full.highlight-blue .card-btn:focus,
-    body.highlight-style-full.highlight-blue .backbtn:focus,
+    body.highlight-style-full.highlight-blue .card-btn:is(:focus,[data-hub-row="active"]),
+    body.highlight-style-full.highlight-blue .backbtn:is(:focus,[data-hub-row="active"]),
     body.highlight-style-full.highlight-blue .modal-btn:focus,
     body.highlight-style-full.highlight-blue .iframe-back:focus,
-    body.highlight-style-full.highlight-blue .nav-btn:focus {
+    body.highlight-style-full.highlight-blue .nav-btn:is(:focus,[data-hub-row="active"]) {
       background: linear-gradient(180deg, rgba(91,176,255,.3), rgba(91,176,255,.1)) !important;
     }
-    body.highlight-style-full.highlight-green .card-btn:focus,
-    body.highlight-style-full.highlight-green .backbtn:focus,
+    body.highlight-style-full.highlight-green .card-btn:is(:focus,[data-hub-row="active"]),
+    body.highlight-style-full.highlight-green .backbtn:is(:focus,[data-hub-row="active"]),
     body.highlight-style-full.highlight-green .modal-btn:focus,
     body.highlight-style-full.highlight-green .iframe-back:focus,
-    body.highlight-style-full.highlight-green .nav-btn:focus {
+    body.highlight-style-full.highlight-green .nav-btn:is(:focus,[data-hub-row="active"]) {
       background: linear-gradient(180deg, rgba(0,255,136,.3), rgba(0,255,136,.1)) !important;
     }
-    body.highlight-style-full.highlight-purple .card-btn:focus,
-    body.highlight-style-full.highlight-purple .backbtn:focus,
+    body.highlight-style-full.highlight-purple .card-btn:is(:focus,[data-hub-row="active"]),
+    body.highlight-style-full.highlight-purple .backbtn:is(:focus,[data-hub-row="active"]),
     body.highlight-style-full.highlight-purple .modal-btn:focus,
     body.highlight-style-full.highlight-purple .iframe-back:focus,
-    body.highlight-style-full.highlight-purple .nav-btn:focus {
+    body.highlight-style-full.highlight-purple .nav-btn:is(:focus,[data-hub-row="active"]) {
       background: linear-gradient(180deg, rgba(157,78,221,.3), rgba(157,78,221,.1)) !important;
     }
-    body.highlight-style-full.highlight-red .card-btn:focus,
-    body.highlight-style-full.highlight-red .backbtn:focus,
+    body.highlight-style-full.highlight-red .card-btn:is(:focus,[data-hub-row="active"]),
+    body.highlight-style-full.highlight-red .backbtn:is(:focus,[data-hub-row="active"]),
     body.highlight-style-full.highlight-red .modal-btn:focus,
     body.highlight-style-full.highlight-red .iframe-back:focus,
-    body.highlight-style-full.highlight-red .nav-btn:focus {
+    body.highlight-style-full.highlight-red .nav-btn:is(:focus,[data-hub-row="active"]) {
       background: linear-gradient(180deg, rgba(255,0,110,.3), rgba(255,0,110,.1)) !important;
     }
-    body.highlight-style-full.highlight-yellow .card-btn:focus,
-    body.highlight-style-full.highlight-yellow .backbtn:focus,
+    body.highlight-style-full.highlight-yellow .card-btn:is(:focus,[data-hub-row="active"]),
+    body.highlight-style-full.highlight-yellow .backbtn:is(:focus,[data-hub-row="active"]),
     body.highlight-style-full.highlight-yellow .modal-btn:focus,
     body.highlight-style-full.highlight-yellow .iframe-back:focus,
-    body.highlight-style-full.highlight-yellow .nav-btn:focus {
+    body.highlight-style-full.highlight-yellow .nav-btn:is(:focus,[data-hub-row="active"]) {
       background: linear-gradient(180deg, rgba(255,183,3,.3), rgba(255,183,3,.1)) !important;
     }
-    body.highlight-style-full.highlight-white .card-btn:focus,
-    body.highlight-style-full.highlight-white .backbtn:focus,
+    body.highlight-style-full.highlight-white .card-btn:is(:focus,[data-hub-row="active"]),
+    body.highlight-style-full.highlight-white .backbtn:is(:focus,[data-hub-row="active"]),
     body.highlight-style-full.highlight-white .modal-btn:focus,
     body.highlight-style-full.highlight-white .iframe-back:focus,
-    body.highlight-style-full.highlight-white .nav-btn:focus {
+    body.highlight-style-full.highlight-white .nav-btn:is(:focus,[data-hub-row="active"]) {
       background: linear-gradient(180deg, rgba(255,255,255,.3), rgba(255,255,255,.1)) !important;
-      color: #000; /* Ensure text is readable on white */
+      color: var(--text); /* The white highlight is translucent over the current theme. */
     }
 
     /* Background Theme variations - Dark modes */
@@ -364,20 +368,51 @@
     }
 
     /* Settings screen layout */
-    #scan-settings { grid-column: 1 / -1; min-width: 0; }
-    #scan-settings h2 { margin: 8px 0 14px; }
+    #screen-settings .controls-bar { justify-content:flex-start; gap:18px; }
+    #settings-heading { margin:0; font-size:clamp(1.4rem,3.5vw,2rem); }
+    #settings-back { min-height:56px; padding-inline:20px; font-size:1.05em; }
+    #screen-settings .card-btn { min-width:0; font-size:inherit; overflow-wrap:anywhere; }
+    #screen-settings .card-btn .desc { margin:0; line-height:1.4; }
+    #screen-settings .settings-panel .card-btn { justify-content:flex-start; gap:10px; }
+    #screen-settings .settings-panel .kicker { display:none; }
+    #screen-settings .settings-panel .row { display:contents; }
+    #screen-settings .settings-panel .pill { align-self:flex-start; max-width:100%; font-size:max(1rem, .85em); }
+    #screen-settings .settings-panel .desc { order:1; }
+    #settings-sections .card-btn { min-height:154px; gap:8px; justify-content:flex-start; }
+    #settings-sections .section-icon { display:flex; align-items:center; justify-content:space-between; color:var(--muted); }
+    #settings-sections svg { width:32px; height:32px; stroke:currentColor; stroke-width:1.8; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+    #settings-sections .section-icon::after { content:""; width:11px; height:11px; border:solid currentColor; border-width:3px 3px 0 0; transform:rotate(45deg); margin-right:6px; }
+    #settings-sections .desc { font-size: max(1rem, 1em); }
+    #screen-settings .footer-note { font-size:1em; line-height:1.45; }
+    #screen-settings .settings-panel > h2 { display:none; }
     #scan-settings > .grid { margin-bottom: 14px; }
     #scan-settings button:disabled, #speaker-settings button:disabled { cursor: default; transform: none; box-shadow: none; background: rgba(128,128,128,.08); }
     #scan-settings button:disabled .btn-title, #speaker-settings button:disabled .btn-title { background: none; color: var(--muted); }
     #scan-settings button:disabled .pill, #speaker-settings button:disabled .pill { background: rgba(128,128,128,.2); color: var(--muted); }
     #screen-settings:focus { outline: none; }
     #settings-scan-status { margin-left: auto; }
-    #screen-settings .grid{
-      grid-template-columns: repeat(3, 1fr);
-      max-width: 100%;
+    #code-settings:not([hidden]):is([data-phase="trial"],[data-phase="saving"]) ~ .footer-note { display:none; }
+    #screen-settings .grid { grid-template-columns:repeat(3,minmax(0,1fr)); max-width:100%; }
+    #screen-settings #settings-sections { grid-template-columns:repeat(6,minmax(0,1fr)); }
+    #settings-sections > button { grid-column:span 2; }
+    #settings-sections > button:last-child:nth-child(odd) { grid-column:span 3; }
+    #screen-settings #speech-settings { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    @media (min-width:901px) {
+      body:is(.size-larger,.size-largest) #screen-settings .settings-panel.grid,
+      body:is(.size-larger,.size-largest) #screen-settings .settings-panel .grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
     }
-    @media (max-width: 900px){
-      #screen-settings .grid{ grid-template-columns: 1fr; }
+    @media (max-width:900px) {
+      #screen-settings .grid, #screen-settings #settings-sections { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      #settings-sections > button:nth-child(n) { grid-column:auto; }
+      #settings-sections > button:last-child:nth-child(odd) { grid-column:1 / -1; }
+    }
+    @media (max-width:600px) {
+      #screen-settings .grid, #screen-settings #speech-settings, #screen-settings #settings-sections { grid-template-columns:minmax(0,1fr); }
+      #settings-sections .card-btn { min-height:0; }
+    }
+    @media (forced-colors:active) {
+      #screen-settings .btn-title { color:ButtonText; }
+      #screen-settings button:focus { outline:4px solid Highlight; }
     }
 
     .card-btn{
@@ -570,6 +605,8 @@
     .modal-note{
       color: var(--muted); font-size: 15px; margin: -12px 0 24px 0; line-height: 1.45;
     }
+    #fullscreen-modal .modal-buttons { flex-wrap:wrap; }
+    #fullscreen-modal .modal-btn[hidden] { display:none; }
     .modal-buttons{
       display: flex; gap: 12px; justify-content: flex-end;
     }
@@ -811,12 +848,84 @@
     .connection-status { display: inline-block; border: 1px solid currentColor; border-radius: 20px; padding: 6px 12px; font-weight: 700; color: #ffdf83; background: #302816; }
     .connection-status[data-connection="connected"] { color: #9aefb4; background: #123421; }
     .connection-status[data-connection="disconnected"] { color: #ffb4b4; background: #421f25; }
+    /* Row candidates share the same focus colours as individual choices.
+       The small label also distinguishes a final row with just one card. */
+    [data-hub-row] { position:relative; transition:none; }
+    [data-hub-row="active"] { box-shadow:var(--ring); }
+    [data-row-prompt]::before {
+      content:attr(data-row-prompt);
+      pointer-events:none;
+      position:absolute; z-index:6; top:-.92em; left:8px;
+      font:700 1rem/1.2 system-ui,sans-serif;
+      white-space:nowrap; padding:.17em .62em;
+      color:#fff; background:#101c30; border:2px solid currentColor; border-radius:1em;
+    }
+    .controls-bar [data-row-prompt]::before { top:auto; bottom:calc(100% + 7px); left:0; }
+    [data-hub-row="back"] {
+      outline:4px dashed currentColor !important; outline-offset:3px;
+    }
+    [data-row-brake] {
+      outline:4px dotted currentColor !important; outline-offset:3px;
+    }
+    @media (forced-colors:active) {
+      [data-hub-row="active"]:not([data-row-brake]) { outline:4px solid Highlight; }
+    }
+    /* Keep the code together at every text size. */
+    .code-number { white-space:nowrap; font-variant-numeric:tabular-nums; letter-spacing:.055em; font-weight:800; line-height:1.3; }
+    #code-tile-number { font-size:1.2em; }
+    @media (max-width:900px) { body:is(.size-larger,.size-largest) #screen-settings #settings-sections { grid-template-columns:minmax(0,1fr); } }
+    #code-settings { max-width:58rem; margin:0 auto; line-height:1.45; }
+    #code-settings h3 { margin:0 0 .45em; }
+    #screen-settings #code-settings .card-btn { justify-content:center; align-items:center; text-align:center; min-width:0; }
+    .code-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+    #code-home .code-number, #code-preview { font-size:clamp(1.5em,3vw,2.15em); }
+    #code-status { padding:.55em .8em; border-left:4px solid currentColor; background:rgba(128,128,128,.14); font-weight:bold; }
+    /* Keep the six rows and their actions together on phone displays. */
+    @media (max-width:600px) {
+      body:has(#screen-settings.active #code-settings[data-phase=entry]:not([hidden])) header { display:none; }
+      #screen-settings #code-settings #code-pad .card-btn { min-height:clamp(44px,7vh,60px); }
+    }
+    #code-entry { width:min(100%,34rem); margin-inline:auto; }
+    #code-settings #code-read-entry { padding:.55em .8em; min-height:3.4em; margin-bottom:12px; gap:.25em; }
+    #code-read-entry .btn-title { font-size:1em; }
+    #code-input { font-size:1.35em; }
+    #code-pad { display:grid; gap:.45rem; margin-bottom:.75rem; }
+    .code-row { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:.4rem; border-radius:12px; }
+    .code-row:focus { box-shadow:var(--ring); outline:2px solid currentColor; outline-offset:3px; }
+    #code-pad .card-btn, #code-actions .card-btn { min-height:clamp(48px,7.5vh,74px); padding:.15em; font-weight:750; }
+    #code-pad .card-btn { font-size:clamp(1.3rem,1.4em,2rem); }
+    #code-pad .card-btn, .code-number { font-family:Consolas,monospace; font-variant-numeric:slashed-zero; }
+    #code-settings button:disabled { cursor:default; transform:none; background:rgba(128,128,128,.13); box-shadow:none; }
+    #code-pad button:disabled { opacity:.5; }
+    #code-settings #code-use { font-weight:750; }
+    #code-review .code-actions { grid-template-columns:repeat(auto-fit,minmax(min(100%,9em),1fr)); }
+    #code-details { padding-left:1.25em; }
+    #code-details li { margin:.35em 0; }
+    @media(max-width:600px) { #code-home .code-actions { grid-template-columns:1fr; } .code-actions .card-btn { padding:.8em; } }
     #screen-settings [hidden] { display: none !important; }
+    #screen-settings .switch-card { min-width:0; justify-content:flex-start; gap:10px; }
+    .switch-card .desc { margin:0; }
+    .switch-notice, .switch-parked { font-weight:700; }
+    #screen-settings .modal-content {
+      box-sizing:border-box; width:min(94vw, 680px); max-width:none;
+      max-height:92vh; max-height:92dvh; overflow:auto; overscroll-behavior:contain;
+      padding:clamp(16px, 4vh, 32px); color:var(--text); background:var(--bg);
+    }
+    #screen-settings .modal-content .card-btn { font-size:1rem; margin:10px 0; }
+    body:is(.bg-sky,.bg-cream,.bg-mint,.bg-lavender,.bg-peach) #screen-settings .modal-content { background:#fff; }
+    #switch-dialog .modal-buttons { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(190px, 100%), 1fr)); }
+    #switch-dialog .modal-buttons .card-btn { align-items:center; justify-content:center; font-weight:700; }
+    #switch-heading { margin:0 0 12px; outline:none; }
+    #switch-prompt { font-size:clamp(1rem, 3vh, 1.4rem); line-height:1.4; }
+    @media (max-height:520px) {
+      #screen-settings .modal-content .card-btn { padding:12px 16px; }
+      #switch-prompt { margin:6px 0; }
+    }
   </style>
 </head>
 <body>
   <!-- Fullscreen Prompt Modal -->
-  <div class="modal-overlay" id="fullscreen-modal">
+  <div class="modal-overlay" id="fullscreen-modal" role="dialog" aria-modal="true" aria-labelledby="fullscreen-modal-title" aria-describedby="fullscreen-modal-text">
     <div class="modal-content">
       <h2 class="modal-title" id="fullscreen-modal-title">Use Fullscreen for the Best Experience</h2>
       <p class="modal-text" id="fullscreen-modal-text">For optimal accessibility and immersion, we recommend using fullscreen mode.</p>
@@ -824,6 +933,7 @@
         <!-- First visit only (no scan setting saved yet): this prompt becomes the switch choice. -->
         <button class="modal-btn primary" id="modal-one-switch" hidden>1 switch (auto scan)</button>
         <button class="modal-btn secondary" id="modal-cancel">Cancel</button>
+        <button class="modal-btn secondary" id="modal-code" hidden>Enter a settings code</button>
         <button class="modal-btn primary" id="modal-fullscreen">Fullscreen</button>
       </div>
     </div>
@@ -833,7 +943,7 @@
   <div class="modal-overlay hidden" id="exit-modal" role="alertdialog" aria-modal="true" aria-labelledby="exit-modal-title" aria-describedby="exit-modal-text exit-modal-note">
     <div class="modal-content">
       <h2 class="modal-title" id="exit-modal-title">Exit Benny's Hub?</h2>
-      <p class="modal-text" id="exit-modal-text">This closes Benny's Hub. Choose Cancel to keep using it.</p>
+      <p class="modal-text" id="exit-modal-text">Exit closes Benny's Hub and returns you to your browser or desktop. Switch scanning stops there. You may need help to return. Choose Cancel to stay here.</p>
       <p class="modal-note" id="exit-modal-note">Exit only works when Benny's Hub is opened from a shortcut, such as a desktop shortcut or an AAC system's web link. If the address was typed into the browser, close the tab yourself.</p>
       <div class="modal-buttons">
         <button class="modal-btn secondary" id="exit-cancel">Cancel</button>
@@ -924,7 +1034,7 @@
              alt="Beamin Benny"
              class="benny-logo" />
         </div>
-        <div class="subtitle">A library of tools and games accessible with one or two buttons (mapped to spacebar and return).</div>
+        <div class="subtitle">Play games and use tools with one or two switches. Choose your buttons in Settings.</div>
         <div class="developer-credit">Developed by <a href="https://narbehouse.github.io/" target="_blank" rel="noopener">NARBE LLC</a></div>
       </div>
     </header>
@@ -1038,12 +1148,89 @@
       <section id="screen-settings" class="screen" aria-labelledby="settings-heading" data-screen="settings" tabindex="-1">
         <div class="controls-bar">
           <div class="controls-left">
-            <button id="settings-back" class="backbtn" data-target="home" aria-label="Back to main menu">← Back</button>
+            <button id="settings-back" class="backbtn" data-target="home" aria-label="Back to main menu">← Main menu</button>
           </div>
+          <h2 id="settings-heading">Settings</h2>
           <div id="settings-scan-status" class="narbe-scan-status-host"></div>
         </div>
-        <h2 id="settings-heading" class="sr-only">Settings</h2>
-        <div class="grid" role="group" aria-label="Settings list">
+        <div id="settings-sections" class="grid" role="group" aria-label="Settings sections">
+          <button class="card-btn" id="settings-switches" aria-controls="switch-settings" hidden>
+            <span class="section-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="7"/><circle cx="9" cy="12" r="4"/></svg></span>
+            <span class="btn-title">Switch buttons</span>
+            <span class="desc">Buttons, timing, sensitivity and game controls.</span>
+          </button>
+          <button class="card-btn" id="settings-scanning" aria-controls="scan-settings">
+            <span class="section-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+            <span class="btn-title">Scanning</span>
+            <span class="desc">Auto Scan, speed, menu scanning, parking and brake.</span>
+          </button>
+          <button class="card-btn" id="settings-display" aria-controls="display-settings">
+            <span class="section-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-5 0h10M6 7h6m-6 4h10"/></svg></span>
+            <span class="btn-title">Display</span>
+            <span class="desc">Text size, colors, highlights and graphics.</span>
+          </button>
+          <button class="card-btn" id="settings-speech" aria-controls="speech-settings">
+            <span class="section-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h12a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-7l-6 4v-4a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z"/><path d="M7 8h10M7 13h6"/></svg></span>
+            <span class="btn-title">Menu speech</span>
+            <span class="desc">Turn spoken feedback on or off and choose the voice that reads choices.</span>
+          </button>
+          <button class="card-btn" id="settings-speaker" aria-controls="speaker-settings">
+            <span class="section-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg></span>
+            <span class="btn-title">Communication speaker</span>
+            <span class="desc">Choose a speaker and voice for messages and Help requests.</span>
+          </button>
+          <button class="card-btn" id="settings-code" aria-controls="code-settings" hidden>
+            <span class="section-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="2" width="18" height="20" rx="3"/><path d="M7 7h10M7 12h1m4 0h1m4 0h.1M7 16h1m4 0h1m4 0h.1" stroke-linecap="round"/></svg></span>
+            <span class="btn-title">Settings code</span>
+            <span id="code-tile-number" class="code-number">Loading…</span>
+          </button>
+        </div>
+        <section id="code-settings" class="settings-panel" aria-labelledby="settings-heading" hidden>
+          <p id="code-status" role="status" hidden></p>
+          <div id="code-home">
+            <div class="code-actions">
+              <button class="card-btn" id="code-read">
+                <span class="btn-title">Your code</span>
+                <span class="code-number" id="code-number" dir="ltr"></span>
+                <span class="desc" id="code-scope"></span>
+                <span class="desc">Select to hear each letter and number.</span>
+              </button>
+              <button class="card-btn" id="code-enter">
+                <span class="btn-title">Enter a code</span>
+                <span class="desc">Enter your code, then choose Review and Apply.</span>
+              </button>
+            </div>
+            <p>Write down this code to restore Switch buttons, Scanning and Display on a compatible Hub. It changes when you change these settings.</p>
+            <p>Menu speech and Communication speaker stay as they are on this device.</p>
+          </div>
+          <div id="code-entry" hidden>
+            <button class="card-btn" id="code-read-entry" disabled>
+              <span class="btn-title">Your entry</span>
+              <span class="code-number" id="code-input" dir="ltr"></span>
+            </button>
+            <div id="code-pad" role="group" aria-label="Letters and numbers"></div>
+            <div class="code-actions" id="code-actions"></div>
+          </div>
+          <div id="code-review" hidden>
+            <h3>Review these settings</h3>
+            <div class="code-number" id="code-preview" dir="ltr"></div>
+            <ul id="code-details"></ul>
+            <p id="code-check-note" hidden>After you choose Apply, try your buttons before saving.</p>
+            <div class="code-actions">
+              <button class="card-btn" id="code-cancel">Cancel</button>
+              <button class="card-btn" id="code-read-review">Read settings</button>
+              <button class="card-btn" id="code-use">Apply</button>
+            </div>
+          </div>
+          <div id="code-trial" hidden>
+            <h3 id="code-try-title">Check your buttons</h3>
+            <p id="code-try-message"></p>
+            <button class="card-btn" id="code-stop">Cancel</button>
+          </div>
+        </section>
+        <section id="switch-settings" class="settings-panel" aria-labelledby="settings-heading" hidden></section>
+        <section id="scan-settings" class="settings-panel" aria-labelledby="settings-heading" hidden></section>
+        <div id="display-settings" class="settings-panel grid" role="group" aria-label="Display" hidden>
           <button class="card-btn" id="highlight-toggle">
             <span class="kicker">Setting</span>
             <div class="btn-title">Highlight Color</div>
@@ -1089,11 +1276,20 @@
             </div>
           </button>
 
+          <button class="card-btn" id="graphics-toggle" aria-describedby="graphics-help" disabled>
+            <div class="btn-title">Graphics quality</div>
+            <div class="row">
+              <p class="desc" id="graphics-help">High is the default for full detail. Choose Standard or Low if needed.</p>
+              <span class="pill" id="graphics-status">Loading…</span>
+            </div>
+          </button>
+        </div>
+        <div id="speech-settings" class="settings-panel grid" role="group" aria-label="Menu speech" hidden>
           <button class="card-btn" id="tts-toggle">
             <span class="kicker">Setting</span>
             <div class="btn-title">Text-to-Speech</div>
             <div class="row">
-              <p class="desc">Enable spoken feedback</p>
+              <p class="desc">Read choices and feedback aloud. Messages and Help have separate speaker settings.</p>
               <span class="pill" id="tts-status">On</span>
             </div>
           </button>
@@ -1102,26 +1298,17 @@
             <span class="kicker">Setting</span>
             <div class="btn-title">Voice</div>
             <div class="row">
-              <p class="desc">Change TTS voice</p>
+              <p class="desc">Choose the voice that reads menus and choices.</p>
               <span class="pill" id="voice-status">Default</span>
             </div>
           </button>
 
-          <button class="card-btn" id="graphics-toggle" aria-describedby="graphics-help">
-            <span class="kicker">Setting</span>
-            <div class="btn-title">Graphics quality</div>
-            <div class="row">
-              <p class="desc" id="graphics-help">High is the default for full detail. Choose Standard or Low if needed.</p>
-              <span class="pill" id="graphics-status">Standard</span>
-            </div>
-          </button>
-
-          <section id="speaker-settings" aria-labelledby="speaker-settings-heading" style="grid-column:1 / -1">
-            <h2 id="speaker-settings-heading">Speakers</h2>
+        </div>
+          <section id="speaker-settings" class="settings-panel" aria-labelledby="settings-heading" hidden>
             <div class="grid" role="group" aria-label="Speaker settings">
           <button class="card-btn" id="speaker-mode-toggle" aria-pressed="false">
             <span class="kicker">Setting</span><div class="btn-title">Communication Speaker Mode</div>
-            <div class="row"><p class="desc">Send messages and Help requests to a separate speaker, even with TTS off. Scanning uses the default output when TTS is on.</p><span class="pill" id="speaker-mode-status">Off</span></div>
+            <div class="row"><p class="desc">Send messages and Help requests to a separate speaker, even when menu speech is off.</p><span class="pill" id="speaker-mode-status">Off</span></div>
           </button>
 
           <button class="card-btn" id="speaker-output-toggle" disabled>
@@ -1130,7 +1317,7 @@
           </button>
           <button class="card-btn" id="speaker-voice-toggle" disabled>
             <span class="kicker">Setting</span><div class="btn-title">Speaker voice</div>
-            <div class="row"><p class="desc" id="speaker-voice-help">Cycle through the voices and hear a sample. Custom voices come last. The Voice setting above controls scanning.</p><span class="pill" id="speaker-voice-status">Michael</span></div>
+            <div class="row"><p class="desc" id="speaker-voice-help">Hear a sample of each voice. Change the voice for scanning in Menu speech.</p><span class="pill" id="speaker-voice-status">Michael</span></div>
           </button>
           <button class="card-btn" id="speaker-quality-toggle" disabled aria-describedby="speaker-quality-help">
             <span class="kicker">Setting</span><div class="btn-title">Speaker voice mode</div>
@@ -1166,7 +1353,7 @@
           <div id="speaker-voice-add-dialog" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="speaker-voice-add-heading" hidden>
             <div class="modal-content">
               <h2 id="speaker-voice-add-heading">Add custom voice</h2>
-              <p>Choose a Voice Studio export (.pocketvoice.json). Your switches may not work in the file picker, so a caregiver may need to help. The voice stays on this device. Keep the original file to add it on another device.</p>
+              <p id="speaker-voice-add-warning">Adding a custom voice opens your device’s file picker. Switch scanning stops there. You may need help to return to Communication speaker. Choose a Voice Studio export (.pocketvoice.json). The voice stays on this device. Cancel keeps you here.</p>
               <button class="card-btn" id="speaker-voice-add-cancel">Cancel</button>
               <button class="card-btn" id="speaker-voice-add-continue">Continue to file picker</button>
             </div>
@@ -1194,15 +1381,13 @@
           <div id="speaker-permission-dialog" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="speaker-permission-heading" hidden>
             <div class="modal-content">
               <h2 id="speaker-permission-heading">Allow speaker access</h2>
-              <p>The browser may ask for permission. Your switches may not work in that prompt, so a caregiver may need to help once. Some browsers ask for microphone access to list speakers; it is stopped immediately without recording.</p>
+              <p id="speaker-permission-warning">The browser may open a speaker permission prompt. Switch scanning stops in that prompt. You may need help to return to Communication speaker. If microphone access is needed to list speakers, it stops immediately without recording. Cancel keeps you here.</p>
               <button class="card-btn" id="speaker-permission-cancel">Cancel</button>
               <button class="card-btn" id="speaker-permission-allow">Continue to browser prompt</button>
             </div>
           </div>
 
-          <section id="scan-settings" aria-labelledby="scan-settings-heading"></section>
-        </div>
-        <p class="footer-note">In Step mode, tap <span class="kbd">spacebar</span> to move; hold it for 3 seconds to move backward. Tap <span class="kbd">return</span> to change the highlighted setting. Hold Return on a setting with multiple values to cycle backward; release to stop. In Auto Scan, Space pauses or resumes when Space brake is on. The blank park step is part of every loop.</p>
+        <p class="footer-note">Use Scan to move and Select to choose.</p>
 
       </section>
 
@@ -1232,22 +1417,26 @@
   </div>
 
   <!-- Include shared voice manager -->
-  <script src="shared/platform.js"></script>
+  <script src="shared/platform.js?v=20261225"></script>
   <script src="shared/hub-library.js"></script>
   <script src="shared/graphics-quality.js"></script>
   <script src="shared/scan-status-badge.js"></script>
-  <script src="shared/choice-scan.js"></script>
+  <script src="shared/choice-scan.js?v=20261225"></script>
   <link rel="stylesheet" href="shared/scan-status-badge.css">
   <script src="shared/voice-manager.js"></script>
   <script src="shared/communication-channel.js"></script>
   <script src="shared/communication-speech.js"></script>
   <script src="shared/communication-companion.js"></script>
   <script src="shared/communication-voices.js"></script>
-  <script src="shared/hub-toggle-cycle.js"></script>
-  <script src="shared/communication-settings.js"></script>
+  <script src="shared/hub-toggle-cycle.js?v=20261225"></script>
+  <script src="shared/communication-settings.js?v=20261225"></script>
   <!-- Shared Scan Manager -->
-  <script src="shared/scan-manager.js"></script>
-  <script src="shared/scan-settings.js"></script>
+  <script src="shared/scan-manager.js?v=20261225"></script>
+  <script src="shared/scan-settings.js?v=20261225"></script>
+  <script src="shared/switch-settings.js?v=20261225"></script>
+  <script src="shared/settings-code.js?v=20261225"></script>
+  <script src="shared/settings-code-panel.js?v=20261225b"></script>
+  <script src="shared/hub-rows.js?v=20261225"></script>
 
   <script>
     /**
@@ -1275,17 +1464,22 @@
       try { return localStorage.getItem('narbe-scan-settings') === null && localStorage.getItem(SWITCH_CHOICE_KEY) === null; }
       catch (e) { return false; } // Storage unavailable: the choice could not be remembered.
     })();
-    let switchChoiceOpen = switchChoicePending;
+    const modalCodeBtn = document.getElementById('modal-code');
+    let switchChoiceOpen = switchChoicePending, setupCode = false, setupTimer;
+    const setupPrompt = 'How many switches do you use? 1 switch, Auto Scan. 2 switches. Or enter a settings code. Wait for the highlight or use Space. Press Enter to choose.';
     if (switchChoicePending) {
       document.getElementById('fullscreen-modal-title').textContent = 'How many switches do you use?';
       document.getElementById('fullscreen-modal-text').textContent =
         '1 switch: the highlight moves by itself and you press to choose. 2 switches: one moves the highlight, the other chooses. You can change this later in Settings.';
       modalFullscreenBtn.hidden = true;
       modalOneSwitchBtn.hidden = false;
+      modalCodeBtn.hidden = false;
       modalCancelBtn.textContent = '2 switches';
     }
     function recordSwitchChoice(value) {
       switchChoiceOpen = false;
+      clearTimeout(setupTimer);
+      NarbeScanManager.previewAutoScan(null);
       try { localStorage.setItem(SWITCH_CHOICE_KEY, value); } catch (e) { /* asked again next visit */ }
     }
     const exitModal = document.getElementById('exit-modal');
@@ -1429,7 +1623,6 @@
       }
     }
     document.getElementById('extension-recheck').onclick = checkCompanionConnection;
-    document.getElementById('extension-settings').onclick = openCompanionSettings;
     document.getElementById('hub-settings').addEventListener('toggle', event => { if (event.target.open) checkCompanionConnection(); });
     const companionTutorial = document.getElementById('companion-tutorial');
     const companionTutorialVideo = document.getElementById('companion-tutorial-video');
@@ -1454,10 +1647,13 @@
       companionTutorial.open = false;
       companionTutorialVideo.replaceChildren();
     }
+    companionTutorial.querySelector('summary').addEventListener('click', event => {
+      if (companionTutorial.open) return;
+      event.preventDefault();
+      openHandoff(event.currentTarget, 'the YouTube setup video', () => { companionTutorial.open = true; });
+    });
     companionTutorial.addEventListener('toggle', syncCompanionTutorial);
     document.getElementById('hub-settings').addEventListener('toggle', syncCompanionTutorial);
-    document.getElementById('extension-setup').onclick = () => window.open('extension-setup.html', '_blank', 'noopener');
-    document.getElementById('personal-data').onclick = () => window.open('data-settings.html', '_blank', 'noopener');
     let journalBackupCheck;
     function showJournalBackupReminder(snapshot) {
       const reminder = document.getElementById('journal-backup-reminder');
@@ -1516,7 +1712,8 @@
         items: items.slice(startIndex, endIndex),
         totalPages: Math.ceil(items.length / ITEMS_PER_PAGE),
         currentPage: page + 1,
-        hasNext: endIndex < items.length,
+        // Forward paging loops so the same switch stop can reach every page.
+        hasNext: items.length > ITEMS_PER_PAGE,
         hasPrevious: page > 0
       };
     }
@@ -1601,6 +1798,8 @@
       // Update navigation buttons
       prevBtn.disabled = !paginatedData.hasPrevious;
       nextBtn.disabled = !paginatedData.hasNext;
+      nextBtn.setAttribute('aria-label', paginatedData.hasNext && paginatedData.currentPage===paginatedData.totalPages
+        ? 'Next page, back to page 1' : 'Next page');
 
       // Add event listeners to app buttons
       grid.querySelectorAll('.app-btn').forEach(btn => {
@@ -1879,6 +2078,7 @@
     }
 
     function closeModal() {
+      clearTimeout(setupTimer);
       fullscreenModal.classList.add('hidden');
       clearTimeout(spaceHoldTimeout);
       clearInterval(backwardsScanInterval);
@@ -1887,6 +2087,45 @@
       resetMenuFocus();
     }
 
+
+    // A first visit must work with Select alone. Waiting starts a temporary
+    // scan. Manual stepping and cancellation never persist a preference.
+    function startSetupScan() {
+      clearTimeout(setupTimer);
+      setupTimer = setTimeout(() => {
+        if (switchChoiceOpen && !fullscreenModal.classList.contains('hidden'))
+          NarbeScanManager.previewAutoScan(true);
+      }, 1800);
+    }
+    window.addEventListener('keydown', e => {
+      if (switchChoiceOpen && !setupCode && !fullscreenModal.classList.contains('hidden') && e.code === 'Space') {
+        clearTimeout(setupTimer);
+        if (NarbeScanManager.getSettings().autoScan) NarbeScanManager.previewAutoScan(null);
+      }
+    }, true);
+    function finishSetupCode(applied) {
+      if (!setupCode) return false;
+      setupCode = false;
+      if (applied) recordSwitchChoice('code');
+      else NarbeScanManager.previewAutoScan(null);
+      showScreen('home', () => {
+        if (applied) return announceFreshHubMenu('Settings applied. Main menu.');
+        fullscreenModal.classList.remove('hidden');
+        syncHubMenuOwnership({fresh:true});
+        announceHubMenu(setupPrompt);
+        startSetupScan();
+      });
+      return true;
+    }
+    modalCodeBtn.addEventListener('click', () => {
+      if (!switchChoiceOpen || !codeUI) return;
+      setupCode = true;
+      closeModal();
+      showScreen('settings', () => {
+        openSettingsPanel(document.getElementById('settings-code'));
+        codeUI.edit();
+      });
+    });
     modalFullscreenBtn.addEventListener('click', () => {
       enterFullscreen();
       closeModal();
@@ -2032,12 +2271,14 @@
     });
 
     // Screen management
-    function showScreen(name) {
+    function showScreen(name, onOpen) {
+      if(currentScreen==='settings'&&name!=='settings')codeUI?.leave();
       closeCompanionTutorial();
       if(currentScreen==='settings'&&name!=='settings')window.NarbeCommunicationSpeech?.stop();
+      if(currentScreen==='settings'&&name!=='settings')switchSettingsUI?.releaseFocus();
       isTransitioning = true;
       currentScreen = name;
-
+      if (name === 'settings') displaySettingsPanel(null);
       for(const id in SCREENS){
         SCREENS[id].classList.toggle('active', id === name);
       }
@@ -2064,16 +2305,17 @@
         }
 
         announce(`${name} menu`);
-        speak(`${name} menu. Press spacebar to start scanning`);
         isTransitioning = false;
-        if (name === 'settings') {
-          // Resume ownership before opening so park speech also gets its full wait.
-          syncSettingsOwnership();
-          ensureSettingsScanner().open(settingsItems());
-        }
         syncSettingsOwnership();
+        if (name === 'settings') {
+          codeUI?.update();
+          ensureSettingsScanner().open(settingsItems());
+          announceSettingsPanel();
+        }
         syncHubMenuOwnership({fresh:true});
+        window.NarbeHubTap?.freeze();
         if (hubMenuOwnsScan()) announceFreshHubMenu(name + ' menu.');
+        if (name === currentScreen) onOpen?.();
       }, 100);
     }
 
@@ -2152,7 +2394,18 @@
     });
 
     document.querySelectorAll('.backbtn').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', (e) => {
+        // Prevent click-through during transitions
+        if (isTransitioning) {
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
+
+        if (btn.id === 'settings-back' && settingsSection) {
+          leaveSettingsPanel();
+          return;
+        }
         const target = btn.getAttribute('data-target') || 'home';
         speak('Going back');
         showScreen(target);
@@ -2173,8 +2426,8 @@
       document.getElementById(`${category}-next`).addEventListener('click', () => {
         const filteredItems = filterItemsByGenre(category, filterState[category].genre);
         const totalPages = Math.ceil(filteredItems.length / ITEMS_PER_PAGE);
-        if (filterState[category].page < totalPages - 1) {
-          filterState[category].page++;
+        if (totalPages > 1) {
+          filterState[category].page = (filterState[category].page + 1) % totalPages;
           renderAppsGrid(category);
           resetMenuFocus();
           speak('Next page');
@@ -2275,15 +2528,83 @@
     let settingsAutoMode = window.NarbeScanManager.getSettings().autoScan;
     let settingsReverseTimer = null, settingsReverseInterval = null;
     const settingsScreen = SCREENS.settings;
+    let codeUI = null, switchSettingsUI = null, settingsContext = 0, forceWarning = false, warningContext = null;
+    const settingsSections = document.getElementById('settings-sections');
+    const settingsHeading = document.getElementById('settings-heading');
+    const settingsBack = document.getElementById('settings-back');
+    let settingsSection = null;
+
+    // Reuse the existing settings owner and the original controls. Hidden
+    // sections are absent from both switch navigation and the Tab order.
+    function displaySettingsPanel(section) {
+      settingsSection = section;
+      if (section?.id !== 'settings-code') codeUI?.leave();
+      settingsSections.hidden = !!section;
+      for (const button of settingsSections.querySelectorAll('button')) {
+        document.getElementById(button.getAttribute('aria-controls')).hidden = button !== section;
+      }
+      settingsHeading.textContent = section?.querySelector('.btn-title').textContent || 'Settings';
+      settingsBack.textContent = section ? '← Settings' : '← Main menu';
+      settingsBack.setAttribute('aria-label', section ? 'Back to Settings' : 'Back to main menu');
+      const notice = document.getElementById('switch-notice');
+      if (notice) notice.hidden = true;
+      codeUI?.update();
+      settingsContext++;
+      warningContext = null;
+      updateSettingsHint();
+    }
+    function updateSettingsHint() {
+      const prefs = NarbeScanManager.getSettings();
+      const scan = window.NarbeSwitchInput?.label?.('scan') || 'Spacebar';
+      const select = window.NarbeSwitchInput?.label?.('select') || 'Return';
+      const move = prefs.autoScan ? 'Wait for the highlight.' : 'Use ' + scan + ' to move.';
+      const choose = settingsSection ? ' to choose.' : ' to open a section.';
+      const brake = prefs.autoScan && prefs.spaceBrake ? ' Use ' + scan + ' to pause or resume.' : '';
+      settingsScreen.querySelector('.footer-note').textContent = move + ' Use ' + select + choose + brake;
+    }
+    function announceSettingsPanel() {
+      const select = window.NarbeSwitchInput?.label?.('select') || 'Return';
+      const title = settingsHeading.textContent + '.';
+      const message = settingsScanner.getState().parked
+        ? title + ' Parked. Press ' + select + ' to start scanning.' : title;
+      announce(message);
+      settingsScanner.announceCurrent(message);
+    }
+    function openSettingsPanel(section) {
+      if (!settingsOwnsScan() || settingsSection || section.hidden) return;
+      displaySettingsPanel(section);
+      settingsScreen.focus({preventScroll:true});
+      window.scrollTo(0,0);
+      refreshSettingsScan({fresh:true});
+      announceSettingsPanel();
+    }
+    function leaveSettingsPanel(key) {
+      if (codeUI?.back(key)) return;
+      window.NarbeSwitchInput?.cancelSetting?.();
+      const restoreId = settingsSection.id;
+      if (restoreId === 'settings-speaker') window.NarbeCommunicationSpeech?.stop();
+      displaySettingsPanel(null);
+      refreshSettingsScan({restoreId});
+    }
+    for (const button of settingsSections.querySelectorAll('button')) {
+      button.addEventListener('click', () => openSettingsPanel(button));
+    }
+    const speakerDialogs = ['speaker-permission','speaker-voice-add','speaker-voice-remove','speaker-names'];
+    function activeSpeakerDialog() {
+      return speakerDialogs.find(id => !document.getElementById(id + '-dialog').hidden);
+    }
     const settingsCycle=NarbeHubToggles.create({current:()=>settingsItems().find(el=>el.id===settingsScanner?.getState().id),owns:settingsOwnsScan,settings:()=>NarbeScanManager.getSettings(),holdThreshold:BACKWARDS_SCAN_THRESHOLD});
 
     function settingsOwnsScan() {
       return currentScreen === 'settings' && !isTransitioning &&
-        fullscreenModal.classList.contains('hidden') &&
+        fullscreenModal.classList.contains('hidden') && !exitConfirmOpen() &&
         !iframeContainer.classList.contains('active') &&
         !document.getElementById('hub-settings').open;
     }
     function settingsItems() {
+      if (codeUI?.busy()) return [];
+      const nested = codeUI?.items() || switchSettingsUI?.items();
+      if (nested) return nested;
       for(const id of ['speaker-permission-dialog','speaker-voice-add-dialog','speaker-voice-remove-dialog','speaker-names-dialog']){
         const dialog=document.getElementById(id);
         if(dialog&&!dialog.hidden)return Array.from(dialog.querySelectorAll('button:not([disabled])'));
@@ -2292,6 +2613,7 @@
         .filter(el => !el.closest('[hidden], [data-scan-exclude]'));
     }
     function settingsLabel(el) {
+      if (el.dataset.codeSpeech) return el.dataset.codeSpeech;
       const title = el.querySelector('.btn-title')?.textContent || el.getAttribute('aria-label') || el.textContent.trim();
       const value = el.querySelector('.pill')?.textContent;
       const description = el.querySelector('.desc')?.textContent;
@@ -2320,6 +2642,10 @@
     function revealHubChoice(item) {
       // A pointer press must finish on the same target before we move it.
       if (item.matches(':active')) return;
+      if (item.closest('.modal-content')) {
+        item.scrollIntoView({block:'nearest', inline:'nearest', behavior:'instant'});
+        return;
+      }
       if (!item.closest('.screen')) {
         item.scrollIntoView({block: 'nearest', inline: 'nearest'});
         return;
@@ -2341,6 +2667,10 @@
         const id = settingsScanner?.getState().id;
         if (id) item = document.getElementById(id);
       } else if (hubMenuOwnsScan()) {
+        if (hubRows) {
+          refreshHubRows();
+          if (hubRows.firstMarked) return revealHubChoice(hubRows.firstMarked);
+        }
         const id = hubMenuScanner?.getState().id;
         if (id) item = menuItems().find(el => menuId(el) === id);
       }
@@ -2365,13 +2695,22 @@
       settingsScreen.dataset.selected = item?.id || (state.parked ? 'parked' : 'park');
       settingsScreen.dataset.scanState = state.parked ? 'parked' : state.braked ? 'paused' : window.NarbeScanManager.getSettings().autoScan ? 'running' : 'step';
       if (!settingsOwnsScan()) return;
+      switchSettingsUI?.highlight(state);
+      codeUI?.highlight(item);
       focusIndex = state.index;
       if(settingsScreen.contains(document.activeElement)&&document.activeElement.matches('textarea'))return;
       if (item) {
         item.focus({preventScroll: true});
         revealHubChoice(item);
       }
-      else if (settingsScreen.contains(document.activeElement)) settingsScreen.focus({preventScroll: true});
+      else if (settingsScreen.contains(document.activeElement)) {
+        const dialog = settingsScreen.querySelector('.modal-overlay:not([hidden])');
+        if (dialog) {
+          const heading = dialog.querySelector('h2');
+          heading.tabIndex = -1;
+          heading.focus({preventScroll:true});
+        } else settingsScreen.focus({preventScroll: true});
+      }
     }
     function ensureSettingsScanner() {
       if (settingsScanner) return settingsScanner;
@@ -2380,7 +2719,12 @@
         items: settingsItems(), getId: el => el.id, getLabel: settingsLabel,
         getElement: el => el, getLabelElement: el => el.querySelector('.btn-title') || el,
         statusHost: document.getElementById('settings-scan-status'),
-        speak: text => window.NarbeVoiceManager.speak(text),
+        speak: text => {
+          const reading = codeUI?.reading(text);
+          const ticket = window.NarbeVoiceManager.speak(text, {force:forceWarning, longForm:forceWarning || !!reading});
+          if (reading && !forceWarning) holdSettingsSpeech(ticket);
+          return ticket;
+        },
         onHighlight: drawSettingsScan,
         onSelect: item => item.click()
       });
@@ -2401,21 +2745,69 @@
       if (!settingsOwnsScan() || !settingsItems().includes(button)) return;
       const scanner = ensureSettingsScanner();
       if (scanner.getState().id !== button.id) {
+        clearSettingsInput();
         scanner.open(settingsItems(), {restoreId: button.id});
-        scanner.setInputHeld(settingsSpaceDown || settingsEnterDown);
       }
     }
     settingsScreen.addEventListener('click', event => {
       const button = event.target.closest('button');
+      const dialog = settingsScreen.querySelector('.modal-overlay:not([hidden])');
+      if (button && (button.closest('[hidden]') || (dialog && !dialog.contains(button)) || (switchSettingsUI?.busy() && button.id !== 'switch-cancel'))) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (dialog && button.id === 'settings-back') cancelSettingsDialog(dialog);
+        return;
+      }
       if (button) alignSettingsFocus(button);
     }, true);
     settingsScreen.addEventListener('focusin', event => {
       if (event.target.matches('button')) alignSettingsFocus(event.target);
     });
+    function refreshSettingsScan({restoreId, fresh, capture} = {}) {
+      if (!settingsScanner) return;
+      // A delayed speaker or file operation can finish in a different panel.
+      if (restoreId && !fresh && !settingsItems().some(el=>el.id === restoreId)) return;
+      if (restoreId || fresh) {
+        settingsContext++;
+        warningContext = null;
+        clearSettingsInput();
+        settingsScanner.open(settingsItems(), {restoreId:restoreId || null, startParked:capture ? false : undefined});
+        window.NarbeHubTap?.freeze();
+      } else settingsScanner.setItems(settingsItems());
+    }
+    function speakerAnnouncement(text, {warning} = {}) {
+      if (!warning || !settingsScanner) return announceSetting(text);
+      let ticket;
+      forceWarning = true;
+      try { ticket = announceSetting(text); } finally { forceWarning = false; }
+      holdSettingsSpeech(ticket);
+      return ticket;
+    }
+    let settingsSpeechToken = 0;
+    function holdSettingsSpeech(ticket) {
+      const token = ++settingsSpeechToken;
+      const context = settingsContext;
+      warningContext = context;
+      // Let the full warning or code finish before Auto advances even with ordinary
+      // speech wait off. Cancel remains selectable throughout.
+      queueMicrotask(() => {
+        if (token !== settingsSpeechToken || context !== settingsContext || !settingsOwnsScan()) return;
+        settingsScanner.setInputHeld(true);
+        const finish = () => {
+          if (token !== settingsSpeechToken) return;
+          if (warningContext === context) warningContext = null;
+          if (context === settingsContext && !settingsSpaceDown && !settingsEnterDown) {
+            settingsScanner.setInputHeld(false);
+            window.NarbeHubTap?.freeze();
+          }
+        };
+        Promise.resolve(ticket?.finished).then(finish, finish);
+      });
+    }
     NarbeCommunicationSettings.mount({
       bindCycle:NarbeHubToggles.bind,
-      refreshScan: ({restoreId, fresh} = {}) => { if (settingsScanner) { if (restoreId || fresh) settingsScanner.open(settingsItems(), {restoreId: restoreId || null}); else settingsScanner.setItems(settingsItems()); } },
-      announce: text => announceSetting(text)
+      refreshScan:refreshSettingsScan,
+      announce:speakerAnnouncement
     });
     const scanSettingsUI = window.NarbeScanSettings.mount(document.getElementById('scan-settings'), {
       bindCycle:NarbeHubToggles.bind,
@@ -2437,6 +2829,34 @@
     });
     document.getElementById('hub-settings').addEventListener('toggle', syncSettingsOwnership);
     window.addEventListener('blur', clearSettingsInput);
+    document.addEventListener('narbe-input-cancelled', () => {
+      clearSettingsInput();
+      window.NarbeHubTap?.cancel();
+      switchSettingsUI?.releaseFocus();
+    });
+    function cancelSettingsDialog(dialog) {
+      if (dialog.id === 'switch-dialog') switchSettingsUI.cancel();
+      else document.getElementById(activeSpeakerDialog() + '-cancel')?.click();
+    }
+    window.addEventListener('keydown', event => {
+      if (!settingsOwnsScan() || event.isComposing) return;
+      const dialog = settingsScreen.querySelector('.modal-overlay:not([hidden])');
+      if (dialog && event.key === 'Tab') {
+        const items = Array.from(dialog.querySelectorAll('button, textarea')).filter(el => !el.disabled && !el.closest('[hidden]'));
+        const current = items.indexOf(document.activeElement);
+        event.preventDefault();
+        if(items.length) items[current < 0 ? 0 : (current + (event.shiftKey ? -1 : 1) + items.length) % items.length].focus();
+        return;
+      }
+      if (!['Escape','BrowserBack','Backspace'].includes(event.key) ||
+          event.key === 'Backspace' && event.target?.closest?.('textarea,input,[contenteditable=true]')) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (event.repeat) return;
+      if (dialog) cancelSettingsDialog(dialog);
+      else if (settingsSection) leaveSettingsPanel(event.key);
+      else showScreen('home');
+    }, true);
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') clearSettingsInput();
     });
@@ -2464,6 +2884,7 @@
             settingsReverseTimer = setTimeout(() => {
               if (!settingsSpaceDown || !settingsOwnsScan()) return;
               scanner.step(-1);
+              if (NarbeScanManager.getSettings().repeatWhileHeld === 'once') return;
               settingsReverseInterval = setInterval(() => {
                 if (settingsSpaceDown && settingsOwnsScan()) scanner.step(-1);
               }, getScanDelay());
@@ -2483,12 +2904,12 @@
         if (settingsSpaceBraking) scanner.brakeRelease();
         else if (!settingsSpaceCancelled && Date.now() - settingsSpaceAt < BACKWARDS_SCAN_THRESHOLD) scanner.step(1);
         settingsSpaceBraking = settingsSpaceCancelled = false;
-        scanner.setInputHeld(settingsEnterDown);
+        scanner.setInputHeld(settingsEnterDown || warningContext === settingsContext);
       } else if (isEnter && settingsEnterDown) {
         settingsEnterDown = false;
         suppressEnterClick = false;
         if(!settingsCycle.release())scanner.select();
-        scanner.setInputHeld(settingsSpaceDown && !settingsSpaceBraking);
+        scanner.setInputHeld((settingsSpaceDown && !settingsSpaceBraking) || warningContext === settingsContext);
       }
     });
 
@@ -2496,6 +2917,7 @@
     // All remaining Hub menus are stationary choices. This owner is separate
     // from Settings and the active iframe; app gameplay keeps its own events.
     let hubMenuScanner = null, hubMenuContext = '', hubMenuSuspended = true;
+    let hubRows = null, aligningHubPointer = false;
     let hubMenusReady = false, hubMenuDrawing = false;
     let menuSpaceDown = false, menuEnterDown = false, menuBraking = false;
     let menuCancelled = false, menuSpaceAt = 0, menuReverseTimer = null, menuReverseInterval = null;
@@ -2518,8 +2940,8 @@
     }
     function menuItems() {
       // Keep the fullscreen prompt's existing switch order. On the first-visit switch
-      // choice this is [1 switch, 2 switches].
-      if (menuContext() === 'fullscreen') return [modalOneSwitchBtn, modalFullscreenBtn, modalCancelBtn].filter(el => !el.hidden);
+      // choice this is [1 switch, 2 switches, settings code].
+      if (menuContext() === 'fullscreen') return [modalOneSwitchBtn, modalFullscreenBtn, modalCancelBtn, modalCodeBtn].filter(el => !el.hidden);
       // Cancel comes first, so reaching Exit always takes a deliberate extra step.
       if (menuContext() === 'exit') return [exitCancelBtn, exitConfirmBtn].filter(el => !el.hidden);
       return getFocusables();
@@ -2530,6 +2952,8 @@
         el.dataset.target ? (el.classList.contains('backbtn') ? 'back:' : 'nav:') + el.dataset.target : el.textContent.trim());
     }
     function menuLabel(el) {
+      if (el.members) return el.label;
+      if (hubRows && el.dataset.title) return el.dataset.title;
       return el.getAttribute('aria-label') || [el.querySelector('.btn-title')?.textContent || el.textContent.trim(), el.querySelector('.desc')?.textContent].filter(Boolean).join('. ');
     }
     function menuHost(root) {
@@ -2542,6 +2966,7 @@
     }
     function clearHubMenuInput() {
       menuCycle.cancel();
+      if (menuBraking && hubMenuScanner?.getState().held) hubMenuScanner.brakeRelease();
       menuSpaceDown = menuEnterDown = menuBraking = menuCancelled = false;
       clearTimeout(menuReverseTimer);clearInterval(menuReverseInterval);
       menuReverseTimer = menuReverseInterval = null;suppressEnterClick = false;
@@ -2549,25 +2974,34 @@
     }
     function ensureHubMenuScanner() {
       const context = menuContext(), root = menuRoot();
-      if (hubMenuScanner && hubMenuContext === context) return hubMenuScanner;
+      const grouped = (context==='games' || context==='tools') && !!NarbeScanManager.getSettings().rowScanning;
+      if (hubMenuScanner && hubMenuContext === context && !!hubRows===grouped) return hubMenuScanner;
       clearHubMenuInput();hubMenuScanner?.dispose();hubMenuContext = context;
+      hubRows?.clear();
+      hubRows = grouped ? NarbeHubRows.create(menuItems(),menuId) : null;
       hubMenuScanner = window.NarbeScanManager.createChoiceScan({
-        choice:true, holdThreshold:BACKWARDS_SCAN_THRESHOLD, items:menuItems(),
-        getId:menuId, getLabel:menuLabel, getElement:el=>el,
-        getLabelElement:el=>el.querySelector('.btn-title')||el, statusHost:menuHost(root),
+        choice:true, holdThreshold:BACKWARDS_SCAN_THRESHOLD, items:hubRows?.items || menuItems(),
+        getId:menuId, getLabel:menuLabel, getElement:el=>el.members ? null : el,
+        getLabelElement:el=>el.querySelector?.('.btn-title')||el, statusHost:menuHost(root),
         speak:text=>window.NarbeVoiceManager.speak(text),
         onHighlight(item,state) {
+          hubRows?.draw(item,state);
           root.dataset.scanIndex = String(state.index);
           root.dataset.selected = item ? menuId(item) : state.parked ? 'parked' : 'park';
           root.dataset.scanState = state.parked ? 'parked' : state.braked ? 'paused' : window.NarbeScanManager.getSettings().autoScan ? 'running' : 'step';
-          if (!hubMenuOwnsScan() || context !== menuContext() || state.suspended) return;
+          if (!hubMenuOwnsScan() || context !== menuContext() || state.suspended || aligningHubPointer) return;
           focusIndex = state.index;hubMenuDrawing = true;
           try {
-            if (item) { item.focus({preventScroll:true});revealHubChoice(item); }
+            if (item?.members) {
+              root.focus({preventScroll:true});
+              revealHubChoice(item.members[0]);
+              announce(item.label);
+            }
+            else if (item) { item.focus({preventScroll:true});revealHubChoice(item); }
             else if (!document.activeElement?.closest('[data-scan-exclude]')) root.focus({preventScroll:true});
           } finally { hubMenuDrawing = false; }
         },
-        onSelect:item=>item.click()
+        onSelect:item=>hubRows ? hubRows.select(hubMenuScanner,item) : item.click()
       });
       hubMenuSuspended = !hubMenuOwnsScan();hubMenuScanner.setSuspended(hubMenuSuspended);
       return hubMenuScanner;
@@ -2580,33 +3014,65 @@
       }
       const scanner = ensureHubMenuScanner();
       if (hubMenuSuspended) { hubMenuSuspended=false;scanner.setSuspended(false); }
-      if (fresh) scanner.open(menuItems());
-      else scanner.setItems(menuItems());
+      if (fresh) scanner.open(hubRows?.items || menuItems());
+      else if (!hubRows) scanner.setItems(menuItems());
+    }
+    function refreshHubRows() {
+      const id=hubMenuScanner.getState().id;
+      const buttons=menuItems();
+      if (!hubRows.refresh(hubMenuScanner,buttons)) return;
+      // A held Filter or Sort can rebuild the cards on every reverse
+      // step. Keep that gesture only while the original toggle owns it.
+      if (menuEnterDown && hubMenuScanner.getState().id===id &&
+          buttons.some(el=>el.dataset.hubCycle && menuId(el)===id)) return;
+      clearHubMenuInput();
     }
     function refreshHubMenuItems(category) {
-      if (hubMenuScanner && hubMenuContext === category && currentScreen === category && fullscreenModal.classList.contains('hidden')) hubMenuScanner.setItems(menuItems());
+      if (!hubMenuScanner || hubMenuContext!==category || currentScreen!==category) return;
+      if (hubRows) refreshHubRows();
+      else hubMenuScanner.setItems(menuItems());
     }
     function announceHubMenu(text, options) {
-      if (hubMenuOwnsScan()) { const scanner=ensureHubMenuScanner();scanner.setItems(menuItems());return scanner.announceCurrent(text, options); }
+      if (hubMenuOwnsScan()) {
+        const scanner=ensureHubMenuScanner();
+        if (!hubRows) scanner.setItems(menuItems());
+        return scanner.announceCurrent(text, options);
+      }
       return window.NarbeVoiceManager.speak(text);
     }
-    function announceFreshHubMenu(text, stepHint = ' Press spacebar to start scanning.') {
+    function announceFreshHubMenu(text) {
+      const scan = window.NarbeSwitchInput?.label?.('scan') || 'spacebar';
+      const select = window.NarbeSwitchInput?.label?.('select') || 'Enter';
       const parkingLabel = window.NarbeScanManager.isParkingEnabled();
       // With Parking on, menus open parked (scan-manager.js): say so, and how to start.
       const parked = parkingLabel && hubMenuOwnsScan() && !!hubMenuScanner?.getState().parked;
-      const suffix = parked ? ' Parked. Press Enter to start scanning.' : parkingLabel ? ' Park.' : window.NarbeScanManager.getSettings().autoScan ? '' : stepHint;
-      return announceHubMenu(text + suffix, {parkingLabel});
+      const suffix = parked ? ' Parked. Press ' + select + ' to start scanning.' : parkingLabel ? ' Park.' : window.NarbeScanManager.getSettings().autoScan ? '' : ' Press ' + scan + ' to start scanning.';
+      const hint = hubRows ? ' Select a row, then choose an item.' : '';
+      return announceHubMenu(text + hint + suffix, {parkingLabel});
     }
     function alignHubMenuFocus(button) {
       if (hubMenuDrawing || !hubMenuOwnsScan() || !menuItems().includes(button)) return;
       const scanner=ensureHubMenuScanner();
       if (scanner.getState().id !== menuId(button)) {
-        scanner.open(menuItems(),{restoreId:menuId(button)});scanner.setInputHeld(menuSpaceDown || menuEnterDown);
+        if (hubRows) {
+          // A release belongs to the item where the press began. Moving
+          // focus using Tab or the pointer must not activate a new target.
+          clearHubMenuInput();
+          aligningHubPointer=true;
+          try { hubRows.align(scanner,button); } finally { aligningHubPointer=false; }
+        } else scanner.open(menuItems(),{restoreId:menuId(button)});
+        scanner.setInputHeld(menuSpaceDown || menuEnterDown);
       }
     }
     document.addEventListener('click', event=>{const button=event.target.closest('button');if(button)alignHubMenuFocus(button);},true);
     document.addEventListener('focusin', event=>{if(event.target.matches('button'))alignHubMenuFocus(event.target);});
     document.getElementById('hub-settings').addEventListener('toggle',()=>syncHubMenuOwnership());
+    window.addEventListener('keydown',event=>{
+      if (!hubRows || !hubMenuOwnsScan() || !hubMenuScanner.getState().depth ||
+          !['Escape','BrowserBack','Backspace'].includes(event.code)) return;
+      event.preventDefault();event.stopImmediatePropagation();
+      if (!event.repeat) { clearHubMenuInput();hubMenuScanner.back(); }
+    },true);
     window.addEventListener('blur',clearHubMenuInput);
     document.addEventListener('visibilitychange',()=>{if(document.hidden)clearHubMenuInput();});
     document.addEventListener('narbe-input-cancelled',()=>{clearHubMenuInput();if(hubMenuScanner){hubMenuScanner.setSuspended(true);hubMenuSuspended=true;syncHubMenuOwnership();}});
@@ -2616,6 +3082,8 @@
         menuReverseTimer=menuReverseInterval=null;hubMenuScanner?.setInputHeld(true);
       }
       menuAutoMode=next.autoScan;
+      if (hubMenuOwnsScan() && (currentScreen==='games' || currentScreen==='tools') &&
+          !!hubRows!==!!next.rowScanning) syncHubMenuOwnership({fresh:true});
     });
     window.NarbePlatform.input.capture(event=>{
       if (!hubMenuOwnsScan() || event.target?.closest?.('input,textarea,select,[contenteditable="true"]')) return;
@@ -2630,7 +3098,9 @@
             scanner.setInputHeld(true);
             menuReverseTimer=setTimeout(()=>{
               if(!menuSpaceDown||!hubMenuOwnsScan())return;
-              scanner.step(-1);menuReverseInterval=setInterval(()=>{if(menuSpaceDown&&hubMenuOwnsScan())scanner.step(-1);},getScanDelay());
+              scanner.step(-1);
+              if (NarbeScanManager.getSettings().repeatWhileHeld === 'once') return;
+              menuReverseInterval=setInterval(()=>{if(menuSpaceDown&&hubMenuOwnsScan())scanner.step(-1);},getScanDelay());
             },BACKWARDS_SCAN_THRESHOLD);
           }
         } else if(enter&&!menuEnterDown) {menuEnterDown=true;menuCycle.begin();suppressEnterClick=true;scanner.setInputHeld(true);}
@@ -2643,8 +3113,57 @@
       }
     });
 
+    // Browser previews may sit in an editor frame. Native switch changes
+    // remain restricted to the top-level Hub window.
+    if (window.NarbeSwitchInput?.desktop === true) {
+      const input = window.NarbeSwitchInput, manager = window.NarbeScanManager;
+      const panel = document.getElementById('switch-settings');
+      document.getElementById('settings-switches').hidden = false;
+      switchSettingsUI = window.NarbeSwitchSettings.mount(panel, {
+        manager, input, active:settingsOwnsScan,
+        home:()=>showScreen('home'), refreshScan:refreshSettingsScan, announce:announceSetting,
+        onLabels(prefs) {
+          const scan = input.label('scan'), select = input.label('select');
+          for (const footer of document.querySelectorAll('.footer-note')) {
+            const names = footer.querySelectorAll('.kbd');
+            if (names.length === 2) { names[0].textContent = scan; names[1].textContent = select; }
+          }
+          const {autoScan, rowScanning, spaceBrake} = manager.getSettings();
+          for (const footer of document.querySelectorAll('#screen-games .footer-note, #screen-tools .footer-note')) {
+            const move = autoScan ? 'Wait for the highlight.' + (spaceBrake ? ' Use ' + scan + ' to pause or resume.' : '')
+              : 'Use ' + scan + ' to move.';
+            footer.textContent = move + ' Use ' + select + (rowScanning
+              ? ' to choose a row, then an item. Choose Back to rows to leave a row. Next Page is a separate choice.'
+              : ' to choose the highlighted item.');
+          }
+          updateSettingsHint();
+        }
+      });
+      document.getElementById("settings-code").hidden = false;
+      codeUI = NarbeSettingsCodePanel.mount({
+        manager, input, active:settingsOwnsScan, refresh:refreshSettingsScan, announce:announceSetting,
+        readAloud:text => speakerAnnouncement(text, {warning:true}),
+        entryBack:()=>setupCode ? 'Setup' : 'My code',
+        onApplied:()=>finishSetupCode(true), onCancel:()=>finishSetupCode(false),
+        getDisplay:()=>({...settings}),
+        setDisplay:next=>{
+          const previous = settings;
+          settings = {...settings, ...next};
+          try { saveSettings(); } catch (error) { settings = previous; throw error; }
+          applySettings();
+        }
+      });
+      // Assisted startup also runs outside the Switch buttons section.
+      settingsScreen.append(document.getElementById('switch-notice'),document.getElementById('switch-dialog'));
+      window.NarbeHubTap = NarbeSwitchSettings.createTap({
+        manager, input, onNeutral:()=>window.NarbeSwitchCapture.neutral(),
+        warningActive:()=>warningContext === settingsContext || (exitConfirmOpen() && exitSpeaking),
+        owner:()=>settingsOwnsScan() ? settingsScanner : hubMenuOwnsScan() ? hubMenuScanner : null,
+        context:()=>[currentScreen,settingsContext,hubRows?.revision]
+      });
+    }
     document.addEventListener('click', (e) => {
-      if (suppressEnterClick) {
+      if (suppressEnterClick && !e.detail) {
         e.preventDefault();
         e.stopPropagation();
         if (e.stopImmediatePropagation) e.stopImmediatePropagation();
@@ -2656,12 +3175,46 @@
     // (a desktop shortcut, an AAC system's web link, an Open-as-window shortcut) or
     // opened from a link in a new tab. Typing the address into a tab does not count:
     // Chrome keeps its New Tab page in that tab's history.
+    let exitSpeaking = false;
     const EXIT_PROMPT = exitText.textContent;
     const EXIT_BLOCKED = "The browser kept this tab open. Exit only closes Benny's Hub when it is opened from a shortcut. Close this tab or window to finish.";
+    const exitTitle = document.getElementById('exit-modal-title');
+    const originalTitle = exitTitle.textContent;
+    let handoff = null;
+    function openHandoff(origin, name, go) {
+      if (exitConfirmOpen() || !fullscreenModal.classList.contains('hidden')) return;
+      handoff = {origin, name, go};
+      openExitConfirm();
+    }
+    // Only follow destinations already exposed by this page. The existing
+    // exit dialog owns switches, Tab, speech and focus until a decision.
+    document.addEventListener('click', event => {
+      const link = event.target.closest('a[href]');
+      if (!link || link.getAttribute('href').startsWith('#')) return;
+      if (!['https:', 'mailto:'].includes(link.protocol)) return;
+      event.preventDefault();
+      const name = link.id === 'extension-store' ? 'Chrome Web Store' :
+        link.protocol === 'mailto:' ? 'your email app' :
+        link.getAttribute('aria-label') || link.textContent.trim().replace(/\s*\(opens in a new tab\)/ig, '') || link.hostname;
+      const url = link.href;
+      openHandoff(link, name, () => window.open(url, '_blank', 'noopener,noreferrer'));
+    }, true);
+    for (const [id, name, go] of [
+      ['extension-settings','Companion settings',openCompanionSettings],
+      ['extension-setup','Companion setup',()=>window.open('extension-setup.html','_blank','noopener')],
+      ['personal-data','My data',()=>window.open('data-settings.html','_blank','noopener')]
+    ]) {
+      const origin = document.getElementById(id);
+      origin.onclick = () => openHandoff(origin, name, go);
+    }
     function resetExitDialog() {
-      exitText.textContent = EXIT_PROMPT;
-      exitNote.hidden = false;
+      exitTitle.textContent = handoff ? 'Open ' + handoff.name + '?' : originalTitle;
+      exitText.textContent = handoff
+        ? handoff.name + ' opens outside the Hub. Switch scanning stops there. You may need help to return. Choose Cancel to stay here.'
+        : EXIT_PROMPT;
+      exitNote.hidden = !!handoff;
       exitConfirmBtn.hidden = false;
+      exitConfirmBtn.textContent = handoff ? 'Open ' + handoff.name : 'Exit';
       exitCancelBtn.textContent = 'Cancel';
     }
     function openExitConfirm() {
@@ -2669,18 +3222,44 @@
       resetExitDialog();
       clearHubMenuInput();
       exitModal.classList.remove('hidden');
+      syncSettingsOwnership();
       syncHubMenuOwnership({fresh:true});
-      announceFreshHubMenu("Exit Benny's Hub? Cancel keeps it open. Exit closes it.");
+      const scanner = ensureHubMenuScanner();
+      scanner.open(menuItems(), {restoreId:'exit-cancel',startParked:false});
+      exitSpeaking = true;
+      scanner.setInputHeld(true);
+      const ticket = NarbeVoiceManager.speak(exitText.textContent, {force:true, longForm:true});
+      Promise.resolve(ticket?.finished).then(() => {
+        if (hubMenuScanner !== scanner) return;
+        exitSpeaking = false;
+        if (!menuSpaceDown && !menuEnterDown) scanner.setInputHeld(false);
+      });
     }
     function closeExitConfirm() {
       if (!exitConfirmOpen()) return;
+      NarbeVoiceManager.cancel?.();
+      exitSpeaking = false;
       exitModal.classList.add('hidden');
+      const origin = handoff?.origin;
+      handoff = null;
       resetExitDialog();
+      if (origin) {
+        syncHubMenuOwnership({fresh:true});
+        syncSettingsOwnership();
+        origin.focus({preventScroll:true});
+        return;
+      }
       resetMenuFocus();
       announceFreshHubMenu('Main menu.');
     }
     function exitHub() {
       window.NarbeVoiceManager?.cancel?.();
+      if (handoff) {
+        const {go} = handoff;
+        closeExitConfirm();
+        go();
+        return;
+      }
       try { window.close(); } catch (e) { /* reported below */ }
       // window.close() is silently ignored when the browser does not allow it.
       setTimeout(() => {
@@ -2697,7 +3276,12 @@
     exitCancelBtn.addEventListener('click', closeExitConfirm);
     exitConfirmBtn.addEventListener('click', exitHub);
     document.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && exitConfirmOpen()) { event.preventDefault(); closeExitConfirm(); }
+      if (!exitConfirmOpen()) return;
+      if (['Escape','Backspace','BrowserBack'].includes(event.key)) { event.preventDefault(); closeExitConfirm(); }
+      if (event.key === 'Tab') {
+        event.preventDefault();
+        (document.activeElement === exitCancelBtn && !exitConfirmBtn.hidden ? exitConfirmBtn : exitCancelBtn).focus();
+      }
     });
 
     // Fixed destinations from the Companion; no paths or executable data accepted.
@@ -2712,7 +3296,7 @@
       showScreen(match[1]==='home'?'home':'tools');
       if(match[1]==='keyboard')showIframe('apps/tools/keyboard/index.html','Keyboard');
       else if(match[1]==='phraseboard')showIframe('apps/tools/phraseboard/index.html','Phrase & Media Board');
-      else speak('Main menu. Press spacebar to start scanning');
+      else announceFreshHubMenu('Main menu.');
       return true;
     }
     window.addEventListener('hashchange',companionNavigation);
@@ -2765,15 +3349,19 @@
         document.getElementById('main').focus();
       }
 
-      hubMenusReady=true;
+      if (switchSettingsUI) await NarbeScanManager.ready;
+      hubMenusReady = true;
       syncHubMenuOwnership({fresh:true});
       companionNavigationReady=true;
-      if(!companionNavigation()&&!settingsNavigation())announceFreshHubMenu(switchChoiceOpen ? 'How many switches do you use? 1 switch, auto scan. Or 2 switches.' : 'Use Fullscreen for the Best Experience.', ' Press spacebar to start.');
+      if (!companionNavigation() && !settingsNavigation()) {
+        if (switchChoiceOpen) { announceHubMenu(setupPrompt); startSetupScan(); }
+        else announceFreshHubMenu('Use Fullscreen for the Best Experience.');
+      }
     });
 
     // Listen for messages from iframe content
     window.addEventListener('message', (event) => {
-      if (event.data && event.data.action === 'focusBackButton') {
+      if (event.origin === location.origin && event.source === appIframe?.contentWindow && event.data?.action === 'focusBackButton') {
         if (iframeContainer.classList.contains('active')) {
           closeIframe();
         }
@@ -2792,11 +3380,12 @@
       _mapActionToKey: function(action) {
         if (!action) return null;
         const act = action.toLowerCase();
+        const {switchBindings} = NarbeScanManager.getSwitchPreferences();
         if (['select', 'enter', 'return'].includes(act)) {
-           return { key: 'Enter', code: 'Enter', keyCode: 13 };
+           return { key: 'Enter', code: switchBindings.select.code, keyCode: 13 };
         }
         if (['space', 'scan'].includes(act)) {
-           return { key: ' ', code: 'Space', keyCode: 32 };
+           return { key: ' ', code: switchBindings.scan.code, keyCode: 32 };
         }
         return null;
       },
@@ -2817,7 +3406,7 @@
         if (iframeContainer.classList.contains('active')) {
            if (appIframe && appIframe.contentWindow) {
              // Forward status via postMessage
-             appIframe.contentWindow.postMessage({ type: 'gamehub-input-down', action: actionName }, '*');
+             appIframe.contentWindow.postMessage({ type: 'gamehub-input-down', action: actionName }, location.origin);
 
              try {
                // Dispatch keydown
@@ -2855,7 +3444,7 @@
         if (iframeContainer.classList.contains('active')) {
            if (appIframe && appIframe.contentWindow) {
              // Forward status via postMessage
-             appIframe.contentWindow.postMessage({ type: 'gamehub-input-up', action: actionName }, '*');
+             appIframe.contentWindow.postMessage({ type: 'gamehub-input-up', action: actionName }, location.origin);
 
              try {
                // Dispatch keyup
@@ -2888,7 +3477,7 @@
 
         // Also send legacy postMessage for iframes that might rely on 'gamehub-input' event only
         if (iframeContainer.classList.contains('active') && appIframe && appIframe.contentWindow) {
-             appIframe.contentWindow.postMessage({ type: 'gamehub-input', action: actionName }, '*');
+             appIframe.contentWindow.postMessage({ type: 'gamehub-input', action: actionName }, location.origin);
         }
 
         setTimeout(() => {

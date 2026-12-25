@@ -23,7 +23,7 @@ function pass(tool,text){report.checks.push(tool+': '+text);console.log('PASS '+
   await advance(page,800);
   const direct=['dayhub','keyboard'].includes(tool),prefix=direct?'data-scan-':'data-choice-',surface=page.locator(tool==='dayhub'?'#app':'body');
   const index=()=>surface.getAttribute(prefix+'index'),identity=()=>surface.getAttribute(prefix+'selected');
-  const set=async settings=>page.evaluate(settings=>NarbeScanManager.updateSettings(settings),settings);
+  const set=async settings=>page.evaluate(settings=>{if(NarbeScanManager.updateSettings(settings))NarbeScanManager.setAutoScan(false);},settings);
   const tap=async(key,after=65)=>{await page.keyboard.down(key);await advance(page,1);await page.keyboard.up(key);if(after)await advance(page,after)};
   const capture=async(state,width)=>{await page.setViewportSize({width,height:900});await advance(page,100);if(state==='parked'){await set({autoScan:false});await set({autoScan:true});await tap('Enter');}await page.screenshot({path:path.join(artifacts,tool+'-'+state+'-'+width+'.png')});return await feedbackGeometry(page,state==='parked');};
   await expect(surface).toHaveAttribute(prefix+'index','-1');await tap('Enter');assert.equal(await index(),'-1');await set({autoScan:true});
@@ -37,7 +37,7 @@ function pass(tool,text){report.checks.push(tool+': '+text);console.log('PASS '+
   pass(tool,'Parked stays blank and visible; pause keeps selected identity with an inset dotted outline and no added Paused text at desktop/narrow widths');
   await page.setViewportSize({width:1280,height:900});await tap('Space',0);await expect(surface).not.toHaveAttribute(prefix+'state','paused');await advance(page,999);assert.equal(await identity(),selected);await advance(page,2);assert.notEqual(await identity(),selected);
   await set({autoScan:false});await advance(page,65);
-  if(tool==='dayhub'){await page.locator('#btnSettings').click();await page.locator('#settingsLabel').fill('Native typing');await page.locator('#settingsLabel').press('Space');assert.equal(await page.locator('#settingsLabel').inputValue(),'Native typing ');await page.locator('#settingsCloseBtn').click();await advance(page,65);await tap('Space');assert.equal(await identity(),'btnTime');}
+  if(tool==='dayhub'){await page.locator('#btnSettings').click();await page.locator('#setupProceed').click();await page.locator('#settingsLabel').fill('Native typing');await page.locator('#settingsLabel').press('Space');assert.equal(await page.locator('#settingsLabel').inputValue(),'Native typing ');await page.locator('#settingsCloseBtn').click();await advance(page,65);await tap('Space');assert.equal(await identity(),'btnTime');}
   if(tool==='keyboard'){for(let i=0;i<12&&await identity()!=='row:1';i++)await tap('Space');assert.equal(await identity(),'row:1');await tap('Enter');await tap('Enter');await expect(page.locator('#textBar')).toHaveText('A|');assert.equal(await identity(),'row:1');}
   if(tool==='journal'){await page.locator('[data-action="options"]').click();await tap('Space');const option=await identity();await tap('Enter');assert.equal(await identity(),option);}
   if(tool==='streaming'){await page.locator('#btn-search').click();await tap('Space');assert.equal(await identity(),'row:text');await set({autoScan:true});await tap('Space');await expect(surface).toHaveAttribute(prefix+'state','paused');report.tools[tool].searchText=await feedbackGeometry(page);await page.screenshot({path:path.join(artifacts,'streaming-search-paused.png')});await set({autoScan:false});for(let i=0;i<3;i++)await tap('Space');assert.equal(await identity(),'row:1');await tap('Enter');await tap('Enter');await expect(page.locator('#search-input')).toHaveValue('A');assert.equal(await identity(),'row:1');}
@@ -46,6 +46,20 @@ function pass(tool,text){report.checks.push(tool+': '+text);console.log('PASS '+
   pass(tool,'Resume retains the full interval; native selection or typing still works');report.tools[tool].result='passed';await page.close();
  }
  assert.deepEqual(report.errors,[]);report.result='passed';
- const ledger=JSON.parse(await fs.readFile(path.join(root,'artifacts/scan-completion-tools/completion.json'),'utf8'));report.priorDeepAcceptance='artifacts/scan-completion-tools/completion.json';
- report.sourceHashes={};for(const rel of [...new Set([...Object.values(ledger.tools).flatMap(t=>t.sourceChanged.map(x=>x.path)),...['choice-scan.js','choice-scan-adapter.js','scan-status-badge.js','scan-status-badge.css','scan-manager.js'].map(x=>'shared/'+x)])])report.sourceHashes[rel]=crypto.createHash('sha256').update(await fs.readFile(path.join(root,rel))).digest('hex');
+ // A fresh checkout may have no previous report. Always hash the tested
+ // entry points and scan scripts, and retain the earlier source list if present.
+ const sources=new Set(['switch-input.js','switch-runtime.js','choice-scan.js','choice-scan-adapter.js','scan-status-badge.js','scan-status-badge.css','scan-manager.js','tool-gate.js'].map(x=>'shared/'+x));
+ for(const tool of Object.keys(report.tools)){
+  const folder='apps/tools/'+tool;
+  for(const file of await fs.readdir(path.join(root,folder)))if(/.(js|html|css)$/.test(file))sources.add(folder+'/'+file);
+  if(tool==='ytsearch')for(const file of await fs.readdir(path.join(root,folder,'js')))if(file.endsWith('.js'))sources.add(folder+'/js/'+file);
+ }
+ const ledgerPath='artifacts/scan-completion-tools/completion.json';
+ const previous=await fs.readFile(path.join(root,ledgerPath),'utf8').catch(error=>{if(error.code!=='ENOENT')throw error;return null;});
+ if(previous){
+  report.priorDeepAcceptance=ledgerPath;
+  for(const tool of Object.values(JSON.parse(previous).tools))for(const change of tool.sourceChanged)sources.add(change.path);
+ }
+ report.sourceHashes={};
+ for(const rel of sources)report.sourceHashes[rel]=crypto.createHash('sha256').update(await fs.readFile(path.join(root,rel))).digest('hex');
 })().catch(error=>{report.result='failed';report.failure=error.stack;console.error(error);process.exitCode=1}).finally(async()=>{await context?.close();await fs.writeFile(path.join(artifacts,'browser-report.json'),JSON.stringify(report,null,2))});

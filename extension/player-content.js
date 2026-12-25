@@ -4,8 +4,15 @@
   let holdTimer,reverseTimer,aliveTimer,startupTimer,focusTimer,observer,domTimer,focusRequest;
   let focusing=false,accessSave=Promise.resolve(),settingsRevision=0,polling=false,layoutObserver;
   let profileState=[],helpOpen=false,helpNav,helpNotice;
+  let unlockNav,unlockNotice,unlockWarning;
   let toolbarSpeechEnabled=true,toolbarSpeechRevision=0,toolbarSpeechPending=0,toolbarSpeechSave=Promise.resolve();
   const buttons=[],blocked=new Map(),lastKeyUp=new Map();let removed=false;
+  const switchInput=window.NarbeSwitchInput;
+  const captured=new Map();
+  let input=switchInput.defaults;
+  const keyName=role=>switchInput.displayName(input.switchBindings[role].code).replace('Spacebar','Space').replace('Return (Enter)','Enter');
+  const reverseEnabled=()=>input.selectionActivation==='release'&&input.longPressShortcuts&&input.repeatWhileHeld!=='once';
+  const parkedHint=()=>keyName('select')+': resume scanning';
   const send=async (action,payload)=>{if(['PLAYER_HELLO','RETURN_TO_HUB'].includes(action))payload={...payload,url:location.href};const r=await chrome.runtime.sendMessage({protocol:1,action,payload});if(!r?.ok)throw Error(r?.error||'Companion unavailable');return r.data;};
   function speak(text,force=false){
     // This local narration preference never writes the originating Hub's voice
@@ -39,10 +46,14 @@
     toolbarSpeechRevision++;if(!toolbarSpeechPending)applyToolbarSpeech(message.payload.enabled);
   }
   function announce(text){status.textContent=text;speak(text);}
-  function scanHint(){return session.settings.autoScan&&session.settings.spaceBrake?'Enter: select | Space: pause/resume scan':'Space: next | Hold Space: back | Enter: select';}
+  function scanHint(){
+    const scanKey=keyName('scan'),selectKey=keyName('select');
+    if(session.settings.autoScan&&session.settings.spaceBrake)return selectKey+': select | '+scanKey+': pause/resume scan';
+    return scanKey+': next | '+(reverseEnabled()?'Hold '+scanKey+': back | ':'')+selectKey+': select';
+  }
   const controls=()=>[...root.querySelectorAll('nav button')].filter(b=>!b.closest('[hidden]'));
   // Netflix's modal focus management must own DOM focus. Switch selection is
-  // independent: our document-start capture listeners still consume Space/Enter.
+  // independent: our document-start capture listeners still consume the two switch bindings.
   const virtualFocus=()=>session?.service==='netflix';
   function focusBar(){
     if(virtualFocus())return;
@@ -69,8 +80,8 @@
     host.dataset.scanIndex=String(state.index);
     host.dataset.scanState=paused||state.suspended?'suspended':state.parked?'parked':state.braked?'paused':session.settings.autoScan?'running':'step';
     host.dataset.scanLoops=String(state.loops);
-    if(state.parked)status.textContent='Enter: resume scanning';
-    else if(status.textContent==='Enter: resume scanning')status.textContent=scanHint();
+    if(state.parked)status.textContent=parkedHint();
+    else if(status.textContent===parkedHint())status.textContent=scanHint();
     scrollChoiceIntoView(button);
     focusBar();
   }
@@ -101,7 +112,7 @@
     startupTimer=setInterval(runStartup,250);runStartup();
   }
   function syncProfiles(){
-    if(!nav||removed)return;
+    if(!nav||removed||unlockWarning)return;
     const choices=paused?[]:adapter.profileChoices();
     const changed=choices.length!==profileState.length||choices.some((c,i)=>c.element!==profileState[i]?.element||c.label!==profileState[i]?.label);
     if(changed){
@@ -126,7 +137,39 @@
     nav.hidden=open;helpNav.hidden=!open;helpNotice.hidden=!open;host.dataset.menu=open?'help':'player';
     resetScan();
   }
-  async function act(command){
+  function warnUnlock(){
+    if(paused||unlockWarning)return;
+    clearPress();
+    const warning=unlockWarning={};
+    nav.hidden=true;unlockNav.hidden=false;unlockNotice.hidden=false;
+    host.dataset.menu='unlock';
+    resetScan();
+    // This handoff must be announced before Auto Scan can overwrite the warning.
+    const release=()=>{
+      if(unlockWarning===warning){
+        warning.speaking=false;
+        if(!press)scanner.setInputHeld(false);
+      }
+    };
+    warning.speaking=true;
+    scanner.setInputHeld(true);
+    warning.timer=setTimeout(release,12000);
+    warning.ticket=speak(unlockNotice.textContent,true);
+    warning.ticket.finished.then(release,release);
+  }
+  function finishUnlock(confirmed){
+    if(!unlockWarning)return;
+    const warning=unlockWarning;unlockWarning=null;
+    clearTimeout(warning.timer);
+    warning.ticket.cancel();
+    clearPress();
+    nav.hidden=false;unlockNav.hidden=true;unlockNotice.hidden=true;
+    host.dataset.menu='player';
+    resetScan();
+    if(confirmed)void act('suspend',true);
+    else announce('Cancelled. Player controls are locked.');
+  }
+  async function act(command,confirmed=false){
     adapter.cancelStartup();
     try{
       if(command==='help'){
@@ -147,6 +190,7 @@
       }
       if(command==='return'){await send('RETURN_TO_HUB');return;}
       if(command==='suspend'){
+        if(!paused&&!confirmed){warnUnlock();return;}
         // Release input locally first. A stalled/restarting worker must never
         // prevent the user from escaping the locked playback controls.
         paused=!paused;clearPress();if(helpOpen)helpMenu(false);
@@ -178,58 +222,89 @@
   }
   let startupRunning=false,startupFinished=false;
   async function runStartup(){
-    if(!session?.startup||startupRunning||startupFinished||paused||removed||helpOpen||profileState.length)return;
+    if(!session?.startup||startupRunning||startupFinished||paused||removed||helpOpen||unlockWarning||profileState.length)return;
     startupRunning=true;
     try{
       const result=await adapter.startup();
       if(!['waiting','starting'].includes(result)){
         startupFinished=true;clearInterval(startupTimer);
-        if(result!=='done')announce(result==='playing'?'Playing':result);
+        if(result!=='done')announce(result==='playing'?'Playing':result==='Press Enter to play.'?'Choose Play with '+keyName('select')+'.':result);
         focusBar();
       }
     }catch{startupFinished=true;clearInterval(startupTimer);announce('Use Play to start the video.');}
     finally{startupRunning=false;}
   }
+  function commitSwitch(current){
+    if(current.code==='Space'){
+      if(scanner.brakePress())scanner.brakeRelease();
+      else scan(1);
+    }else scanner.select();
+  }
   function keydown(e){
     if(!session||!host||!scanner)return;
-    if(e.altKey&&e.shiftKey&&e.code==='KeyB'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)act('suspend');return;}
-    if(paused||!['Space','Enter','NumpadEnter'].includes(e.code))return;
+    if(unlockWarning&&['Escape','BrowserBack','Backspace'].includes(e.key)){
+      e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)finishUnlock(false);return;
+    }
+    if(e.altKey&&e.shiftKey&&e.code==='KeyB'){
+      e.preventDefault();e.stopImmediatePropagation();
+      if(!e.repeat){
+        if(unlockWarning)finishUnlock(true);
+        else act('suspend');
+      }
+      return;
+    }
+    if(paused||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey)return;
+    const code=switchInput.resolve(e.code,input);
+    // Native provider shortcuts and a focused toolbar button must not become
+    // extra switches after a rebind. Leave typing alone while unlocked.
+    if(!code&&!['Space','Enter','NumpadEnter'].includes(e.code))return;
     e.preventDefault();e.stopImmediatePropagation();focusBar();
-    if(e.repeat||press)return;
+    if(e.repeat||captured.has(e.code))return;
+    captured.set(e.code,code);
+    if(!code||press)return;
     const now=Date.now(),sensitivity=session.settings.inputSensitivity;
-    // Existing companion guard: consume a bounced press and its matched release.
-    // A valid press has no minimum duration.
-    if(now-lastRelease<sensitivity||now-(lastKeyUp.get(e.code)||0)<sensitivity)return;
-    press={code:e.code,back:false,brake:false};
-    if(e.code==='Space'&&scanner.brakePress()){press.brake=true;return;}
-    // Preserve native selection holds and Brake Off's backward/forward controls.
+    if(now-lastRelease<sensitivity||now-(lastKeyUp.get(code)||0)<sensitivity)return;
+    const current=press={physical:e.code,code,back:false,brake:false,committed:input.selectionActivation==='press'};
+    if(current.committed){
+      scanner.setInputHeld(true);
+      commitSwitch(current);
+      return;
+    }
+    // Taps only must not become a long brake or reverse when release is slow.
+    if(code==='Space'&&input.longPressShortcuts&&scanner.brakePress()){current.brake=true;return;}
     scanner.setInputHeld(true);
-    if(e.code==='Space')holdTimer=setTimeout(()=>{
-      if(!press)return;press.back=true;scan(-1);
-      reverseTimer=setInterval(()=>{if(press?.back)scan(-1);},session.settings.scanInterval);
+    if(code==='Space'&&reverseEnabled())holdTimer=setTimeout(()=>{
+      if(press!==current)return;current.back=true;scan(-1);
+      reverseTimer=setInterval(()=>{if(press===current)scan(-1);},session.settings.scanInterval);
     },3000);
   }
   function keyup(e){
-    if(!session||!host||!scanner)return;
-    if(paused||!['Space','Enter','NumpadEnter'].includes(e.code))return;
-    e.preventDefault();e.stopImmediatePropagation();lastKeyUp.set(e.code,Date.now());
-    if(!press||press.code!==e.code)return;
+    if(!captured.has(e.code))return;
+    const code=captured.get(e.code);captured.delete(e.code);
+    e.preventDefault();e.stopImmediatePropagation();
+    if(!code)return;
+    lastKeyUp.set(code,Date.now());
+    if(!press||press.physical!==e.code)return;
     const previous=press;clearPress(false);lastRelease=Date.now();
     if(previous.brake){scanner.brakeRelease();return;}
-    if(e.code==='Space'){if(!previous.back)scan(1);}
-    else scanner.select();
-    scanner.setInputHeld(false);
+    if(!previous.committed&&!previous.back)commitSwitch(previous);
+    scanner.setInputHeld(!!unlockWarning?.speaking);
   }
+  function loseInput(){captured.clear();clearPress();}
   function applySettings(settings){
-    const previousHint=scanHint();
+    const previousHint=scanHint(),previousParked=parkedHint();
+    const next=switchInput.preferences(settings);
+    const changedInput=JSON.stringify(input)!==JSON.stringify(next)||session.settings.spaceBrake!==settings.spaceBrake;
+    input=next;
     const changedMode=session.settings.autoScan!==settings.autoScan;
     const changedInterval=session.settings.scanInterval!==settings.scanInterval;
     session.settings=settings;
     // Keep Hub voice/rate while this tool owns whether narration is enabled.
     window.NarbePlatform.applyPreferences({...settings,tts:true});
     if(status?.textContent===previousHint)status.textContent=scanHint();
+    if(status?.textContent===previousParked)status.textContent=parkedHint();
     // Mode changes retain scan focus and invalidate any pending native action.
-    if(changedMode)clearPress();
+    if(changedMode||changedInput)clearPress();
     else if(changedInterval&&press?.back){
       clearInterval(reverseTimer);reverseTimer=setInterval(()=>{if(press?.back)scan(-1);},settings.scanInterval);
     }
@@ -264,7 +339,7 @@
     }
     if(paused)return;
     // A profile tile is an explicit user choice; permit it without releasing switch keys.
-    if(profileState.some(choice=>e.composedPath().includes(choice.element))){
+    if(!unlockWarning&&profileState.some(choice=>e.composedPath().includes(choice.element))){
       if(e.type==='click')queueMicrotask(()=>{syncProfiles();focusBar();});
       return;
     }
@@ -291,7 +366,7 @@
   }
   function leavePage(){cancelHelp();capturePosition();}
   function capturePosition(){send('PLAYER_HELLO').catch(()=>{});}
-  function visibility(){clearPress();if(document.hidden)capturePosition();else focusBar();}
+  function visibility(){loseInput();if(document.hidden)capturePosition();else focusBar();}
   async function playerReady(){
     // Navigation may reset the window state after windows.create/update.
     // Reapply once when this document is ready, never on a repeating focus loop.
@@ -299,8 +374,8 @@
     try{await send('ENSURE_PLAYER_FULLSCREEN');}catch(e){announce(e.message||'Could not make the playback window fullscreen.');}
   }
   function cleanup(){
-    cancelHelp();removed=true;layoutObserver?.disconnect();window.removeEventListener('resize',updateFrame);clearTimeout(domTimer);clearTimeout(focusRequest);clearInterval(aliveTimer);if(scanner){scanner.dispose();window.NarbeVoiceManager.cancel();}clearInterval(startupTimer);clearInterval(focusTimer);clearPress();observer?.disconnect();adapter?.clearView();releaseFrames();host?.remove();
-    stopKeys();chrome.runtime.onMessage.removeListener(receiveSettings);chrome.runtime.onMessage.removeListener(receiveToolbarSpeech);window.removeEventListener('blur',clearPress);window.removeEventListener('focus',focusBar);
+    clearTimeout(unlockWarning?.timer);cancelHelp();removed=true;layoutObserver?.disconnect();window.removeEventListener('resize',updateFrame);clearTimeout(domTimer);clearTimeout(focusRequest);clearInterval(aliveTimer);if(scanner){scanner.dispose();window.NarbeVoiceManager.cancel();}clearInterval(startupTimer);clearInterval(focusTimer);clearPress();observer?.disconnect();adapter?.clearView();releaseFrames();host?.remove();
+    stopKeys();chrome.runtime.onMessage.removeListener(receiveSettings);chrome.runtime.onMessage.removeListener(receiveToolbarSpeech);window.removeEventListener('blur',loseInput);window.removeEventListener('focus',focusBar);
     document.removeEventListener('focusin',keepFocus,true);document.removeEventListener('visibilitychange',visibility);document.removeEventListener('fullscreenchange',mount);window.__bennyPlayer=false;
     window.removeEventListener('load',playerReady);window.removeEventListener('pagehide',leavePage);
     for(const type of ['pointerdown','mousedown','click','dblclick'])window.removeEventListener(type,protectBar,true);
@@ -313,6 +388,7 @@
     const speechRevision=toolbarSpeechRevision;
     try{session=(await send('PLAYER_HELLO')).session;}catch{cleanup();return;}
     if(!globalThis.BennyPlayerAdapters||!window.NarbeChoiceScan){cleanup();return;}
+    input=switchInput.preferences(session.settings);
     window.NarbePlatform.applyPreferences({...session.settings,tts:true});
     if(speechRevision===toolbarSpeechRevision)applyToolbarSpeech(session.toolbarSpeechEnabled);
     if(!document.documentElement)await new Promise(resolve=>document.addEventListener('DOMContentLoaded',resolve,{once:true}));
@@ -342,19 +418,27 @@
       .player-toolbar [data-narbe-scan-pause-label]::before{content:none;display:none}
       :host([data-scan-state="paused"]) .player-footer .narbe-scan-status-badge{display:none}
       p{margin:4px 6px;font-size:13px;text-align:center}
+      #unlock-warning{overflow:auto;overflow-wrap:anywhere;font-size:16px;line-height:1.35}
     `+globalThis.BennyScanBadgeCSS;root.append(style);
     const bar=document.createElement('section');bar.setAttribute('aria-label',"Benny's Hub player controls");nav=document.createElement('nav');nav.setAttribute('aria-label','Playback controls');
     status=document.createElement('p');status.setAttribute('role','status');status.textContent=scanHint();notice=document.createElement('p');notice.hidden=true;notice.id='browser-access-help';
-    notice.textContent='Browser unlocked: use your mouse and keyboard to sign in, choose a profile, or complete verification. Space and Enter now go to the website. Select Lock controls (or press Alt+Shift+B) to resume switch scanning.';
+    notice.textContent='Browser unlocked: use your mouse and keyboard to sign in, choose a profile, or complete verification. Switch keys now go to the website. Select Lock controls (or press Alt+Shift+B) to resume switch scanning.';
     helpNav=document.createElement('nav');helpNav.hidden=true;helpNav.setAttribute('aria-label','Help and shortcuts');
     for(const [command,label,group]of [['say-help','Say I need help','help'],['keyboard','Open keyboard','sound'],['phraseboard','Open phrase board','display'],['toolbar-speech','Toolbar Speech: On','sound'],['back-player','Back to video','playback'],['home','Hub main menu','exit']]){
       const b=document.createElement('button');b.textContent=label;b.dataset.command=command;b.dataset.group=group;b.onclick=e=>{if(!e?.fromScan)highlight(b);act(command);};helpNav.append(b);
     }
     helpNotice=document.createElement('p');helpNotice.hidden=true;helpNotice.textContent='Turn off spoken controls while watching. “Say I need help” still speaks when selected.';
+    unlockNotice=document.createElement('p');unlockNotice.hidden=true;unlockNotice.id='unlock-warning';
+    unlockNotice.textContent='Warning. Unlocking gives control to '+location.hostname+'. Switch scanning stops. You may need help to return. Choose Cancel to stay here. Choose Unlock Browser or press Alt+Shift+B again to continue.';
+    unlockNav=document.createElement('nav');unlockNav.hidden=true;unlockNav.setAttribute('aria-label','Unlock browser');unlockNav.setAttribute('aria-describedby','unlock-warning');
+    for(const [command,label] of [['unlock-cancel','Cancel'],['unlock-confirm','Unlock Browser']]){
+      const b=document.createElement('button');b.textContent=label;b.dataset.command=command;b.dataset.group=command==='unlock-cancel'?'playback':'access';
+      b.onclick=()=>finishUnlock(command==='unlock-confirm');unlockNav.append(b);
+    }
     const scanStatus=document.createElement('div');scanStatus.setAttribute('aria-label','Scan status');
     const footer=document.createElement('div');footer.className='player-footer';footer.append(status,scanStatus);
-    const toolbar=document.createElement('div');toolbar.className='player-toolbar';toolbar.append(nav,helpNav,footer);
-    bar.append(toolbar,helpNotice,notice);root.append(bar);
+    const toolbar=document.createElement('div');toolbar.className='player-toolbar';toolbar.append(nav,helpNav,unlockNav,footer);
+    bar.append(toolbar,helpNotice,notice,unlockNotice);root.append(bar);
     for(const [command,label,group]of [['play','Play / Pause','playback'],['back','Rewind 10 seconds','playback'],['forward','Fast forward 10 seconds','playback'],['down','Volume -','sound'],['up','Volume +','sound'],['mute','Mute/Unmute','sound'],['previous','Previous item','playback'],['next','Next item','playback'],['fullscreen','Fullscreen','display'],['help','Help & shortcuts','help'],['suspend','Unlock browser','access'],['return','Return to Hub','exit']]){
       const b=document.createElement('button');
       const shortLabel={back:'Rewind 10s',forward:'Forward 10s',previous:'Previous',next:'Next',help:'Help',return:'Hub'}[command];
@@ -373,7 +457,7 @@
     scanner.setSuspended(paused);mount();syncProfiles();lockFrames();if(paused)announce('Browser unlocked. Sign in, then select Lock controls.');
     layoutObserver=new ResizeObserver(updateFrame);for(const element of [host,nav,helpNav])layoutObserver.observe(element);window.addEventListener('resize',updateFrame);
     if(document.readyState==='complete')playerReady();else window.addEventListener('load',playerReady,{once:true});
-    document.addEventListener('fullscreenchange',mount);window.addEventListener('blur',clearPress);window.addEventListener('focus',focusBar);document.addEventListener('focusin',keepFocus,true);document.addEventListener('visibilitychange',visibility);
+    document.addEventListener('fullscreenchange',mount);window.addEventListener('blur',loseInput);window.addEventListener('focus',focusBar);document.addEventListener('focusin',keepFocus,true);document.addEventListener('visibilitychange',visibility);
     window.addEventListener('pagehide',leavePage);
     observer=new MutationObserver(schedulePageSync);observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','hidden','aria-label','aria-disabled','disabled']});
     // Reclaim programmatic page focus, never another browser window or native application.

@@ -99,7 +99,9 @@
         autoSetting:prefs.autoScan ? 'On — One Switch' : 'Off — Two Switches',
         sensitivitySetting:prefs.inputSensitivity + ' ms', speedSetting:prefs.scanInterval / 1000 + ' seconds' };
       for (const [id, value] of Object.entries(values)) byId(id).querySelector('.setting-value').textContent = value;
-      byId('scanHint').textContent = prefs.autoScan ? 'Auto Scan · Enter selects' : 'Space moves · Enter selects';
+      const { scan: move, select } = window.NarbeSwitchInput.hints();
+      byId('menuScanHint').textContent = window.NarbeSwitchInput.menuHint();
+      byId('scanHint').textContent = (prefs.autoScan ? 'Auto Scan' : move + ' moves') + ' · ' + select + ' selects';
       updateExtraSettings();
     }
     function communicate(text) {
@@ -132,17 +134,64 @@
       else if (window.electronAPI?.closeToolWindow) window.electronAPI.closeToolWindow();
       else window.location.href = '../../../index.html';
     }
+    let handoff = null;
+    function showHandoff(message, action, complete) {
+      if (disposed || handoff) { complete(false); return; }
+      cancelInput();
+      document.activeElement?.blur?.();
+      handoff = {previous:screen, complete};
+      byId(screen+'Screen').hidden = true;
+      screen = 'handoff';
+      byId('handoffMessage').textContent = message + ' Choose Cancel to stay here or ' + action + ' to continue.';
+      byId('handoffConfirm').textContent = action;
+      byId('handoffScreen').hidden = false;
+      choice.sync(rootContext(), {fresh:true});
+      if (voice.getSettings().ttsEnabled) {
+        const text = 'Warning. ' + byId('handoffMessage').textContent;
+        handoff.ticket = voice.speak(text);
+        handoff.release = NarbeChoiceScanAdapter.holdForSpeech(handoff.ticket, text);
+      }
+    }
+    function finishHandoff(accepted) {
+      if (!handoff) return;
+      const saved = handoff;
+      handoff = null;
+      saved.release?.();
+      saved.ticket?.cancel?.();
+      cancelInput();
+      screen = saved.previous;
+      byId('handoffScreen').hidden = true;
+      byId(screen+'Screen').hidden = false;
+      choice.sync(rootContext(), {fresh:true});
+      commitPending();
+      if (!accepted) choice.announce('Cancelled. Back to RTC Lite.');
+      saved.complete(accepted);
+    }
+    async function confirmMicrophone() {
+      let permission;
+      try { permission = await navigator.permissions.query({name:'microphone'}); } catch {}
+      if (permission?.state === 'granted' || permission?.state === 'denied') return true;
+      return new Promise(resolve => showHandoff('Your browser may open its microphone permission prompt. Hub switch scanning stops there. You may need help to return to RTC Lite.', 'Request Microphone', resolve));
+    }
+    window.addEventListener('keydown', event => {
+      if (!handoff || !['Escape','BrowserBack','Backspace'].includes(event.key)) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (!event.repeat) finishHandoff(false);
+    }, true);
     function activate(button) {
       if (button.disabled || disposed) return;
       if (button.dataset.say) { speakTile(button); return; }
       switch (button.id) {
+        case 'handoffCancel': finishHandoff(false); return;
+        case 'handoffConfirm': finishHandoff(true); return;
         case 'continueButton': void continueApp(); return;
         case 'welcomeBackButton': case 'exitButton': void exitApp(); return;
         case 'settingsButton': openScreen('settings'); choice.announce('Settings.'); return;
         case 'settingsBackButton': openScreen('board'); choice.announce('Communication board.'); return;
         case 'speechSetting': voice.toggleTTS(); break;
         case 'voiceSetting': voice.cycleVoice(); break;
-        case 'autoSetting': scan.toggleAutoScan(); break;
+        case 'autoSetting': if (scan.toggleAutoScan()) return; break;
         case 'sensitivitySetting': scan.cycleInputSensitivity(); break;
         case 'speedSetting': scan.cycleScanSpeed(); break;
         default: void extendedAction(button).catch(e=>report(screen,e,true));return;
@@ -174,7 +223,7 @@
     let pendingBoardContext=0,pendingPredictionContext={},microphoneState='off',recentContext=false,contextNoticeTimer;
     let rtProfile={personality:readSaved('conv_personality',{}),bio:readSaved('conv_bio',''),interests:readSaved('conv_topicBoard',{})};
     const ai=new window.RtcAI(()=>prefs,message=>operation('ai',message),updateLoadControls);
-    const speech=new window.RtcSpeech({getPrefs:()=>prefs,onProgress:message=>operation('listening',message),
+    const speech=new window.RtcSpeech({getPrefs:()=>prefs,confirmMicrophone,onProgress:message=>operation('listening',message),
       onStatus:updateMicrophone,onStateChange:updateLoadControls,
       onText:(text,at,latency)=>{if(testingSpeech){byId('speechTestResult').textContent='Heard: '+text+(latency==null?'':' · Recognition: '+(latency/1000).toFixed(2)+' seconds');}
         else if(!disposed&&String(text).trim()){memory.add('room','speech',text,at);showLastHeard(text,at);if(screen==='keyboard'&&!editTarget)requestPredictions();}}
@@ -359,7 +408,7 @@
       if(setupSpeechBusy)return;clearTimeout(testTimer);testingSpeech=true;
       byId('speechTestResult').textContent='Say: “Can we go to the park after lunch?” Then choose Finish recognition test. Listening for up to 30 seconds.';
       const wasListening=prefs.listening;prefs.listening=true;
-      try{await speech.start();testTimer=setTimeout(()=>void finishRecognitionTest(),30000);}catch(e){speech.status(speech.errorMessage(e));report('listening',e,true);testingSpeech=false;}finally{prefs.listening=wasListening;}
+      try{if(await speech.start()===false){testingSpeech=false;return;}testTimer=setTimeout(()=>void finishRecognitionTest(),30000);}catch(e){speech.status(speech.errorMessage(e));report('listening',e,true);testingSpeech=false;}finally{prefs.listening=wasListening;}
     }
     async function finishRecognitionTest(){clearTimeout(testTimer);await speech.stop();testingSpeech=false;if(prefs.listening)void startListening();operation('listening','Test finished. Compare what you said with the words above.');}
     async function setupAIModel(){
@@ -567,7 +616,11 @@
         case 'sizeSetting':cycle('size',['hub','normal','large','larger']);applyTheme();break;
         case 'clearMemory':cancelRequests();memory.clear();shown=[];shownSteers=[];lastRoomId=0;messageDraft=typed='';showLastHeard();renderBoard(defaults);
           await speech.stop();if(prefs.listening)void startListening();operation('memory','Conversation cleared.');choice.announce('Conversation cleared.');return;
-        case 'openHelp':if(window.electronAPI?.openExternal)window.electronAPI.openExternal('https://narbefoundation.org');else window.open('https://narbefoundation.org','_blank','noopener,noreferrer');return;
+        case 'openHelp':
+          showHandoff('The NARBE website opens in a new tab. Hub switch scanning stops there. You may need help to return to RTC Lite.', 'Open Website', accepted => {
+            if(accepted)window.open('https://narbefoundation.org','_blank','noopener,noreferrer');
+          });
+          return;
         default:return false;
       }
       updateSettings();choice.announce(buttonLabel(button));return true;
@@ -658,6 +711,7 @@
     }
     function dispose() {
       if (disposed) return;
+      if (handoff) finishHandoff(false);
       cancelInput(); NarbeCommunicationSpeech.prefetch([]);clearTimeout(speakerWarmupTimer);NarbeCommunicationSpeech.stop(); stopSpeakerStatus(); disposed = true;keyboardResize.disconnect(); cancelRequests();clearTimeout(testTimer);++setupEpoch;++aiSetupEpoch;speech.dispose();ai.stop();memory.clear();showLastHeard();bioDraft=null;byId('bioInput').value='';typed=messageDraft='';choice.dispose();voice.cancel();platformSpeech.speak=originalSpeak;
       scan.unsubscribe(onScanSettings); voice.offSettingsChange(updateSettings);
     }

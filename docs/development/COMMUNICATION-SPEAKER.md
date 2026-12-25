@@ -1,5 +1,7 @@
 # Communication speaker mode
 
+Open **Settings → Communication speaker** for the output, voice, pronunciation names and custom voice controls. Menu speech is a separate section. Neither section is saved in the portable code. Speaker permissions and importing a voice have a spoken warning with Cancel first. Cancel, Back and Escape return to the same control. A custom voice must be imported separately on another device. The hold shortcuts described below apply when release activation and shortcuts are enabled.
+
 Speaker Mode defaults off. Hub Settings has a separate **Speakers** section between
 general settings and Scan. Graphics Quality remains in general settings. Speaker,
 Speaker voice, Speaker voice mode, Find speakers and Test speaker stay visible but disabled when off;

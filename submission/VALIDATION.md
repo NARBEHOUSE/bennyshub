@@ -1,4 +1,14 @@
-# Validation — Streaming fixes and Companion 1.1.0
+# Companion 1.2.0 switch access
+
+The 1.2.0 website candidate contains 31 files and is 118,212 bytes. Its SHA-256 is `878cbaccd500adfed74ba3c971e907bf55cd3676a1632487d38cc9a78c1e6f6c`. The release build compares the download with `COMPANION-1.2.0-SHA256SUMS.txt`. Earlier checksums remain available with their own release records.
+
+The production-origin package connected in a disposable Edge profile with the Hub served locally at its public origin. The service worker reported version 1.2.0 and the Hub exposed all eight tools. The permission set remains unchanged. The development build used local playback fixtures to exercise button assignments, repeated keydown, press and release timing, Auto Scan, brake, parking, unlocking, text entry and return to the Hub. The browser integration test covered the three Companion-enabled tools, fullscreen recovery, offline Journal and removal of those cards when the extension disconnects.
+
+These checks used simulated switch key events. Live provider sessions, physical switch hardware, actual audio output and store installation or approval are separate manual checks.
+
+## Earlier release records
+
+## Validation — Streaming fixes and Companion 1.1.0
 
 October 18, 2026. Version 1.0.8 is installed and 1.0.9 is pending Chrome Web Store approval. The website changes were published after local verification. Companion 1.1.0 remains a test candidate; it will be installed locally and submitted to Google only if that test succeeds. Nothing here installs it in a browser profile or submits it to a store.
 

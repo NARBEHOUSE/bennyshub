@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 class Speech{
- constructor({getPrefs,onStatus,onText,onProgress,onStateChange=()=>{}}){this.onStateChange=onStateChange;this.loading=false;Object.assign(this,{prefs:getPrefs,onStatus,onText,progress:onProgress});this.epoch=0;this.voiceEpoch=0;this.mutedUntil=0;this.pending=new Map();this.seq=0;this.queue=[];this.active=false;this.captureReady=false;this.state="off";this.ready=false;this.voiceCount=0;this.captureRevision=0;this.playbackHolds=new Set();this.unsubscribe=window.electronAPI?.rtcLite?.onProgress(p=>this.progress(p.file+': '+Math.round(p.received/p.total*100)+'%'));}
+ constructor({getPrefs,onStatus,onText,onProgress,onStateChange=()=>{},confirmMicrophone}){this.confirmMicrophone=confirmMicrophone;this.onStateChange=onStateChange;this.loading=false;Object.assign(this,{prefs:getPrefs,onStatus,onText,progress:onProgress});this.epoch=0;this.voiceEpoch=0;this.mutedUntil=0;this.pending=new Map();this.seq=0;this.queue=[];this.active=false;this.captureReady=false;this.state="off";this.ready=false;this.voiceCount=0;this.captureRevision=0;this.playbackHolds=new Set();this.unsubscribe=window.electronAPI?.rtcLite?.onProgress(p=>this.progress(p.file+': '+Math.round(p.received/p.total*100)+'%'));}
  status(message,state='off'){this.state=state;this.onStatus(message,state);}
  reportListening(){
   if(!this.active||!this.captureReady)return;
@@ -69,6 +69,13 @@ class Speech{
   if(this.active)return;const provider=this.prefs().stt;if(provider==='off'||!this.prefs().listening){this.status(provider==='off'?'Microphone off · choose a speech source in Settings':'Microphone off · Listening is off in Settings');return;}
   const epoch=++this.epoch;
   if(this.ready!==provider){this.status('Preparing '+provider+'…','starting');await this.setup(false);if(epoch!==this.epoch-1)return;}
+  // Ask only after the model is ready, before a browser prompt can take focus.
+  const prepared=this.epoch;
+  if(this.confirmMicrophone && !await this.confirmMicrophone()){
+   if(prepared===this.epoch)this.status('Microphone off. Choose Restart listening to try again.');
+   return false;
+  }
+  if(prepared!==this.epoch)return;
   const run=++this.epoch;this.active=true;this.captureDeviceId='';this.captureReady=false;this.resetSegment();this.status('Starting microphone · '+this.name(provider)+'…','starting');
   try{await this.startCapture(run);}catch(e){if(run===this.epoch)await this.stop(this.errorMessage(e));throw e;}
  }

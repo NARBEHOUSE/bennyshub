@@ -30,7 +30,7 @@ function pass(tool,text){report.checks.push(tool+': '+text);console.log('PASS '+
    const surface=page.locator('body');await expect(surface).toHaveAttribute('data-choice-index','-1');await advance(page,500);
    const state=()=>surface.getAttribute('data-choice-index'),identity=()=>surface.getAttribute('data-choice-selected');
    const tap=async(key,after=65)=>{await page.keyboard.down(key);await advance(page,1);await page.keyboard.up(key);if(after)await advance(page,after)};
-   const set=async settings=>{await page.evaluate(settings=>NarbeScanManager.updateSettings(settings),settings);await advance(page,0)};
+   const set=async settings=>{await page.evaluate(settings=>{if(NarbeScanManager.updateSettings(settings))NarbeScanManager.setAutoScan(false);},settings);await advance(page,0)};
    const count=7,hold=tool==='streaming'?3000:2000;
    await tap('Enter');assert.equal(await state(),'-1');await tap('Space');assert.equal(await state(),'0');
    await page.keyboard.down('Space');await advance(page,tool==='streaming'?3001:3001);await page.keyboard.up('Space');await advance(page,65);assert.equal(await state(),'-1');

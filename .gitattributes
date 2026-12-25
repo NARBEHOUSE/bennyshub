@@ -2,6 +2,7 @@
 /LICENSE -text
 /extension/** -text
 /shared/choice-scan.js -text
+/shared/switch-input.js -text
 /shared/voice-manager.js -text
 /shared/scan-status-badge.js -text
 /shared/scan-status-badge.css -text

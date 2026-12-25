@@ -41,7 +41,7 @@ function pass(tool,text){report.checks.push(tool+': '+text);console.log('PASS '+
    const surface=page.locator('body');await expect(surface).toHaveAttribute('data-choice-index','-1');await advance(page,500);
    const state=()=>surface.getAttribute('data-choice-index'),identity=()=>surface.getAttribute('data-choice-selected');
    const tap=async(key,after=65)=>{await page.keyboard.down(key);await advance(page,1);await page.keyboard.up(key);if(after)await advance(page,after)};
-   const set=async settings=>{await page.evaluate(settings=>NarbeScanManager.updateSettings(settings),settings);await advance(page,0)};
+   const set=async settings=>{await page.evaluate(settings=>{if(NarbeScanManager.updateSettings(settings))NarbeScanManager.setAutoScan(false);},settings);await advance(page,0)};
    const count=3,hold=tool==='journal'?3000:2000;
    await tap('Enter');assert.equal(await state(),'-1');await tap('Space');assert.equal(await state(),'0');
    await page.keyboard.down('Space');await advance(page,tool==='journal'?3001:3001);await page.keyboard.up('Space');await advance(page,65);assert.equal(await state(),'-1');
@@ -84,7 +84,7 @@ function pass(tool,text){report.checks.push(tool+': '+text);console.log('PASS '+
    for(let i=0;i<3;i++)await tap('Space');assert.equal(await identity(),'row:1');await tap('Enter');assert.equal(await identity(),'key:A');
    await page.keyboard.down('Enter');await advance(page,3000);await page.keyboard.up('Enter');await advance(page,65);assert.equal(await identity(),'row:1');
    await tap('Enter');await tap('Enter');await expect(page.locator('#textBar')).toHaveText('A|');assert.equal(await identity(),'row:1');
-   await tap('Enter');for(let i=0;i<6;i++)await tap('Space');assert.equal(await identity(),'key:A');await expect(surface).toHaveAttribute('data-choice-context','keyboard-child:2');
+   await tap('Enter');for(let i=0;i<6;i++)await tap('Space');assert.equal(await identity(),'narbe:row-back');await tap('Space');assert.equal(await identity(),'key:A');await expect(surface).toHaveAttribute('data-choice-context','keyboard-child:2');
    await page.locator('#keyboard .send').click();await advance(page,1000);if(await page.locator('#entriesScreen [data-action="return-today"]').isEnabled())await page.locator('#entriesScreen [data-action="return-today"]').click();await page.locator('.entry-item').first().click();assert.equal(await state(),'-1');await page.locator('[data-action="delete-entry"]').click();assert.equal(await state(),'-1');await tap('Enter');assert.equal(await state(),'-1');await page.locator('[data-action="cancel-delete"]').click();assert.equal(await state(),'-1');await page.locator('[data-action="close-entry-view"]').click();
    await page.locator('[data-action="question-entry"]').click();assert.equal(await state(),'-1');await tap('Enter');assert.equal(await state(),'-1');
    await tap('Space');assert.equal(await identity(),'action:new-question');await tap('Enter');assert.equal(await identity(),'action:new-question');

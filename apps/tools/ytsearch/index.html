@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script src="../../../shared/switch-input.js?v=20261225"></script>
+  <script src="../../../shared/switch-runtime.js?v=20261225"></script>
+  <script src="../../../shared/aim-pause.js?v=20261225"></script>
+  <script src="../../../shared/shot.js?v=20261225"></script>
   <script src="../../../shared/usage-analytics.js" defer></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -99,7 +103,7 @@
         <div id="keyboard-container">
             <div class="top-bar">
                 <h1><strong>NARBE</strong> YouTube Search</h1>
-                <div id="status" class="status">Mode: Rows • Space=next • Enter=select</div>
+                <div id="status" class="status">Choose a row, then choose a key.</div>
             </div>
 
             <div class="pill-container">
@@ -257,12 +261,12 @@
                 <h2>Settings</h2>
                 <div class="settings-instructions">
                     <div class="instruction-row">
-                        <p><strong>Spacebar short:</strong> Advance forward</p>
-                        <p><strong>Spacebar long:</strong> Move backward</p>
+                        <p>Scan to a row.</p>
+                        <p>Choose the highlighted item.</p>
                     </div>
                     <div class="instruction-row">
-                        <p><strong>Return short:</strong> Select</p>
-                        <p><strong>Return long:</strong> Return to keyboard</p>
+                        <p>Choose the dashed Back stop to leave a row.</p>
+                        <p>Scan to the prediction row for suggestions.</p>
                     </div>
                 </div>
             </div>
@@ -323,11 +327,11 @@
     <!-- Load shared voice manager first -->
     <script src="../../../shared/platform.js"></script>
     <script src="../../../shared/scan-status-badge.js"></script>
-    <script src="../../../shared/choice-scan.js"></script>
-    <script src="../../../shared/choice-scan-adapter.js"></script>
+    <script src="../../../shared/choice-scan.js?v=20261225"></script>
+    <script src="../../../shared/choice-scan-adapter.js?v=20261225"></script>
     <link rel="stylesheet" href="../../../shared/scan-status-badge.css">
-    <script src="../../../shared/voice-manager.js"></script>
-    <script src="../../../shared/scan-manager.js"></script>
-    <script src="js/startup.js"></script>
+    <script src="../../../shared/voice-manager.js?v=20261225"></script>
+    <script src="../../../shared/scan-manager.js?v=20261225"></script>
+    <script src="js/startup.js?v=20261225"></script>
 </body>
 </html>

@@ -17,7 +17,7 @@
   function down(e){
     if(!openDialog()||!['Space','Enter','NumpadEnter'].includes(e.code))return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat||held)return;
     held={code:e.code,back:false,braking:e.code==='Space'&&scan.brakePress()};if(!held.braking)scan.setInputHeld(true);
-    if(e.code==='Space'&&!held.braking)timer=setTimeout(()=>{if(!held)return;held.back=true;scan.step(-1);repeat=setInterval(()=>scan.step(-1),2000);},2500);
+    if(e.code==='Space'&&!held.braking)timer=setTimeout(()=>{if(!held)return;held.back=true;scan.step(-1);repeat=setInterval(()=>scan.step(-1),NarbeScanManager.getScanInterval());},2500);
   }
   function up(e){
     if(!openDialog()||!['Space','Enter','NumpadEnter'].includes(e.code))return;e.preventDefault();e.stopImmediatePropagation();if(held?.code!==e.code)return;
@@ -30,7 +30,7 @@
   async function start(){
     if(starting)return;starting=true;
     try{
-      for(const name of ['speech','predictions','search','history','scanning','app'])await load('js/'+name+'.js');
+      for(const name of ['speech','predictions','search','history','scanning','app'])await load('js/'+name+'.js?v=20261225');
       await Promise.all([load('https://www.youtube.com/iframe_api'),load('https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=bennyTurnstileReady')]);
       window.removeEventListener('keydown',down,true);window.removeEventListener('keyup',up,true);
     }catch(error){document.getElementById('startup-error-message').textContent=error.message;window.scanningManager?.stopAutoScan();window.settingsManager?.stopAutoScan();

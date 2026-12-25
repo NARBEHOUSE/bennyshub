@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script src="../../../shared/switch-input.js?v=20261225"></script>
+  <script src="../../../shared/switch-runtime.js?v=20261225"></script>
+  <script src="../../../shared/aim-pause.js?v=20261225"></script>
+  <script src="../../../shared/shot.js?v=20261225"></script>
   <script src="../../../shared/usage-analytics.js" defer></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -418,6 +422,9 @@
       border-radius: var(--tileRadius);
       padding: 30px;
       max-width: 500px;
+      box-sizing: border-box;
+      max-height: 95vh;
+      overflow: auto;
       text-align: center;
     }
 
@@ -436,6 +443,7 @@
 
     .warning-buttons {
       display: flex;
+      flex-wrap: wrap;
       gap: 20px;
       justify-content: center;
     }
@@ -516,29 +524,29 @@
   </div>
 
   <!-- Warning Modal for Create Board -->
-  <div id="createBoardWarning" class="warning-modal" role="dialog" aria-modal="true">
+  <div id="createBoardWarning" class="warning-modal" role="dialog" aria-modal="true" aria-label="Open the Phrase Board editor" aria-describedby="createBoardMessage">
     <div class="warning-content">
       <div class="warning-title">⚠️ Warning</div>
-      <div class="warning-message">
-        Creating a Board will open a new tab and you will not be able to use the scan and select method to return to the NARBE Phrase & Media Board.
+      <div class="warning-message" id="createBoardMessage">
+        The Phrase Board editor opens in a browser. Hub switch scanning stops there. You may need help to return to the Phrase Board. Choose Cancel to stay here or Open Editor to continue.
       </div>
       <div class="warning-buttons">
-        <button class="warning-button back" id="createBoardBack">GO BACK</button>
-        <button class="warning-button proceed" id="createBoardProceed">PROCEED</button>
+        <button class="warning-button back" id="createBoardBack">Cancel</button>
+        <button class="warning-button proceed" id="createBoardProceed">Open Editor</button>
       </div>
     </div>
   </div>
 
   <!-- Warning Modal for Load Board -->
-  <div id="loadBoardWarning" class="warning-modal" role="dialog" aria-modal="true">
+  <div id="loadBoardWarning" class="warning-modal" role="dialog" aria-modal="true" aria-label="Open the file picker" aria-describedby="loadBoardMessage">
     <div class="warning-content">
       <div class="warning-title">⚠️ Warning</div>
-      <div class="warning-message">
-        Loading a Board from file will open a file dialog and you will not be able to use the scan and select method to return to the NARBE Phrase & Media Board.
+      <div class="warning-message" id="loadBoardMessage">
+        Choose File opens the system file picker. Hub switch scanning stops there. You may need help to return to the Phrase Board. Choose Cancel to stay here or Choose File to continue.
       </div>
       <div class="warning-buttons">
-        <button class="warning-button back" id="loadBoardBack">GO BACK</button>
-        <button class="warning-button proceed" id="loadBoardProceed">PROCEED</button>
+        <button class="warning-button back" id="loadBoardBack">Cancel</button>
+        <button class="warning-button proceed" id="loadBoardProceed">Choose File</button>
       </div>
     </div>
   </div>
@@ -548,13 +556,13 @@
   <!-- Include shared voice manager -->
   <script src="../../../shared/platform.js"></script>
   <script src="../../../shared/scan-status-badge.js"></script>
-  <script src="../../../shared/choice-scan.js"></script>
-  <script src="../../../shared/choice-scan-adapter.js"></script>
+  <script src="../../../shared/choice-scan.js?v=20261225"></script>
+  <script src="../../../shared/choice-scan-adapter.js?v=20261225"></script>
   <link rel="stylesheet" href="../../../shared/scan-status-badge.css">
-  <script src="../../../shared/voice-manager.js"></script>
+  <script src="../../../shared/voice-manager.js?v=20261225"></script>
   <script src="../../../shared/communication-channel.js"></script>
   <script src="../../../shared/communication-speech.js"></script>
-  <script src="../../../shared/scan-manager.js"></script>
+  <script src="../../../shared/scan-manager.js?v=20261225"></script>
   <script src="board-core.js"></script>
   <script src="prediction-data.js"></script>
   <script src="prediction-engine.js"></script>
@@ -726,7 +734,11 @@ function updateHeaderForCurrentView(){
   t.textContent = title;
 }
 // Modal Functions
-    function showWarningModal(type) {
+    let releaseWarningSpeech = null, warningSpeech = null;
+    function showWarningModal(type, openEditor) {
+      if (state.modalActive || !['create', 'load'].includes(type)) return;
+      document.activeElement?.blur?.();
+      document.querySelector('.app-container').inert = true;
       state.modalActive = true;
       state.modalScanIndex = -1;
       state.scanMode = 'row'; state.currentRow = -1; state.scanIndex = -1; clearScanHighlight();
@@ -736,7 +748,7 @@ function updateHeaderForCurrentView(){
       if (type === 'create') {
         el.createBoardWarning.classList.add('active');
         state.modalButtons = [el.createBoardBack, el.createBoardProceed];
-        state.pendingAction = () => {
+        state.pendingAction = openEditor || (() => {
           // Launch editor in Chrome via Electron API (or fallback to direct URL)
           const isElectron = typeof window !== 'undefined' && window.electronAPI;
           if (isElectron && window.electronAPI.editor) {
@@ -755,21 +767,25 @@ function updateHeaderForCurrentView(){
             window.open('phrase-editor.html', '_blank', 'noopener,noreferrer');
           }
           setTimeout(() => window.focus(), 0);
-        };
-        if (window.NarbeVoiceManager.getSettings().ttsEnabled) {
-          speak('Warning: Creating a board opens a new tab and scanning will not return to the phrase board.');
-        }
+        });
       } else if (type === 'load') {
         el.loadBoardWarning.classList.add('active');
         state.modalButtons = [el.loadBoardBack, el.loadBoardProceed];
         state.pendingAction = () => el.csvFile.click();
-        if (window.NarbeVoiceManager.getSettings().ttsEnabled) {
-          speak('Warning: Loading a board opens a file dialog and scanning will not return to the NARBE Phrase & Media Board.');
-        }
+      }
+      if (window.NarbeVoiceManager.getSettings().ttsEnabled) {
+        const text = 'Warning. ' + document.getElementById(type + 'BoardMessage').textContent.trim();
+        warningSpeech = window.NarbeVoiceManager.speak(text);
+        releaseWarningSpeech = NarbeChoiceScanAdapter.holdForSpeech(warningSpeech, text);
       }
     }
 
     function hideWarningModal() {
+      if (!state.modalActive) return;
+      releaseWarningSpeech?.();
+      warningSpeech?.cancel?.();
+      warningSpeech = releaseWarningSpeech = null;
+      document.querySelector('.app-container').inert = false;
       state.modalActive = false;
       el.createBoardWarning.classList.remove('active');
       el.loadBoardWarning.classList.remove('active');
@@ -805,12 +821,13 @@ function updateHeaderForCurrentView(){
       highlightModalButton();
     }
 
-    function selectModalButton() {
-      if (!state.modalActive || state.modalScanIndex < 0 || !state.modalButtons[state.modalScanIndex]) return;
-      const selectedButton = state.modalButtons[state.modalScanIndex];
+    function selectModalButton(selectedButton = state.modalButtons[state.modalScanIndex]) {
+      if (!state.modalActive || !selectedButton || !state.modalButtons.includes(selectedButton)) return;
       const pendingAction = state.pendingAction;
-      if (selectedButton.textContent === 'GO BACK') { hideWarningModal(); if (window.NarbeVoiceManager.getSettings().ttsEnabled) speak('Returning to menu'); }
-      else if (selectedButton.textContent === 'PROCEED') { hideWarningModal(); if (pendingAction) pendingAction(); }
+      const confirmed = selectedButton === state.modalButtons[1];
+      hideWarningModal();
+      if (confirmed) pendingAction?.();
+      else speak('Cancelled. Back to the Phrase Board.');
     }
 
     // TTS using unified voice manager
@@ -1340,14 +1357,16 @@ function updateHeaderForCurrentView(){
         { text: 'Auto Scan', icon: '🔄', action: () => {
           const newVal = !autoScan;
           if (window.NarbeScanManager) {
-             window.NarbeScanManager.setAutoScan(newVal);
+             // Stay in the current mode until the second tap. The shared
+             // confirmation may finish after this button handler returns.
+             if (window.NarbeScanManager.setAutoScan(newVal, {
+               refresh: () => { if (state.currentMenu === 'scan') renderScanMenu(true); }
+             })) return;
           } else {
              state.autoScan = newVal;
+             if (state.autoScan) startAutoScan(); else stopScanning();
           }
           speak(newVal ? 'Auto Scan enabled' : 'Auto Scan disabled');
-          // Update local state immediately for responsiveness
-          state.autoScan = newVal;
-          if (state.autoScan) startAutoScan(); else stopScanning();
           renderScanMenu(true);
         }, className: autoScan ? 'active-green' : '' },
 
@@ -1970,30 +1989,15 @@ function updateHeaderForCurrentView(){
     el.clearSentenceBtn.addEventListener('click', clearSentence);
 
     // Warning modal buttons
-    el.createBoardBack.addEventListener('click', hideWarningModal);
-    el.createBoardProceed.addEventListener('click', () => {
-      hideWarningModal();
-      // Launch editor in Chrome via Electron API (or fallback to direct URL)
-      const isElectron = typeof window !== 'undefined' && window.electronAPI;
-      if (isElectron && window.electronAPI.editor) {
-        window.electronAPI.editor.open('phraseboard').then(result => {
-          if (result.success) {
-            console.log('[Editor] Opened phrase builder in Chrome:', result.url);
-          } else {
-            console.error('[Editor] Failed to open editor:', result.error);
-            window.open('phrase-editor.html', '_blank', 'noopener,noreferrer');
-          }
-        }).catch(err => {
-          console.error('[Editor] Error:', err);
-          window.open('phrase-editor.html', '_blank', 'noopener,noreferrer');
-        });
-      } else {
-        window.open('phrase-editor.html', '_blank', 'noopener,noreferrer');
-      }
-      setTimeout(() => window.focus(), 0);
-    });
-    el.loadBoardBack.addEventListener('click', hideWarningModal);
-    el.loadBoardProceed.addEventListener('click', () => { hideWarningModal(); el.csvFile.click(); });
+    for (const button of [el.createBoardBack, el.createBoardProceed, el.loadBoardBack, el.loadBoardProceed]) {
+      button.addEventListener('click', () => selectModalButton(button));
+    }
+    window.addEventListener('keydown', event => {
+      if (!state.modalActive || !['Escape','BrowserBack','Backspace'].includes(event.key)) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (!event.repeat) selectModalButton(state.modalButtons[0]);
+    }, true);
 
     // Init
     if (window.speechSynthesis) {
@@ -2709,8 +2713,8 @@ function updateHeaderForCurrentView(){
     }
   </style>
   <link rel="stylesheet" href="board-enhancements.css" />
-  <script src="board-live.js"></script>
-  <script src="board-choice.js"></script>
+  <script src="board-live.js?v=20261225"></script>
+  <script src="board-choice.js?v=20261225"></script>
   <script>NarbeCommunicationSpeech.bindStatus(document.getElementById("communication-status"));</script>
 </body>
 </html>

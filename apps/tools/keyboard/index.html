@@ -1,6 +1,10 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <script src="../../../shared/switch-input.js?v=20261225"></script>
+  <script src="../../../shared/switch-runtime.js?v=20261225"></script>
+  <script src="../../../shared/aim-pause.js?v=20261225"></script>
+  <script src="../../../shared/shot.js?v=20261225"></script>
   <script src="../../../shared/usage-analytics.js" defer></script>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -8,7 +12,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="../../../images/favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="../../../images/favicon-16.png">
   <link rel="stylesheet" href="style.css" />
-<script src="../../../shared/extension-client.js"></script>
+<script src="../../../shared/extension-client.js?v=20261225"></script>
 <script src="../../../shared/data-backup.js"></script>
 <script src="../../../shared/app-storage.js"></script>
 </head>
@@ -32,13 +36,13 @@
       <h2>Settings</h2>
       <div class="settings-instructions">
         <div class="instruction-row">
-          <p><strong>Spacebar short:</strong> Advance forward</p>
-          <p><strong>Spacebar long:</strong> Move backward</p>
+          <p>Scan to a row.</p>
+          <p>Choose the highlighted row.</p>
         </div>
         <div class="instruction-row">
-          <p><strong>Return short:</strong> Select</p>
-          <p><strong>Return long (button):</strong> Row mode</p>
-          <p><strong>Return long (row):</strong> Predictive text</p>
+          <p>Choose a key.</p>
+          <p>Choose Back to leave the row.</p>
+          <p>Scan to the word row for predictions.</p>
         </div>
       </div>
     </div>
@@ -85,15 +89,15 @@
   <!-- Include shared voice manager -->
   <script src="../../../shared/platform.js"></script>
   <script src="../../../shared/scan-status-badge.js"></script>
-  <script src="../../../shared/choice-scan.js"></script>
-  <script src="../../../shared/choice-scan-adapter.js"></script>
+  <script src="../../../shared/choice-scan.js?v=20261225"></script>
+  <script src="../../../shared/choice-scan-adapter.js?v=20261225"></script>
   <link rel="stylesheet" href="../../../shared/scan-status-badge.css">
-  <script src="../../../shared/voice-manager.js"></script>
+  <script src="../../../shared/voice-manager.js?v=20261225"></script>
   <script src="../../../shared/communication-channel.js"></script>
   <script src="../../../shared/communication-speech.js"></script>
-  <script src="../../../shared/scan-manager.js"></script>
+  <script src="../../../shared/scan-manager.js?v=20261225"></script>
   <script src="predictions.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=20261225"></script>
   <script>NarbeCommunicationSpeech.bindStatus(document.getElementById("communication-status"));</script>
 </body>
 </html>

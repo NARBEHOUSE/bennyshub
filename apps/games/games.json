@@ -47,7 +47,7 @@
     {
       "id": "narbekart",
       "title": "NARBE Racer",
-      "description": "Race 24 tracks across six cups, from Skate Park to Saturn’s Rings. Play solo or race a friend in split screen.",
+      "description": "Race 24 tracks across six cups. Try a random Grand Prix, beat your best time or race a friend.",
       "path": "/narbe-racer/",
       "image": "images/games/narberacer.png",
       "genres": [
@@ -238,7 +238,7 @@
     {
       "id": "bennysdice",
       "title": "Benny's Dice",
-      "description": "Roll 3D dice in Free Throw, Yarkle or Fahtzee.",
+      "description": "Roll dice in Free Throw, Yarkle or Fahtzee. Choose the 3D table or a simple view with large numbers.",
       "path": "/bennys-dice/",
       "image": "images/games/bennysdice.png?v=57dfb88675e9",
       "genres": [
@@ -316,7 +316,7 @@
     {
       "id": "narbeanimalfriends",
       "title": "NARBE Animal Friends",
-      "description": "Meet 60 animals at the barn, aquarium and safari. Open the doors, pick an animal or play Listen and Find.",
+      "description": "Meet sixty animals at the barn, aquarium and safari. Solve a riddle or play Who’s Missing? and Sound Safari.",
       "path": "/animal-friends/",
       "image": "images/games/narbeanimalfriends.png?v=851312577a1f",
       "genres": [

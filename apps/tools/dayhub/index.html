@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="en" data-extension-tool="dayhub">
 <head>
+  <script src="../../../shared/switch-input.js?v=20261225"></script>
+  <script src="../../../shared/switch-runtime.js?v=20261225"></script>
+  <script src="../../../shared/aim-pause.js?v=20261225"></script>
+  <script src="../../../shared/shot.js?v=20261225"></script>
   <script src="../../../shared/usage-analytics.js" defer></script>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -8,16 +12,16 @@
   <link rel="icon" type="image/png" sizes="32x32" href="../../../images/favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="../../../images/favicon-16.png">
   <link rel="stylesheet" href="style.css" />
-  <script src="../../../shared/extension-client.js"></script>
-<script src="../../../shared/tool-gate.js"></script>
+  <script src="../../../shared/extension-client.js?v=20261225"></script>
+<script src="../../../shared/tool-gate.js?v=20261225"></script>
 <script src="../../../shared/web-data.js"></script>
   <script src="../../../shared/ios-audio-fix.js"></script>
   <script src="../../../shared/platform.js"></script>
   <script src="../../../shared/scan-status-badge.js"></script>
-  <script src="../../../shared/choice-scan.js"></script>
+  <script src="../../../shared/choice-scan.js?v=20261225"></script>
   <link rel="stylesheet" href="../../../shared/scan-status-badge.css">
-  <script src="../../../shared/scan-manager.js"></script>
-  <script src="../../../shared/voice-manager.js"></script>
+  <script src="../../../shared/scan-manager.js?v=20261225"></script>
+  <script src="../../../shared/voice-manager.js?v=20261225"></script>
 <script src="../../../shared/data-backup.js"></script>
 <script src="../../../shared/app-storage.js"></script>
 </head>
@@ -32,7 +36,7 @@
         Settings
       </button>
     </header>
-    <p class="scan-hint" aria-hidden="true">Short space: next · Long space: back · Enter: choose</p>
+    <p class="scan-hint" aria-hidden="true">Choose the highlighted item.</p>
 
     <section class="panel" aria-labelledby="main-heading">
       <h2 id="main-heading" class="panel-title">Choose</h2>
@@ -73,6 +77,17 @@
         </button>
       </div>
     </section>
+  </div>
+
+  <div class="settings-overlay" id="setupWarning" role="dialog" aria-modal="true" aria-labelledby="setupTitle" aria-describedby="setupMessage">
+    <div class="settings-card">
+      <h2 id="setupTitle">Warning</h2>
+      <p id="setupMessage"></p>
+      <div class="settings-row-btns">
+        <button class="btn scan-target" id="setupCancel" type="button">Cancel</button>
+        <button class="btn scan-target" id="setupProceed" type="button"></button>
+      </div>
+    </div>
   </div>
 
   <div class="settings-overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" aria-hidden="true">
@@ -127,6 +142,6 @@
   </div>
 
   <script src="day-services.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=20261225"></script>
 </body>
 </html>

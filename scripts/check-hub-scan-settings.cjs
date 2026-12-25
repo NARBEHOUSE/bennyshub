@@ -5,10 +5,10 @@ const root=path.resolve(__dirname,'..'),base=process.env.HUB_TEST_ORIGIN||'http:
 const artifacts=path.resolve(root,process.env.HUB_TEST_ARTIFACTS||'artifacts/hub-scan-settings-page-flow');
 const requestedBrowser=process.argv.find(arg=>arg.startsWith('--browser-path='))?.slice('--browser-path='.length)||process.env.HUB_BROWSER_PATH;
 const newControls=['parking-toggle','parking-loops-toggle','spacebrake-toggle','waitspeech-toggle'];
-const scanOrder=['autoscan-toggle','sensitivity-toggle','scanspeed-toggle',...newControls];
+const scanOrder=['autoscan-toggle','row-scanning-toggle','scanspeed-toggle',...newControls];
 let browser,context,page;
 const report={checks:[],errors:[]};
-const acceptanceSources=['index.html','shared/choice-scan.js','shared/scan-settings.js'];
+const acceptanceSources=['index.html','shared/choice-scan.js','shared/scan-settings.js','shared/switch-runtime.js','shared/switch-settings.js','shared/scan-manager.js'];
 const sourceHashes=async()=>Object.fromEntries(await Promise.all(acceptanceSources.map(async file=>[file,require('node:crypto').createHash('sha256').update(await fs.readFile(path.join(root,file))).digest('hex')])));
 const pass=label=>{report.checks.push(label);console.log('PASS '+label)};
 (async()=>{
@@ -23,6 +23,8 @@ const pass=label=>{report.checks.push(label);console.log('PASS '+label)};
   browser=await chromium.launch({...(executablePath?{executablePath}:{}),headless:true});
   report.browser=browser.version();report.executablePath=executablePath;
   context=await browser.newContext({viewport:{width:1440,height:1000},serviceWorkers:'block'});
+  // Only exercise this Hub origin. No analytics, outside media or extension calls.
+  await context.route('**/*',route=>new URL(route.request().url()).origin===new URL(base).origin?route.continue():route.abort());
   await context.addInitScript(()=>{
     let active;
     window.__hubSpeech=[];
@@ -59,14 +61,28 @@ const pass=label=>{report.checks.push(label);console.log('PASS '+label)};
   }
   async function enterSettings(){
     await page.locator('#screen-home [data-target="settings"]').click();await tick(150);
-    await expect(settings).toHaveClass(/active/);await expectSelected('park');
+    await expect(settings).toHaveClass(/active/);await expectSelected((await prefs()).autoScan&&(await prefs()).parking!=='off'?'parked':'park');
     await expect(settings).toHaveAttribute('data-scan-index','-1');
     assert.equal(await settings.locator('button:focus').count(),0,'Fresh Settings has no lingering visual button focus');
   }
-  async function freshSettings(){
-    await settings.locator('.backbtn').click();await tick(150);
+  async function section(name='scanning'){
+    if(await button('settings-sections').isHidden()){
+      const active=await page.evaluate(()=>[...document.querySelectorAll('#settings-sections button')].find(el=>!document.getElementById(el.getAttribute('aria-controls')).hidden)?.id);
+      await button('settings-back').click();await tick(0);
+      await expect(button('settings-sections')).toBeVisible();
+      if(active)await expectSelected(active);
+    }
+    const card=button('settings-'+name);
+    await card.click();await tick(0);
+    await expect(button(await card.getAttribute('aria-controls'))).toBeVisible();
+    await expect(button('settings-sections')).toBeHidden();
+    await expectSelected((await prefs()).autoScan&&(await prefs()).parking!=='off'?'parked':'park');
+  }
+  async function freshSettings(name='scanning'){
+    if(await button('settings-sections').isHidden())await button('settings-back').click();
+    await button('settings-back').click();await tick(150);
     await expect(page.locator('#screen-home')).toHaveClass(/active/);
-    await enterSettings();
+    await enterSettings();await section(name);
   }
   const scanIds=()=>settings.locator('button:visible:not(:disabled)').evaluateAll(items=>items.map(el=>el.id||'back:'+el.dataset.target));
   async function stepTo(id){
@@ -81,16 +97,25 @@ const pass=label=>{report.checks.push(label);console.log('PASS '+label)};
   await dismissWelcome();
   await page.evaluate(()=>NarbeVoiceManager.updateSettings({ttsEnabled:false}));
   await enterSettings();
-  await expect(page.getByRole('heading',{name:'Scan',exact:true})).toBeVisible();
+  assert.deepEqual(await scanIds(),['settings-back','settings-switches','settings-scanning','settings-display','settings-speech','settings-speaker','settings-code']);
+  await stepTo('settings-switches');await tap('Enter');
+  await expect(button('sensitivity-toggle')).toBeVisible();
+  await expect(button('sensitivity-toggle')).toBeEnabled();
+  await expect(button('autoscan-toggle')).toBeHidden();
+  await tap('Space');await expectSelected('settings-back');await tap('Enter');await expectSelected('settings-switches');
+  await tap('Space');await expectSelected('settings-scanning');await tap('Enter');await expectSelected('park');
+  await expect(button('settings-heading')).toHaveText('Scanning');
+  pass('Settings opens six sections, scans only the active section and restores its card on Back');
+
   await expect(button('scan-settings')).toBeVisible();
   await expect(button('auto-scan-options')).toBeVisible();
   await expect(button('autoscan-toggle')).toBeVisible();
-  await expect(button('sensitivity-toggle')).toBeVisible();
+  await expect(button('sensitivity-toggle')).toBeHidden();
   for(const id of newControls){await expect(button(id)).toBeVisible();await expect(button(id)).toBeDisabled()}
-  await expect(button('autoscan-toggle')).toBeEnabled();await expect(button('sensitivity-toggle')).toBeEnabled();await expect(button('scanspeed-toggle')).toBeEnabled();
+  await expect(button('autoscan-toggle')).toBeEnabled();await expect(button('row-scanning-toggle')).toBeEnabled();await expect(button('scanspeed-toggle')).toBeEnabled();
   assert.deepEqual(await page.getByRole('group',{name:'Scan mode and timing',exact:true}).locator('button').evaluateAll(items=>items.map(el=>el.id)),scanOrder.slice(0,3));
-  const modeTops=await Promise.all(scanOrder.slice(0,3).map(id=>button(id).evaluate(el=>el.getBoundingClientRect().top)));
-  assert.ok(Math.max(...modeTops)-Math.min(...modeTops)<1,'Auto Scan, Input Sensitivity and Scan Speed share the desktop row');
+  const modeTops=await Promise.all(scanOrder.slice(0,3).map(id=>button(id).evaluate(el=>el.offsetTop)));
+  assert.ok(Math.max(...modeTops)-Math.min(...modeTops)<1,'Auto Scan, menu scanning and Scan Speed share the desktop row');
   for(const id of scanOrder){
     assert.equal(await button('scan-settings').locator('#'+id).count(),1,id+' belongs only to the central Scan section');
     assert.ok((await button(id).locator('.desc').textContent()).trim(),id+' has a plain-language description');
@@ -113,8 +138,8 @@ const pass=label=>{report.checks.push(label);console.log('PASS '+label)};
   await freshSettings();await stepTo('scanspeed-toggle');
   const beforeSpeed=await prefs();await tap('Enter');await expectSelected('scanspeed-toggle');
   const stepSpeed=await prefs();assert.equal(stepSpeed.autoScan,false);assert.notEqual(stepSpeed.scanSpeedIndex,beforeSpeed.scanSpeedIndex);
-  await page.keyboard.down('Space');await tick(3000);await expectSelected('sensitivity-toggle');
-  await tick(stepSpeed.scanInterval-1);await expectSelected('sensitivity-toggle');
+  await page.keyboard.down('Space');await tick(3000);await expectSelected('row-scanning-toggle');
+  await tick(stepSpeed.scanInterval-1);await expectSelected('row-scanning-toggle');
   await tick(1);await expectSelected('autoscan-toggle');
   await page.keyboard.up('Space');await tick(60);
   await setPrefs({scanSpeedIndex:initial.scanSpeedIndex});
@@ -124,22 +149,31 @@ const pass=label=>{report.checks.push(label);console.log('PASS '+label)};
   await tap('Enter');assert.equal((await prefs()).autoScan,true);await expectSelected('autoscan-toggle');
   await expect(button('auto-scan-options')).toBeVisible();
   await expect(button('parking-loops-toggle')).toBeVisible();await expect(button('parking-loops-toggle')).toBeDisabled();
-  // Both taps are valid (>50ms), well inside the removed 500ms local gate.
-  await tap('Enter');assert.equal((await prefs()).autoScan,false);await expectSelected('autoscan-toggle');
-  await tap('Enter');assert.equal((await prefs()).autoScan,true);await expectSelected('autoscan-toggle');
-  // A 1ms press is valid; a second release inside the configured 50ms
-  // sensitivity window is still rejected by the shared input guard.
-  await tap('Enter',0);assert.equal((await prefs()).autoScan,false);
-  await tap('Enter',0);assert.equal((await prefs()).autoScan,false);
-  await tick(60);await tap('Enter');assert.equal((await prefs()).autoScan,true);
+  const pending=()=>page.evaluate(()=>NarbeSwitchInput.settingPending());
+  const verifyConfirmation=async()=>{
+    assert.equal((await prefs()).autoScan,true);
+    assert.equal(await pending(),true);
+    await expectSelected('autoscan-toggle');
+    await expect(button('autoscan-toggle')).toContainText(/tap again/i);
+    await expect(settings.locator('[role="dialog"]:visible')).toHaveCount(0);
+  };
+  await tap('Enter');await verifyConfirmation();
+  await tap('Space');assert.equal(await pending(),false);assert.equal((await prefs()).autoScan,true);
+  await tap('Enter');await verifyConfirmation();
+  await tick(20100);assert.equal(await pending(),false);assert.equal((await prefs()).autoScan,true);
   await expectSelected('autoscan-toggle');
+  // The first selection arms the existing card. A bounce cannot confirm it.
+  await tap('Enter',0);await verifyConfirmation();
+  await tap('Enter',0);await verifyConfirmation();
+  await tick(60);await tap('Enter');assert.equal((await prefs()).autoScan,false);assert.equal(await pending(),false);
+  await tap('Enter');assert.equal((await prefs()).autoScan,true);await expectSelected('autoscan-toggle');
   await tick(1000);await expectSelected('autoscan-toggle');
   await tick(1100);assert.notEqual(await selected(),'autoscan-toggle');
-  // Pointer also makes the changed option the current stable scan item.
+  await focusByPointer('autoscan-toggle');await verifyConfirmation();
   await focusByPointer('autoscan-toggle');assert.equal((await prefs()).autoScan,false);
   await focusByPointer('autoscan-toggle');assert.equal((await prefs()).autoScan,true);
   await expectSelected('autoscan-toggle');
-  pass('Auto/Step switch and pointer changes retain Scan mode; valid rapid releases are not blocked by the old 500ms gate');
+  pass('Auto starts in one action. Turning it off requires a separate confirmation and respects Scan, timeout and anti-tremor filtering');
 
   await setPrefs({autoScan:true,scanSpeedIndex:0,spaceBrake:false,waitForSpeech:false,parking:'off'});await freshSettings();
   const enabledAutoIds=await scanIds();assert.ok(!enabledAutoIds.includes('parking-loops-toggle'));
@@ -164,9 +198,14 @@ const pass=label=>{report.checks.push(label);console.log('PASS '+label)};
   pass('Scan speed, Parking, Loops, Space brake and Wait for speech keep the changed option through pointer and switch activation');
 
   await setPrefs({autoScan:false});
-  for(const id of ['highlight-toggle','highlight-style-toggle','textcolor-toggle','bgtheme-toggle','tts-toggle','voice-toggle','sensitivity-toggle','uisize-toggle']){
-    await focusByPointer(id);await tap('Enter',350);await expectSelected(id);
+  for(const [name,ids] of [
+    ['display',['highlight-toggle','highlight-style-toggle','textcolor-toggle','bgtheme-toggle','uisize-toggle']],
+    ['speech',['tts-toggle','voice-toggle']], ['switches',['sensitivity-toggle']]
+  ]){
+    await section(name);
+    for(const id of ids){await focusByPointer(id);await tap('Enter',350);await expectSelected(id)}
   }
+  await section();
   await page.evaluate(()=>NarbeVoiceManager.updateSettings({ttsEnabled:false}));
   await setPrefs({inputSensitivityIndex:0});
   pass('Existing appearance, voice, sensitivity and size settings retain their own focus too');
@@ -200,11 +239,13 @@ const pass=label=>{report.checks.push(label);console.log('PASS '+label)};
   await freshSettings();await page.evaluate(()=>GameHub.release('scan'));await expectSelected('park');await tick(60);
   await virtualTap('scan');await expectSelected('settings-back');
   await stepTo('autoscan-toggle');await virtualTap('select');assert.equal((await prefs()).autoScan,true);await expectSelected('autoscan-toggle');
-  await virtualTap('select',0);assert.equal((await prefs()).autoScan,false);
-  await virtualTap('select',0);assert.equal((await prefs()).autoScan,false);
-  await tick(60);await virtualTap('select');assert.equal((await prefs()).autoScan,true);
+  await virtualTap('select',0);await verifyConfirmation();
+  await virtualTap('select',0);await verifyConfirmation();
+  await tick(60);await virtualTap('select');assert.equal((await prefs()).autoScan,false);
+  await virtualTap('select');assert.equal((await prefs()).autoScan,true);
   await page.evaluate(()=>GameHub.press('select'));await tick(3000);await expectSelected('autoscan-toggle');
-  await page.evaluate(()=>GameHub.release('select'));await tick(60);assert.equal((await prefs()).autoScan,false);await expectSelected('autoscan-toggle');
+  await page.evaluate(()=>GameHub.release('select'));await tick(60);await verifyConfirmation();
+  await virtualTap('select');assert.equal((await prefs()).autoScan,false);await expectSelected('autoscan-toggle');
   pass('GameHub press/release follows the same short-press, sensitivity and matched-release rules');
 
   for(const heldMs of [100,3000]){
@@ -212,9 +253,20 @@ const pass=label=>{report.checks.push(label);console.log('PASS '+label)};
     await freshSettings();await stepTo('autoscan-toggle');
     await page.keyboard.down('Space');await tick(heldMs);
     await focusByPointer('autoscan-toggle');assert.equal((await prefs()).autoScan,true);
-    await tick(4000);await expectSelected('autoscan-toggle');
-    await page.keyboard.up('Space');await tick(999);await expectSelected('autoscan-toggle');
-    await tick(1);assert.notEqual(await selected(),'autoscan-toggle');
+    if(heldMs<3000){
+      // A short pending step on this same card stays frozen until release.
+      await tick(4000);await expectSelected('autoscan-toggle');
+      await page.keyboard.up('Space');await tick(999);await expectSelected('autoscan-toggle');
+      await tick(1);await expectSelected('row-scanning-toggle');
+      continue;
+    }
+    // After reverse has moved away, pointer focus returns to Auto and
+    // cancels that gesture. The old release cannot change the new clock.
+    await tick(999);await expectSelected('autoscan-toggle');
+    await tick(1);await expectSelected('row-scanning-toggle');
+    await tick(1000);await expectSelected('scanspeed-toggle');
+    await tick(500);await page.keyboard.up('Space');await tick(499);await expectSelected('scanspeed-toggle');
+    await tick(1);await expectSelected('parking-toggle');
   }
   pass('Turning Auto on during a short or long native Step Space hold cancels reverse motion and consumes the release safely');
 
@@ -233,9 +285,12 @@ const pass=label=>{report.checks.push(label);console.log('PASS '+label)};
 
   await freshSettings();await tick(1000);
   const disclosureTarget=await selected(),disclosurePrefs=await prefs();
-  await page.locator('#hub-settings summary').click();await tick(0);
+  await page.locator('#hub-settings > summary').click();await tick(0);
   await expect(page.locator('#hub-settings')).toHaveAttribute('open','');
-  await page.locator('#extension-recheck').focus();await tick(5000);
+  // The connection check may be disabled when the Companion is absent.
+  // Use the local tutorial disclosure so native activation stays on the page.
+  const tutorial=page.locator('#hub-settings details > summary');
+  await expect(tutorial).toBeVisible();await tutorial.focus();await expect(tutorial).toBeFocused();await tick(5000);
   await expectSelected(disclosureTarget);await tap('Space');await tap('Enter');
   await expectSelected(disclosureTarget);assert.deepEqual(await prefs(),disclosurePrefs);
   await page.evaluate(()=>{window.__disclosureVirtualEvents=0;document.addEventListener('keydown',()=>window.__disclosureVirtualEvents++)});
@@ -245,7 +300,7 @@ const pass=label=>{report.checks.push(label);console.log('PASS '+label)};
     window.__hubDisclosureResumedAt=null;
     document.querySelector('#hub-settings').addEventListener('toggle',()=>{window.__hubDisclosureResumedAt=Date.now()},{once:true});
   });
-  await page.locator('#hub-settings summary').click();await tick(1);
+  await page.locator('#hub-settings > summary').click();await tick(1);
   // Native details toggle dispatch is a browser task; measure from its actual
   // dispatch time, allowing the clock to progress while the task settles.
   await expect.poll(async()=>{await tick(1);return page.evaluate(()=>document.activeElement?.id)}).toBe(disclosureTarget);
@@ -258,20 +313,21 @@ const pass=label=>{report.checks.push(label);console.log('PASS '+label)};
   // the disclosure still owns the page. Its release must not strand a legacy
   // reverse-scan timer when Settings takes ownership again.
   await setPrefs({autoScan:false,waitForSpeech:false});await freshSettings();await tap('Space');await expectSelected('settings-back');
-  await page.locator('#hub-settings summary').click();await tick(1);await settings.focus();
+  await page.locator('#hub-settings > summary').click();await tick(1);await settings.focus();
   await page.keyboard.down('Space');await tick(100);
-  await page.locator('#hub-settings summary').click();await tick(1);
+  await page.locator('#hub-settings > summary').click();await tick(1);
   await page.keyboard.up('Space');await tick(60);await expectSelected('settings-back');
   await tick(7000);await expectSelected('settings-back');
   pass('A native press begun while disclosure owns input cannot leak a legacy reverse timer after it closes');
   await setPrefs({autoScan:true});
 
-  await setPrefs({parking:'chosen'});await freshSettings();await tap('Enter');
+  await setPrefs({parking:'chosen'});await freshSettings();
   await expectSelected('parked');assert.equal(await scanState(),'parked');
   const parkedPrefs=await prefs();await tap('Space');await expectSelected('parked');
   await tap('Enter');assert.notEqual(await selected(),'park');assert.notEqual(await selected(),'parked');
   assert.deepEqual(await prefs(),parkedPrefs);
   await setPrefs({parking:'auto',loopsBeforeParking:1});await freshSettings();
+  await expectSelected('parked');await tap('Enter');await expectSelected('settings-back');
   const autoChoices=await scanIds();await tick((autoChoices.length+1)*1000);
   await expectSelected('parked');
   pass('Chosen parking resumes without activating; automatic parking counts the full Settings loop');
@@ -303,10 +359,10 @@ const pass=label=>{report.checks.push(label);console.log('PASS '+label)};
   pass('Parking Off keeps the blank silent and advances after one full interval even with Wait for speech On');
 
   await setPrefs({parking:'chosen'});
-  await freshSettings();await tick(1000);await expectSelected('park');
-  await tick(400);await expectSelected('settings-back');
+  await freshSettings();await tick(1400);await expectSelected('parked');
+  await tap('Enter');await expectSelected('settings-back');
   await page.evaluate(()=>NarbeVoiceManager.updateSettings({ttsEnabled:false}));
-  pass('Fresh Settings with chosen parking waits for its park label before the full Auto interval');
+  pass('Fresh Settings with chosen parking stays parked until Select resumes the first control');
 
   // Settings uses ordinary document scrolling. No section/grid descendant
   // becomes a second scroll viewport, even on mobile or very short windows.
@@ -314,7 +370,7 @@ const pass=label=>{report.checks.push(label);console.log('PASS '+label)};
   for(const viewport of [{width:1440,height:1000},{width:390,height:844},{width:480,height:360}]){
     await page.setViewportSize(viewport);
     await setPrefs({autoScan:false,scanSpeedIndex:0,parking:'off',spaceBrake:true,waitForSpeech:false,inputSensitivityIndex:0});
-    await freshSettings();await tap('Space');await expectSelected('settings-back');
+    await freshSettings('display');await tap('Space');await expectSelected('settings-back');
     const beforeY=await page.evaluate(()=>scrollY);await stepTo('uisize-toggle');
     const geometry=await page.evaluate(()=>{
       const rect=el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom}};
@@ -322,19 +378,22 @@ const pass=label=>{report.checks.push(label);console.log('PASS '+label)};
       const nested=[section,...section.querySelectorAll('*')].filter(el=>{
         const css=getComputedStyle(el);return ['auto','scroll'].includes(css.overflowY)&&el.scrollHeight>el.clientHeight+1;
       }).map(el=>({tag:el.tagName,id:el.id,className:el.className}));
-      return {viewport:{width:innerWidth,height:innerHeight},scrollY,documentHeight:document.scrollingElement.scrollHeight,nested,internalScroll:section.querySelector(':scope > .grid').scrollTop,title:rect(document.querySelector('#uisize-toggle .btn-title')),value:rect(document.querySelector('#uisize-toggle .pill')),active:document.activeElement?.id};
+      return {viewport:{width:innerWidth,height:innerHeight},scrollY,documentHeight:document.scrollingElement.scrollHeight,nested,internalScroll:section.querySelector('#display-settings').scrollTop,title:rect(document.querySelector('#uisize-toggle .btn-title')),value:rect(document.querySelector('#uisize-toggle .pill')),active:document.activeElement?.id};
     });
     assert.deepEqual(geometry.nested,[],'Settings must not introduce a nested scrollbar');
     assert.equal(geometry.internalScroll,0,'The Settings grid does not scroll independently');
-    assert.ok(geometry.documentHeight>viewport.height,'The ordinary page remains scrollable');
-    assert.ok(geometry.scrollY>beforeY,'Scanning to Size scrolls the document');
+    if(viewport.width<600){
+      assert.ok(geometry.documentHeight>viewport.height,'The ordinary page remains scrollable on small screens');
+      assert.ok(geometry.scrollY>beforeY,'Scanning to Size scrolls the document');
+    }
     assert.equal(geometry.active,'uisize-toggle');
     for(const [label,rect] of [['title',geometry.title],['value',geometry.value]]){
       assert.ok(rect.y>=-1&&rect.bottom<=viewport.height+1,'The selected '+label+' is visible after page scrolling');
       assert.ok(rect.x>=-1&&rect.right<=viewport.width+1,'The selected '+label+' fits the page width');
     }
-    for(const id of scanOrder)await expect(button(id)).toBeVisible();
+    await expect(button('autoscan-toggle')).toBeHidden();
     await page.screenshot({animations:'disabled',path:path.join(artifacts,'page-flow-'+viewport.width+'x'+viewport.height+'.png')});
+    await section();for(const id of scanOrder)await expect(button(id)).toBeVisible();
     await button('autoscan-toggle').focus();await expectSelected('autoscan-toggle');
     await page.screenshot({animations:'disabled',path:path.join(artifacts,'disabled-options-'+viewport.width+'x'+viewport.height+'.png'),fullPage:true});
     report.layout.push(geometry);

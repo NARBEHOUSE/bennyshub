@@ -863,37 +863,9 @@ class SettingsManager {
     }
 
     toggleAutoScan() {
-        let newValue;
-        if (typeof NarbeScanManager !== 'undefined') {
-            const current = NarbeScanManager.getSettings().autoScan;
-            newValue = !current;
-            NarbeScanManager.setAutoScan(newValue);
-            this.settings.autoScan = newValue;
-        } else {
-            this.settings.autoScan = !this.settings.autoScan;
-            localStorage.setItem('auto_scan', this.settings.autoScan);
-            newValue = this.settings.autoScan;
-        }
-
-        // Scan manager should update via subscription, but we update locally to be responsive
-        if (window.scanningManager) {
-            window.scanningManager.updateSettingsFromManager();
-            // Ensure internal flag is set
-            window.scanningManager.autoScanEnabled = this.settings.autoScan;
-            window.scanningManager.setAutoScan(this.settings.autoScan);
-        }
-
-        this.updateSettingsDisplay();
-        window.speechManager.speak(this.settings.autoScan ? 'auto scan on' : 'auto scan off');
-
-        // Settings menu autoscan
-        if (this.isOpen) {
-            if (this.settings.autoScan) {
-                this.startAutoScan();
-            } else {
-                this.stopAutoScan();
-            }
-        }
+        // The manager owns confirmation. Its subscription updates the displayed
+        // mode and the scanner only after the change has been committed.
+        NarbeScanManager.toggleAutoScan();
     }
 
     cycleScanSpeed() {

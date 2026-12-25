@@ -1012,14 +1012,12 @@ async function showModal(item) {
     } else if (lastWatched && lastWatched.url) {
         // No episodes in episodes.json, but we have a saved URL - use it!
         const btnCont = createCustomModalBtn("Continue", () => {
-             closeModal(true);
              launchContent(lastWatched.url, item.title, item.type);
         }, true);
         actionContainer.appendChild(btnCont);
     } else {
         // Direct Play (no saved progress, no episodes)
         const btnPlay = createCustomModalBtn("Play", () => {
-             closeModal(true);
              launchContent(item.url, item.title, item.type);
         }, true);
         actionContainer.appendChild(btnPlay);
@@ -1125,7 +1123,7 @@ function getDefaultPlexUrl(episodesData) {
 // Logic for opening content via server (replaces simple window.open)
 // spokenLabel overrides the default "Opening <title>" announcement, so callers like
 // Start Over can describe what they're actually doing without being talked over.
-async function launchContent(url, title, type="movies", season=null, episode=null, spokenLabel=null) {
+function launchContent(url, title, type="movies", season=null, episode=null, spokenLabel=null, reset=false) {
     // Prevent double launching
     if (isLaunching) return;
 
@@ -1135,7 +1133,27 @@ async function launchContent(url, title, type="movies", season=null, episode=nul
         return;
     }
 
-    // Set launching flag
+    const destination = StreamingServices.nameFor({url:WebStreaming.playbackURL(url)});
+    const h = NarbeSwitchInput.hints();
+    const launch = () => {
+        if (currentState === STATE.MODAL && type !== 'trailer') closeModal(true);
+        if (reset) {
+            try { WebStreaming.resetProgress(title); }
+            catch (error) { console.error('Error resetting progress:', error); }
+        }
+        return openConfirmedStream(url, title, type, season, episode, spokenLabel);
+    };
+    // New Companion players continue the same switch controls in the managed
+    // window. Older installations require the original release shortcuts.
+    if (BennyExtension.supports('switch-input-v1')) return launch();
+    const controls = h.auto ? 'Use Enter to select.' : 'Use Space to move and Enter to select.';
+    const resetText = reset ? ' This starts over from the beginning.' : '';
+    showStreamingWarning('Open Player', destination + ' opens in a player window.' + resetText +
+        ' Hub switch scanning stops there. This version of Companion uses its own buttons on release. ' +
+        controls + ' You may need help to return to Streaming.', launch);
+}
+
+async function openConfirmedStream(url, title, type, season, episode, spokenLabel) {
     isLaunching = true;syncStreamingChoices();
     setTimeout(() => { isLaunching = false;syncStreamingChoices(); }, 2500);
 
@@ -1196,7 +1214,6 @@ async function continueShow(item, epsData) {
         const isPlex = item.service && item.service.toLowerCase() === 'plex';
         if (isPlex && item.url && item.url.includes('plex.tv')) {
             launchContent(item.url, item.title, "shows", null, null);
-            closeModal(true);
             return;
         }
 
@@ -1214,7 +1231,6 @@ async function continueShow(item, epsData) {
                 speak("No episodes found.");
             }
         }
-        closeModal(true);
     } catch(e) {
         console.error('Error continuing:', e);
         speak("Error continuing.");
@@ -1250,23 +1266,15 @@ function getFirstEpisode(epsData) {
 // The launch immediately re-saves the position, so the show keeps its Recently Watched
 // slot; it just points at the start again.
 async function startShowOver(item, epsData) {
-    try {
-        WebStreaming.resetProgress(item.title);
-    } catch(e) {
-        console.error('Error resetting progress:', e);
-    }
-
-    closeModal(true);
-
     const first = getFirstEpisode(epsData);
     if (first) {
         episodeShowTitle = item.title; // launchContent saves under the show name, not "Show S1E1"
         launchContent(first.ep.url, item.title, "shows", first.season, first.ep.episode,
-                      `Starting ${item.title} from the beginning`);
+                      `Starting ${item.title} from the beginning`, true);
     } else {
         // No episode list - fall back to the show's base link from data.json
         launchContent(item.url, item.title, item.type, null, null,
-                      `Starting ${item.title} from the beginning`);
+                      `Starting ${item.title} from the beginning`, true);
     }
 }
 
@@ -1825,7 +1833,7 @@ function toggleAutoScan() {
     console.log('[Streaming] toggleAutoScan called, NarbeScanManager:', !!window.NarbeScanManager);
     // Use shared scan manager
     if (window.NarbeScanManager) {
-        window.NarbeScanManager.toggleAutoScan();
+        if (window.NarbeScanManager.toggleAutoScan()) return;
         const scanSettings = window.NarbeScanManager.getSettings();
         updateSettingsUI();
         speak("Auto Scan " + (scanSettings.autoScan ? "On" : "Off"));
@@ -1896,6 +1904,7 @@ window.clearSearchHistory = clearSearchHistory;
 
 // --- PAUSE MENU LOGIC ---
 function openPauseMenu() {
+    if (currentState === 'editor_confirm') { closeStreamingWarning(); return; }
     if (currentState === STATE.CLEAR_CONFIRM) { closeClearConfirmation(); return; }
     if (currentState === STATE.PAUSE) return;
 
@@ -1955,24 +1964,58 @@ function handlePauseSelect() {
     }
 }
 
-// --- EDITOR MODAL LOGIC ---
+// Keep the source view, episode, and resume history intact until confirmation.
+let streamWarning = null;
 function openEditorConfirm() {
-    document.getElementById('editor-modal').classList.remove('hidden');
-    previousState = currentState;
+    if (currentState !== STATE.SETTINGS) return;
+    showStreamingWarning('Open Editor', 'The Streaming editor opens in a new tab. Hub switch scanning stops there. You may need a mouse, a keyboard and help to return.',
+        () => window.open('editor.html', '_blank', 'noopener'));
+}
+function showStreamingWarning(action, description, launch) {
+    if (streamWarning || companionGateOpen() || isLaunching) return;
+    cancelChoiceInput();
+    // A delayed item title must not interrupt the full warning.
+    clearTimeout(pendingSpeechTimeout);
+    pendingSpeechTimeout = null;
+    const background = [...document.querySelectorAll('.screen-view:not([inert]), #item-modal:not([inert])')];
+    streamWarning = {launch, returnFocus: document.activeElement, previous:currentState, background};
+    const modal = document.getElementById('editor-modal');
+    const message = description + ' Choose Cancel to stay here or ' + action + ' to continue.';
+    document.getElementById('editor-warning').textContent = message;
+    document.getElementById('editor-confirm').textContent = action;
+    modal.querySelector('[role="dialog"]').setAttribute('aria-label', action);
+    modal.classList.remove('hidden');
+    for (const el of background) el.inert = true;
     currentState = 'editor_confirm';
     resetMenuFocus();
-    speak("Opening Editor. You are about to enter the Editor Mode. This requires a mouse and keyboard.");
+    modal.querySelector('[role="dialog"]').focus({preventScroll:true});
+    if (NarbeVoiceManager.getSettings().ttsEnabled) {
+        const text = 'Warning. ' + message;
+        streamWarning.ticket = NarbeVoiceManager.speak(text);
+        streamWarning.release = NarbeChoiceScanAdapter.holdForSpeech(streamWarning.ticket, text);
+    }
 }
 
-function closeEditorModal() {
+function closeStreamingWarning(announce = true) {
+    if (!streamWarning) return;
+    const saved = streamWarning;
+    streamWarning = null;
+    saved.release?.();
+    saved.ticket?.cancel?.();
+    cancelChoiceInput();
     document.getElementById('editor-modal').classList.add('hidden');
-    currentState = previousState;
-    if (currentState === STATE.SETTINGS) resetMenuFocus();
+    for (const el of saved.background) el.inert = false;
+    currentState = saved.previous;
+    resetMenuFocus();
+    saved.returnFocus?.focus({preventScroll:true});
+    if (announce) speak('Cancelled. Back to Streaming.');
 }
 
-function startEditor() {
-    closeEditorModal();
-    window.open('editor.html', '_blank', 'noopener');
+function confirmStreamingWarning() {
+    if (currentState !== 'editor_confirm' || !streamWarning || companionGateOpen()) return;
+    const launch = streamWarning.launch;
+    closeStreamingWarning(false);
+    launch();
 }
 
 let editorModalIndex = null;
@@ -2060,11 +2103,15 @@ function clearWatchHistory() { openClearConfirmation('watch-history'); }
 
 // Ordinary keyboard navigation stays inside the same dialog as switch scanning.
 document.addEventListener('keydown', event => {
-    if (currentState !== STATE.CLEAR_CONFIRM) return;
-    if (event.key === 'Escape') { event.preventDefault(); closeClearConfirmation(); }
+    const editor = currentState === 'editor_confirm';
+    if (!editor && currentState !== STATE.CLEAR_CONFIRM) return;
+    if (['Escape', 'BrowserBack', 'Backspace'].includes(event.key)) {
+        event.preventDefault();
+        if (!event.repeat) editor ? closeStreamingWarning() : closeClearConfirmation();
+    }
     else if (event.key === 'Tab') {
         event.preventDefault();
-        const buttons = [...document.querySelectorAll('#clear-data-modal button')];
+        const buttons = [...document.querySelectorAll(editor ? '#editor-modal button' : '#clear-data-modal button')];
         const current = buttons.indexOf(document.activeElement);
         const next = current < 0 ? (event.shiftKey ? buttons.length - 1 : 0)
             : (current + (event.shiftKey ? -1 : 1) + buttons.length) % buttons.length;

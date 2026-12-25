@@ -203,7 +203,7 @@ function editBoard() {
   } catch (error) { notifyBoard('Unable to open editor: ' + error.message); }
 }
 const header = document.querySelector('.header-right');
-const edit = document.createElement('button'); edit.textContent = 'Edit this board'; edit.id = 'editBoard'; edit.onclick = editBoard; edit.hidden = new URLSearchParams(location.search).has('preview'); header.append(edit);
+const edit = document.createElement('button'); edit.textContent = 'Edit this board'; edit.id = 'editBoard'; edit.onclick = () => showWarningModal('create', editBoard); edit.hidden = new URLSearchParams(location.search).has('preview'); header.append(edit);
 window.addEventListener('storage', event => {
   if (event.key === PhrasePredictions.HISTORY_KEY) { predictionEngine.setHistory(PhrasePredictions.readHistory(localStorage)); return; }
   if (event.key !== PB.KEY ||  state.videoModalActive || new URLSearchParams(location.search).has('preview')) return;

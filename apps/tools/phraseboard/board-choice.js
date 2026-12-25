@@ -28,7 +28,13 @@
     return {key:rootsKey(),scope:scopeKey(),items:state.userScanPreference==='cell'&&!useGroups()?groups.flatMap(group=>group.items):groups.map(group=>({...group,kind:'row'})),statusHost:host};
   }
   const scanner=NarbeChoiceScanAdapter.create({holdThreshold:3000,statusHost:host,stateHost:document.body,
-    speak:text=>{const item=scanner.context?.items[scanner.getState()?.index];const enabled=item?.group&&item.kind==='row'?state.speakGroups:state.ttsOnScan;return NarbeVoiceManager.speak(enabled?text:'');},
+    speak:text=>{
+      // Manual scanning stays responsive while the full warning is spoken.
+      if(state.modalActive&&NarbeChoiceScanAdapter.speechHeld())return;
+      const item=scanner.context?.items[scanner.getState()?.index];
+      const enabled=item?.group&&item.kind==='row'?state.speakGroups:state.ttsOnScan;
+      return NarbeVoiceManager.speak(enabled?text:'');
+    },
     onHighlight(item,scan,context){
       clearScanHighlight();state.modalButtons.forEach(btn=>btn.classList.remove('modal-highlight'));
       el.mainGrid.querySelectorAll('.group-active,.group-dim').forEach(n=>n.classList.remove('group-active','group-dim'));
@@ -46,7 +52,7 @@
     },onSelect(item){
       if(item.kind==='row'){scanner.enterGroup({key:rootsKey()+'|child:'+item.id,scope:scopeKey(),parentId:item.id,items:item.items,statusHost:host},{wrap:true,backStop:true});return;}
       const previous=rootsKey(),depth=scanner.getState().depth;
-      if(state.modalActive){state.modalScanIndex=state.modalButtons.indexOf(item.element);selectModalButton();sync(true);return;}
+      if(state.modalActive){selectModalButton(item.element);return;}
       if(item.element.id==='backToGroups'){scanner.back({restore:true});return;}
       selecting=true;
       try { item.element.click(); } finally { selecting=false; }
@@ -56,7 +62,7 @@
     }});
   function sync(fresh=false){
     if(updating||selecting)return;
-    if(state.ttsBlockInput){scanner.sync(null);return;}
+    if(state.ttsBlockInput&&!state.modalActive){scanner.sync(null);return;}
     let context=rootContext();const old=scanner.context,current=scanner.getState(),groups=rows();
     // Structural Row/Cell or grid-size edits retain the changed option by identity.
     if(!fresh&&old?.scope===context.scope&&current?.id&&(old.key!==context.key&&!old.key.startsWith(context.key+'|child:')||old.parentId&&!groups.some(row=>row.id===old.parentId))){
@@ -95,13 +101,16 @@
   scanForward=scanModalForward=()=>scanner.step(1);scanBackward=scanModalBackward=()=>scanner.step(-1);selectCurrent=()=>scanner.select();
   highlightCurrentRow=highlightScanIndex=highlightModalButton=()=>{};
   for(const name of ['openMenu','openCategory','showWarningModal','hideWarningModal','closeIframe']){
-    const original=window[name];if(typeof original==='function')window[name]=function(...args){const value=original(...args);sync(true);return value;};
+    const original=window[name];if(typeof original==='function')window[name]=function(...args){
+      if(pressed&&(name==='showWarningModal'||name==='hideWarningModal'))resetInput();
+      const value=original(...args);sync(true);return value;
+    };
   }
   function resetInput(){clearTimeout(holdTimer);clearInterval(repeatTimer);pressed=null;scanner.cancelInput();}
   function input(event){
     if(!['Space','Enter','NumpadEnter'].includes(event.code)||event.target.closest?.('.header-right,input,textarea,[contenteditable="true"]'))return;
     event.preventDefault();if(event.repeat)return;
-    if(state.ttsBlockInput){resetInput();scanner.sync(null);return;}
+    if(state.ttsBlockInput&&!state.modalActive){resetInput();scanner.sync(null);return;}
     if(event.type==='keydown'){
       if(pressed)return;pressed={code:event.code,back:false,braking:event.code==='Space'&&scanner.brakePress(),autoSelect:auto&&!state.modalActive};
       if(pressed.braking)return;scanner.setInputHeld(true);

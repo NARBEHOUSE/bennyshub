@@ -425,8 +425,14 @@
     if (settingsItems[index]) settingsItems[index].classList.add('highlighted');
   }
 
-  const HELP_TEXT = 'Press Space to move to the next row. Press Enter to pick a row, then Space to move along its keys and Enter to press one. ' +
-    'Pick the screen at the top to hear the sum and the answer. Hold Space to go backward. Hold Enter in a row to go back to the rows.';
+  function calculatorHelp() {
+    const h = window.NarbeSwitchInput.hints();
+    const navigation = window.NarbeSwitchInput.menuHint();
+    const back = 'Choose the dashed Back stop to return to the rows.' + (h.tap ? '' : ' You can also hold ' + h.select + ' in a row.');
+    $('#calcNavigation').textContent = navigation;
+    $('#calcBack').textContent = back;
+    return navigation + ' Choose a row, then choose a key. ' + back + ' Choose the screen at the top to hear the sum and answer.';
+  }
 
   function selectSettingsItem() {
     const item = settingsItems[settingsRowIndex];
@@ -440,7 +446,7 @@
       case 'auto-scan': toggleAutoScan(); break;
       case 'volume-up': adjustVolume('up'); break;
       case 'volume-down': adjustVolume('down'); break;
-      case 'read-instructions': speak(HELP_TEXT); break;
+      case 'read-instructions': speak(calculatorHelp()); break;
       case 'close': closeSettings(); speak('settings closed'); break;
     }
   }
@@ -524,12 +530,13 @@
 
   // Auto Scan is the hub-wide setting; the shared controller owns the clock.
   function toggleAutoScan() {
-    NarbeScanManager.toggleAutoScan();
+    if (NarbeScanManager.toggleAutoScan()) return;
     isAutoScanning = NarbeScanManager.getSettings().autoScan;
     updateAutoScanDisplay();
     speak(isAutoScanning ? 'Auto Scan enabled' : 'Auto Scan disabled');
   }
   function updateAutoScanDisplay() {
+    calculatorHelp();
     const autoScanValue = $('#autoScanValue');
     if (autoScanValue) autoScanValue.textContent = isAutoScanning ? 'On' : 'Off';
   }

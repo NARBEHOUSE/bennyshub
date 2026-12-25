@@ -1,16 +1,16 @@
-# Release maintenance — Benny's Hub Companion 1.1.0
+# Release maintenance for Benny's Hub Companion 1.2.0
 
-Companion 1.1.0 is a test candidate, not a submitted or approved update. As of October 18, 2026, version 1.0.8 is installed and version 1.0.9 is pending Chrome Web Store approval. The submitted 1.0.9 archive is unchanged. Use the [existing Chrome listing](https://chromewebstore.google.com/detail/bennys-hub-companion/mgebpldbnicoldgheklaaocloplgmmkc) for updates. Website deployment and store approval are separate.
+The 1.2.0 ZIP is the website download and a candidate for the existing [Chrome listing](https://chromewebstore.google.com/detail/bennys-hub-companion/mgebpldbnicoldgheklaaocloplgmmkc). Publishing the website leaves that listing unchanged. Check the Developer Dashboard for its current version and review status.
 
-Version 1.1.0 fixes Plex Previous/Next activation while the switch toolbar holds focus, with no new permissions. Netflix handlers and the 1.0.9 communication/storage features remain unchanged. The related website update fixes false playback-save conflicts and adds confirmed progress, search-history and watch-history clearing. [Validation](VALIDATION.md) records checks and live acceptance still pending. Website checks do not edit or launch Electron.
+Version 1.2.0 brings Scan and Select remapping, press or release timing and hold preferences into the player. Unlocking the browser requires confirmation. Host access and required permissions are unchanged.
 
 ## Current files
 
 | Local path | Purpose |
 | --- | --- |
-| `releases/1.1.0/bennys-hub-companion-1.1.0.zip` | Current production-origin candidate, 30 members; not submitted or approved. |
-| `releases/1.1.0/extension/` | Exact unpacked production candidate for isolated HTTPS testing. |
-| `submission/COMPANION-SHA256SUMS.txt` | Tracked expected archive checksum used by CI. |
+| `releases/1.2.0/bennys-hub-companion-1.2.0.zip` | Production-origin candidate with 31 members |
+| `releases/1.2.0/extension/` | Unpacked candidate for isolated HTTPS testing |
+| `submission/COMPANION-1.2.0-SHA256SUMS.txt` | CI checksum for 1.2.0. The previous checksum and 1.1.0 archive are retained separately. |
 | `extension/` | Workspace extension for local preview; not the production-origin package. |
 | `dist/` | Generated public website; Pages uploads its contents only. |
 | `submission/STORE-LISTING.md`, `REVIEWER-INSTRUCTIONS.md`, `PERMISSIONS-AND-PRIVACY.md` | Maintained listing/reviewer/privacy reference text. |
@@ -38,7 +38,7 @@ node scripts/sync-companion-shared.cjs --check
 node scripts/package-companion.cjs --check
 ```
 
-Omit `--check` from the package command only when intentionally preparing a new immutable candidate. If canonical helpers were intentionally changed, run the sync script without `--check` before packaging. The 1.1.0 version preserves all earlier 1.0.8 candidates and original archives. Do not replace an already submitted version with changed runtime bytes. Legacy Python full-kit/source-handoff commands are not part of this release path.
+Run the sync command without `--check` after a reviewed shared helper change. Run the package command without `--check` to create a new release in an unused version folder. Never overwrite a previous archive. Confirm the ZIP hash matches the versioned file used by CI.
 
 ## Website publication
 
@@ -46,11 +46,11 @@ With GitHub Pages configured for Actions, a push to `main` runs `.github/workflo
 
 Production Hub: https://narbehouse.github.io/bennyshub/. Preserve the `bennyshub/` directory beneath the Pages artifact root; do not nest an extra `dist/`. `.nojekyll` is generated. The PWA scope is `/bennyshub/`; localhost browser data does not migrate automatically to this HTTPS origin.
 
-After deployment, check refreshed/offline assets, the package checksum, Companion connection, a public YouTube launch/return and the new settings with the actual current store version and isolated production 1.1.0. Protocol 1 remains; old Companion controls retain their previous behavior until the update arrives. Storage is negotiated using `journal-storage-v1` and `app-storage-v1`, so an older 1.0.8 package does not falsely claim storage support. Until a storage-capable Companion connects, existing browser-storage behavior remains available. Live compatibility still needs that smoke check.
+After deployment, check refreshed/offline assets, the package checksum, Companion connection, a public YouTube launch/return and the new settings with the actual current store version and isolated production 1.2.0. Protocol 1 remains; old Companion controls retain their previous behavior until the update arrives. Storage is negotiated using `journal-storage-v1` and `app-storage-v1`, so an older 1.0.8 package does not falsely claim storage support. Until a storage-capable Companion connects, existing browser-storage behavior remains available. Live compatibility still needs that smoke check.
 
 ## Store follow-up and manual acceptance
 
-Version 1.0.9 is pending review. The prepared 1.1.0 package has not been submitted; a website push does not upload it to a store. Confirm the dashboard's actual status before any store action. Keep reviewer URLs aligned with the deployed website. Approval and timing remain the store's decision.
+Open the existing item in the [Chrome Developer Dashboard](https://chrome.google.com/webstore/devconsole). Upload the complete 1.2.0 ZIP, review the listing and permissions, and submit the update for review when authorized. Check the [Chrome update instructions](https://developer.chrome.com/docs/webstore/update). Keep the existing release active during testing. Edge publishing is separate.
 
 With synthetic records, verify automatic migration, draft recovery, clear-site-data recovery, normal extension-update persistence, exports/restores and intentional clearing. Test signed-in providers, particularly Netflix picture framing after resize/fullscreen, Plex Resume, YouTube playlist actions and Disney+ next episode, as well as physical switches, installed voices and intended Chrome/Edge/PWA modes. Native permission prompts and OS UI require manual review. Calendar/news checks should use test data. Browser fixtures do not certify every provider's current UI. See [review steps](REVIEWER-INSTRUCTIONS.md) and [privacy reference](PERMISSIONS-AND-PRIVACY.md).
 

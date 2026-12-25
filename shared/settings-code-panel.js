@@ -15,7 +15,7 @@ window.NarbeSettingsCodePanel = (function () {
     button.setAttribute('aria-label', text);
   };
 
-  function mount({manager, input, active, refresh, announce, readAloud, getDisplay, setDisplay, onApplied, onCancel}) {
+  function mount({manager, input, active, refresh, announce, readAloud, getDisplay, setDisplay, onApplied, onCancel, entryBack = () => 'My code'}) {
     const panel = byId('code-settings'), back = byId('settings-back');
     const graphics = window.NarbeGraphics, platform = window.NarbePlatform.settings;
     const tile = byId('settings-code'), read = byId('code-read'), entry = byId('code-read-entry');
@@ -60,7 +60,7 @@ window.NarbeSettingsCodePanel = (function () {
       }
       if (next === 'home') characters = '';
       update();
-      const destination = next === 'review' ? 'Edit code' : next === 'home' ? 'Settings' : 'My code';
+      const destination = next === 'review' ? 'Edit code' : next === 'home' ? 'Settings' : entryBack();
       back.textContent = '← ' + destination;
       back.setAttribute('aria-label', next === 'review' ? destination : 'Back to ' + destination);
       back.hidden = busy();
@@ -299,8 +299,8 @@ window.NarbeSettingsCodePanel = (function () {
     let row = null;
     function selectRow(next) {
       row = next;
-      back.textContent = row ? '← Rows' : '← My code';
-      back.setAttribute('aria-label', row ? 'Back to keyboard rows' : 'Back to my code');
+      back.textContent = '← ' + (row ? 'Rows' : entryBack());
+      back.setAttribute('aria-label', row ? 'Back to keyboard rows' : 'Back to ' + entryBack());
     }
     function items() {
       if (panel.hidden || phase !== 'entry') return null;

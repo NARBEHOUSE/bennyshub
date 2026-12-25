@@ -844,27 +844,36 @@
   }
 
   function toggleAutoScan() {
-    if (typeof NarbeScanManager !== 'undefined') {
-        const current = NarbeScanManager.getSettings().autoScan;
-        NarbeScanManager.updateSettings({ autoScan: !current });
-        isAutoScanning = !current;
-    } else {
-        isAutoScanning = !isAutoScanning;
-        settings.autoScan = isAutoScanning;
-        saveSettings();
-    }
-
-    updateAutoScanDisplay();
-    speak(isAutoScanning ? "Auto Scan enabled" : "Auto Scan disabled");
-
-    if (isAutoScanning) {
-      startAutoScan();
-    } else {
-      stopAutoScan();
+    // The manager owns both the shared clock and confirmation. Its
+    // subscription updates the visible value after a switch or pointer commit.
+    if (!NarbeScanManager.toggleAutoScan()) {
+      speak(NarbeScanManager.getSettings().autoScan ? "Auto Scan enabled" : "Auto Scan disabled");
     }
   }
 
+  function updateSwitchInstructions() {
+    const scan = NarbeScanManager.getSettings();
+    const scanKey = window.NarbeSwitchInput?.label?.('scan') || 'Spacebar';
+    const selectKey = window.NarbeSwitchInput?.label?.('select') || 'Return';
+    const tap = scan.selectionActivation === 'press' || scan.longPressShortcuts === false;
+    const brake = scan.autoScan && scan.spaceBrake;
+    const lines = [
+      [scanKey, brake ? 'Pause or resume scan' : 'Next choice'],
+      [selectKey, scan.selectionActivation === 'press' ? 'Select on press' : 'Select on release'],
+      !tap && !brake && scan.repeatWhileHeld !== 'once' ? ['Hold ' + scanKey, 'Scan backward'] : ['Scan', 'Continue to wrap around'],
+      tap ? ['Back', 'Select the dashed row'] : ['Hold ' + selectKey, 'Leave a key row'],
+      tap ? ['Predictions', 'Scan to the word row'] : ['Hold ' + selectKey + ' on a row', 'Word predictions']
+    ];
+    settingsMenu.querySelectorAll('.instruction-row p').forEach((line, i) => {
+      const name = document.createElement('strong');
+      name.textContent = lines[i][0] + ' ';
+      line.replaceChildren(name, lines[i][1]);
+    });
+    return lines.map(([key, action]) => key + '. ' + action + '.').join(' ');
+  }
+
   function updateAutoScanDisplay() {
+    updateSwitchInstructions();
     const autoScanValue = $("#autoScanValue");
     if (autoScanValue) {
       if (typeof NarbeScanManager !== 'undefined') {
@@ -885,20 +894,10 @@
     const instructions = `
       Welcome to Ben's Keyboard. Here are the instructions for using this keyboard.
 
-      Navigation controls:
-      Spacebar short press will advance forward through rows and buttons.
-      Spacebar long hold will move backward through rows and buttons until released.
-
-      Selection controls:
-      Return key short press will select the highlighted item.
-      Return key long press in button mode will return you to row selection mode.
-      Return key long hold in row selection mode will jump directly to predictive text.
-
-      The keyboard has several rows:
-      First is the text bar where your typed text appears. Click or select it to hear your text read aloud.
-      Second is the predictive text row with word suggestions.
-      Third is the controls row with space, delete, clear, settings, and exit.
-      Then letter rows A through Z and number rows 0 through 9.
+      ${updateSwitchInstructions()}
+      Select the text bar to hear your text read aloud.
+      The controls row has space, delete, clear, settings, and exit.
+      The prediction row is below the text bar, before the controls and typing rows.
 
       Tips:
       Saying the same text three times will save those words to your predictions for faster typing later.
@@ -906,7 +905,7 @@
       The TTS toggle controls whether items are read aloud as you navigate.
       The Auto Scan toggle enables automatic scanning through rows and buttons.
 
-      Press return to continue using the keyboard.
+      Select a row to continue typing.
     `;
 
     if (window.NarbeVoiceManager) {

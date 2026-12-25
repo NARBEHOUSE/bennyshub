@@ -105,13 +105,14 @@ async function serve(){
   const fresh=async settings=>{
     await set({autoScan:false});await player.bringToFront();await expect(bar).toHaveAttribute('data-scan-state','step');
     // A mode toggle retains focus. Explicitly unlock/relock for a fresh menu.
-    await player.keyboard.press('Alt+Shift+B');await expect(bar).toHaveAttribute('data-access','browser');
+    await player.keyboard.press('Alt+Shift+B');await expect(bar).toHaveAttribute('data-menu','unlock');await player.keyboard.press('Alt+Shift+B');await expect(bar).toHaveAttribute('data-access','browser');
     await player.keyboard.press('Alt+Shift+B');await expect(bar).toHaveAttribute('data-access','controls');await expectSelected('park');
     await set(settings);await player.bringToFront();
   };
   // Exercise the production Hub cards, not just direct manager test calls.
   await expectSelected('park');await tap('Space');await expectSelected('play');
   await hub.bringToFront();await hub.locator('[data-target="settings"]').first().click();
+  await hub.locator('#settings-scanning').click();
   await expect(hub.locator('#scan-settings')).toBeVisible();
   await expect(hub.locator('#auto-scan-options')).toBeVisible();
   await expect(hub.locator('#parking-toggle')).toBeDisabled();
@@ -125,10 +126,15 @@ async function serve(){
   await expect(hub.locator('#parking-loops-toggle')).toBeVisible();
   await hub.locator('#parking-loops-toggle').click();
   await hub.locator('#spacebrake-toggle').click();await hub.locator('#waitspeech-toggle').click();
-  await hub.locator('#scanspeed-toggle').click();await hub.locator('#sensitivity-toggle').click();
+  await hub.locator('#scanspeed-toggle').click();
+  await hub.locator('#settings-back').click();await hub.locator('#settings-switches').click();
+  await hub.locator('#sensitivity-toggle').click();
+  await hub.locator('#settings-back').click();await hub.locator('#settings-scanning').click();
   const fromCards={autoScan:true,parking:'auto',loopsBeforeParking:3,spaceBrake:false,waitForSpeech:true,scanInterval:2000,inputSensitivity:100};
   await expect.poll(()=>worker.evaluate(async origin=>(await chrome.storage.session.get('scan:'+origin))['scan:'+origin],base)).toMatchObject(fromCards);
   await expectSelected('play');
+  await hub.locator('#autoscan-toggle').click();
+  await expect(hub.locator('#autoscan-toggle')).toContainText(/Tap again/i);
   await hub.locator('#autoscan-toggle').click();
   await expect(hub.locator('#auto-scan-options')).toBeVisible();
   await expect(hub.locator('#parking-toggle')).toBeDisabled();
@@ -216,7 +222,11 @@ async function serve(){
   await player.keyboard.down('Space');await player.evaluate(()=>dispatchEvent(new Event('blur')));await player.keyboard.up('Space');
   await player.evaluate(()=>dispatchEvent(new Event('focus')));await player.waitForTimeout(70);await tap('Space');
   await expectSelected('suspend');
-  await tap('Enter');await expect(bar).toHaveAttribute('data-access','browser');
+  await tap('Enter');await expect(bar).toHaveAttribute('data-menu','unlock');
+  await expectSelected('park');await tap('Space');await expectSelected('unlock-cancel');
+  await tap('Enter');await expect(bar).toHaveAttribute('data-access','controls');
+  await stepTo('suspend');await tap('Enter');await tap('Space');await tap('Space');
+  await expectSelected('unlock-confirm');await tap('Enter');await expect(bar).toHaveAttribute('data-access','browser');
   await player.locator('#typing').fill('Text');await player.locator('#typing').press('Space');assert.equal(await player.locator('#typing').inputValue(),'Text ');
   await player.reload();bar=player.locator('#benny-player-controls');await expect(bar).toHaveAttribute('data-access','browser');
   await player.locator('#typing').fill('Reload');await player.locator('#typing').press('Space');assert.equal(await player.locator('#typing').inputValue(),'Reload ');

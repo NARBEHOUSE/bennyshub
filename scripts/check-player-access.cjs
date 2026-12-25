@@ -28,7 +28,7 @@ function play(){const canvas=document.querySelector('canvas');canvas.getContext(
 for(const tile of document.querySelectorAll('.profile-link'))tile.onclick=()=>{chosenProfile=tile.dataset.profile;document.querySelector('.profiles-gate-container').remove();play();};
 const form=document.querySelector('form');if(form)form.onsubmit=e=>{e.preventDefault();form.remove();play();};
 </script></body></html>`;
-async function clickClosedShadowUnlock(player){
+async function clickClosedShadowUnlock(player,command='suspend'){
  // Read the actual button geometry through the test browser's debugger. The
  // production shadow root stays closed, and activation remains a real click.
  const session=await player.context().newCDPSession(player);
@@ -47,7 +47,7 @@ async function clickClosedShadowUnlock(player){
   };
   const host=find(root,node=>has(node,'id','benny-player-controls'));
   assert.ok(host,'Companion host must exist');
-  const unlock=find(host,node=>has(node,'data-command','suspend'));
+  const unlock=find(host,node=>has(node,'data-command',command));
   assert.ok(unlock,'Closed shadow Unlock button must exist');
   const {model}=await session.send('DOM.getBoxModel',{nodeId:unlock.nodeId});
   const box=model.border;
@@ -87,8 +87,8 @@ async function expectNativeFrame(player){
  await hub.evaluate(()=>{NarbeVoiceManager.updateSettings({ttsEnabled:false});NarbeScanManager.updateSettings({inputSensitivityIndex:0,scanSpeedIndex:0,autoScan:false});});
  async function launch(url,autoScan=false){await hub.bringToFront();const wait=context.waitForEvent('page');await hub.evaluate(({url,autoScan})=>BennyExtension.request('OPEN_STREAM',{url,settings:{autoScan,inputSensitivity:50,scanInterval:1000,tts:false,parking:'chosen'}}),{url,autoScan});const p=await wait;await p.waitForURL(url);await p.locator('#benny-player-controls').waitFor();await p.bringToFront();return p;}
  let player=await launch('https://www.primevideo.com/detail/fixture'),bar=player.locator('#benny-player-controls');
- await expect(bar.getByRole('button').last()).toHaveText('Return to Hub');
- await bar.getByRole('button',{name:'Unlock browser',exact:true}).click();await expect(bar).toHaveAttribute('data-access','browser');await expect(bar.locator('#browser-access-help')).toBeVisible();
+ await expect(bar.getByRole('button').last()).toHaveAccessibleName('Return to Hub');
+ await bar.getByRole('button',{name:'Unlock browser',exact:true}).click();await bar.locator('[data-command=unlock-confirm]').click();await expect(bar).toHaveAttribute('data-access','browser');await expect(bar.locator('#browser-access-help')).toBeVisible();
  await player.reload();await expect(bar).toHaveAttribute('data-access','browser');await expect(bar.locator('#browser-access-help')).toBeVisible();
  await expect(bar.locator('button:visible')).toHaveCount(2);await expect(player.locator('iframe')).not.toHaveAttribute('inert','');
  await player.getByLabel('Password',{exact:true}).fill('synthetic test password');
@@ -99,7 +99,7 @@ async function expectNativeFrame(player){
  await bar.getByRole('button',{name:'Lock controls',exact:true}).click();await expect(bar).toHaveAttribute('data-access','controls');await expect(player.locator('iframe')).toHaveAttribute('inert','');
  const keys=await player.evaluate(()=>pageKeys);await player.mouse.click(70,70);await expect(bar).toHaveAttribute('data-selected','park');await player.keyboard.press('Space');await expect(bar).toHaveAttribute('data-selected','play');assert.equal(await player.evaluate(()=>pageKeys),keys);
  await expect.poll(()=>player.evaluate(()=>document.activeElement.id)).toBe('benny-player-controls');
- await bar.getByRole('button',{name:'Unlock browser',exact:true}).click();await player.keyboard.press('Alt+Shift+B');await expect(bar).toHaveAttribute('data-access','controls');
+ await bar.getByRole('button',{name:'Unlock browser',exact:true}).click();await bar.locator('[data-command=unlock-confirm]').click();await player.keyboard.press('Alt+Shift+B');await expect(bar).toHaveAttribute('data-access','controls');
  console.log('Prime: visible unlock, typing, clicks, embedded form, reminder, relock and switch focus passed.');
  await player.close();
  player=await launch('https://www.netflix.com/watch/123');bar=player.locator('#benny-player-controls');await expect(bar.getByRole('button',{name:'Profile A',exact:true})).toBeVisible();assert.equal(await player.evaluate(()=>chosenProfile),null);
@@ -111,7 +111,7 @@ async function expectNativeFrame(player){
  player=await launch('https://www.netflix.com/watch/999?stress=1');bar=player.locator('#benny-player-controls');
  await player.evaluate(()=>{document.addEventListener('focusin',()=>{const tile=document.querySelector('.profile-link');if(tile&&document.activeElement!==tile)tile.focus();});document.querySelector('#typing').focus();});
  await player.waitForTimeout(1200);assert.ok(await player.evaluate(()=>Number(document.querySelector('#page-button').dataset.layoutPasses)>0&&Number(document.querySelector('#page-button').dataset.layoutPasses)<40),'DOM updates must yield to user input');
- await player.keyboard.press('Alt+Shift+B');await expect(bar).toHaveAttribute('data-access','browser');await player.locator('.profile-link').first().click();await expect.poll(()=>player.evaluate(()=>chosenProfile)).toBe('a');
+ await player.keyboard.press('Alt+Shift+B');await expect(bar).toHaveAttribute('data-menu','unlock');await player.keyboard.press('Alt+Shift+B');await expect(bar).toHaveAttribute('data-access','browser');await player.locator('.profile-link').first().click();await expect.poll(()=>player.evaluate(()=>chosenProfile)).toBe('a');
  await bar.getByRole('button',{name:'Lock controls',exact:true}).click();await expect(bar).toHaveAttribute('data-access','controls');await expectNativeFrame(player);
  console.log('Netflix stress: competing focus and provider mutations stay responsive; reserved native frame keeps media and surrounding layout intact.');await player.close();
  // Production closed shadow root: profiles retain native focus even when the
@@ -121,6 +121,7 @@ async function expectNativeFrame(player){
   await expect(bar).toHaveAttribute('data-selected','park');
   await player.waitForTimeout(600);assert.equal(await player.evaluate(()=>barFocusEvents),0,'Netflix must never fight the provider for DOM focus');
   await clickClosedShadowUnlock(player);
+  await clickClosedShadowUnlock(player,'unlock-confirm');
   await expect(bar).toHaveAttribute('data-access','browser',{timeout:1000});
   await player.locator('#typing').fill('Profile setup');await player.keyboard.press('Space');assert.equal(await player.locator('#typing').inputValue(),'Profile setup ');
   await player.keyboard.press('Alt+Shift+B');await expect(bar).toHaveAttribute('data-access','controls');
@@ -131,15 +132,15 @@ async function expectNativeFrame(player){
   await expect.poll(()=>player.evaluate(()=>chosenProfile)).toBe(autoScan?'a':'b');
   assert.equal(await player.evaluate(()=>pageKeys),keys,'Switch keys must not leak to the focused provider');
   assert.equal(await player.evaluate(()=>barFocusEvents),0);
-  await player.keyboard.press('Alt+Shift+B');await expect(bar).toHaveAttribute('data-access','browser');
+  await player.keyboard.press('Alt+Shift+B');await expect(bar).toHaveAttribute('data-menu','unlock');await player.keyboard.press('Alt+Shift+B');await expect(bar).toHaveAttribute('data-access','browser');
   console.log('Netflix closed shadow focus trap: mouse Unlock, typing, relock and '+(autoScan?'one':'two')+'-switch selection passed without stealing native focus.');await player.close();
  }
  player=await launch('https://www.disneyplus.com/play/fixture');bar=player.locator('#benny-player-controls');
- await bar.getByRole('button',{name:'Unlock browser',exact:true}).click();await expect(bar).toHaveAttribute('data-access','browser',{timeout:1000});
+ await bar.getByRole('button',{name:'Unlock browser',exact:true}).click();await bar.locator('[data-command=unlock-confirm]').click();await expect(bar).toHaveAttribute('data-access','browser',{timeout:1000});
  await player.getByLabel('Password',{exact:true}).fill('synthetic');await player.getByRole('button',{name:'Sign in',exact:true}).click();await expect.poll(()=>player.evaluate(()=>document.querySelector('video').paused)).toBe(false);
  await bar.getByRole('button',{name:'Lock controls',exact:true}).click();await expect(bar).toHaveAttribute('data-access','controls');
  await player.waitForTimeout(400);await expectNativeFrame(player);
- await bar.getByRole('button',{name:'Unlock browser',exact:true}).click();await expect(bar).toHaveAttribute('data-access','browser',{timeout:1000});await player.locator('#page-button').click();assert.equal(await player.evaluate(()=>pageClicks),1);
+ await bar.getByRole('button',{name:'Unlock browser',exact:true}).click();await bar.locator('[data-command=unlock-confirm]').click();await expect(bar).toHaveAttribute('data-access','browser',{timeout:1000});await player.locator('#page-button').click();assert.equal(await player.evaluate(()=>pageClicks),1);
  await expect(player.locator('[data-benny-fit-video],[data-benny-player-frame]')).toHaveCount(0);assert.equal(await player.locator('video').evaluate(v=>getComputedStyle(v).position),'static');
  console.log('Disney: native player reserves the dock without media changes; Unlock restores native sizing despite a stalled background request.');
  assert.deepEqual(errors,[]);

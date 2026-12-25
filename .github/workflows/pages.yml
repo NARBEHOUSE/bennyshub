@@ -31,8 +31,8 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - name: Verify submitted Companion ZIP
-        run: sha256sum --check submission/COMPANION-SHA256SUMS.txt
+      - name: Verify Companion 1.2.0 download
+        run: sha256sum --check submission/COMPANION-1.2.0-SHA256SUMS.txt
       - run: npm run audit:release
       - run: npm run check:pages
       - uses: actions/upload-pages-artifact@v3

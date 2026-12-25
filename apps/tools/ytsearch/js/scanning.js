@@ -36,7 +36,7 @@ class ScanningManager {
  choose(item){if(item.kind==='row'){if(item.element.dataset.rowId==='row_text'){NarbeVoiceManager.speakProcessed(document.getElementById('text-input').value||'Empty');return;}this.scanner.enterGroup({key:'keys:'+item.element.dataset.rowId,items:this.rowItems(item.element),statusHost:this.statusHost},{wrap:true,backStop:true});}else{const key=this.scanner.context.key;item.element.click();if(key.startsWith('keys:')&&this.scanner.context.key===key)this.scanner.back({restore:true});this.updateRows();}}
  input(e){if(e.defaultPrevented||!['Space','Enter','NumpadEnter'].includes(e.code)||e.target.closest?.('textarea,[contenteditable="true"],input:not([readonly])'))return;e.preventDefault();if(e.repeat||!this.scanner.active)return;
   if(e.type==='keydown'){if(this.pressed)return;this.pressed={code:e.code,back:false,braking:e.code==='Space'&&this.scanner.brakePress()};this.spaceDown=e.code==='Space';this.enterDown=!this.spaceDown;if(this.pressed.braking)return;this.scanner.setInputHeld(true);
-   if(e.code==='Space')this.holdTimer=setTimeout(()=>{if(!this.pressed)return;this.pressed.back=true;this.scanner.step(-1);this.repeatTimer=setInterval(()=>this.scanner.step(-1),2000);},2500);
+   if(e.code==='Space')this.holdTimer=setTimeout(()=>{if(!this.pressed)return;this.pressed.back=true;this.scanner.step(-1);this.repeatTimer=setInterval(()=>this.scanner.step(-1),NarbeScanManager.getScanInterval());},2500);
    else if(!this.overlayOpen)this.holdTimer=setTimeout(()=>{if(!this.pressed)return;this.pressed.back=true;if(this.scanner.getState().depth)this.scanner.back({restore:true});else this.scanner.align('row:predRow');this.scanner.setInputHeld(true);},3000);
   }else if(this.pressed?.code===e.code){const press=this.pressed;this.pressed=null;this.spaceDown=this.enterDown=false;clearTimeout(this.holdTimer);clearInterval(this.repeatTimer);if(press.braking)this.scanner.brakeRelease();else if(!press.back){if(e.code==='Space')this.scanner.step(1);else this.scanner.select();}this.scanner.setInputHeld(false);}
  }
@@ -45,7 +45,17 @@ class ScanningManager {
  closeOverlay(){this.overlayOpen=false;document.activeElement?.blur();this.updateRows(true);}
  clearRowHighlights(){document.querySelectorAll('.row-wrap.focused').forEach(el=>el.classList.remove('focused'));}
  clearKeyHighlights(){document.querySelectorAll('.scan-btn.focused,.text-input.focused').forEach(el=>el.classList.remove('focused'));}
- updateStatus(){const el=document.getElementById('status');if(el)el.textContent='Mode: '+(this.mode==='ROWS'?'Rows':'Keys')+' • Space=next • Enter=select';}
+ updateStatus(){
+  const h=NarbeSwitchInput.hints(),el=document.getElementById('status');
+  if(el)el.textContent=(this.mode==='ROWS'?'Rows':'Keys')+' • '+(h.auto?'Auto Scan':h.scan+' moves')+' • '+h.select+' selects';
+  const tips=[
+   h.auto?'The highlight moves by itself.':h.scan+' moves the highlight.',
+   h.select+(h.press?' selects on press.':' selects on release.'),
+   h.brake?h.scan+' pauses or resumes scanning.':h.reverse?'Hold '+h.scan+' to go backward.':'Choose the dashed Back stop to leave a row.',
+   h.tap?'Scan to the prediction row for suggestions.':'Hold '+h.select+' to leave a key row or jump from rows to predictions.'
+  ];
+  document.querySelectorAll('.instruction-row p').forEach((line,i)=>{line.textContent=tips[i];});
+ }
  startAutoScan(){this.updateRows();}
  stopAutoScan(){} // Shared scanner owns timing; overlays transfer its context explicitly.
  setAutoScan(){this.updateSettingsFromManager();this.updateRows();}

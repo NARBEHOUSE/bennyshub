@@ -36,8 +36,11 @@ const root=path.resolve(__dirname,'..'),base=process.env.HUB_TEST_ORIGIN||'http:
   const windows=await worker.evaluate(()=>chrome.windows.getAll());console.log('Playback window states:',windows.map(w=>({type:w.type,state:w.state})));assert.ok(windows.some(w=>w.type==='popup'&&w.state==='fullscreen'));
   await expect.poll(()=>player.evaluate(()=>document.querySelector('video').paused)).toBe(false);assert.equal(await player.evaluate(()=>resumeClicks),1);assert.equal(await player.evaluate(()=>startClicks),1);
   await expect.poll(()=>player.locator('[data-benny-player-view]').count()).toBe(1);
-  const fill=await player.locator('video').evaluate(v=>({width:v.getBoundingClientRect().width,height:v.getBoundingClientRect().height,vw:innerWidth,vh:innerHeight}));
-  assert.ok(Math.abs(fill.width-fill.vw)<2&&Math.abs(fill.height-fill.vh)<2,'Plex video must fill the window without any switch press');
+  // The player fills the reserved picture area, with the toolbar below it.
+  await expect.poll(()=>player.locator('video').evaluate(v=>{
+    const picture=v.getBoundingClientRect(),toolbar=document.querySelector('#benny-player-controls').getBoundingClientRect();
+    return Math.abs(picture.width-(innerWidth-24))<2&&Math.abs(picture.height-(toolbar.top-12))<2&&picture.bottom<=toolbar.top;
+  })).toBe(true);
   await player.mouse.click(80,80);await player.mouse.dblclick(100,100);
   await player.waitForTimeout(1900);await expect.poll(()=>player.evaluate(()=>document.activeElement?.id)).toBe('benny-player-controls');
   assert.equal(await player.locator('iframe').evaluate(f=>f.inert),true);
@@ -50,7 +53,7 @@ const root=path.resolve(__dirname,'..'),base=process.env.HUB_TEST_ORIGIN||'http:
   // Mouse focus attempts, page autofocus and an iframe cannot divert switch keys.
   await player.mouse.click(80,80);await player.keyboard.press('Space');await expect(bar).toHaveAttribute('data-selected','fullscreen');assert.equal(await player.locator('#typing').inputValue(),'');
   // The keyboard-only shortcut allows ordinary typing, then resumes control-bar ownership.
-  await player.keyboard.press('Alt+Shift+B');await player.locator('#typing').fill('Text');await player.locator('#typing').press('Space');assert.equal(await player.locator('#typing').inputValue(),'Text ');
+  await player.keyboard.press('Alt+Shift+B');await expect(bar).toHaveAttribute('data-menu','unlock');await player.keyboard.press('Alt+Shift+B');await player.locator('#typing').fill('Text');await player.locator('#typing').press('Space');assert.equal(await player.locator('#typing').inputValue(),'Text ');
   await player.keyboard.press('Alt+Shift+B');await expect(bar).toHaveAttribute('data-selected','park');
   // Anti-tremor matches Scan Manager, including releases of filtered presses.
   await hub.evaluate(()=>NarbeScanManager.updateSettings({inputSensitivityIndex:3,autoScan:false}));
@@ -59,7 +62,7 @@ const root=path.resolve(__dirname,'..'),base=process.env.HUB_TEST_ORIGIN||'http:
   await player.waitForTimeout(180);await player.keyboard.press('Space');await expect(bar).toHaveAttribute('data-selected','play');
   await player.waitForTimeout(160);await player.keyboard.press('Space');await expect(bar).toHaveAttribute('data-selected','play');
   await player.waitForTimeout(330);await player.keyboard.press('Space');await expect(bar).toHaveAttribute('data-selected','back');
-  await player.keyboard.press('Alt+Shift+B');await player.keyboard.press('Alt+Shift+B');await expect(bar).toHaveAttribute('data-selected','park');
+  await player.keyboard.press('Alt+Shift+B');await expect(bar).toHaveAttribute('data-menu','unlock');await player.keyboard.press('Alt+Shift+B');await player.keyboard.press('Alt+Shift+B');await expect(bar).toHaveAttribute('data-selected','park');
   // Parking is explicit: choose it at -1, resume without selecting, then
   // prove ordinary selection retains focus and Auto park counts a full loop.
   await hub.evaluate(()=>NarbeScanManager.updateSettings({scanSpeedIndex:0,inputSensitivityIndex:3,autoScan:true,parking:'chosen',loopsBeforeParking:1}));

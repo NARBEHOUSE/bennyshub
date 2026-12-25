@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="en" data-extension-tool="streaming">
 <head>
+  <script src="../../../shared/switch-input.js?v=20261225"></script>
+  <script src="../../../shared/switch-runtime.js?v=20261225"></script>
+  <script src="../../../shared/aim-pause.js?v=20261225"></script>
+  <script src="../../../shared/shot.js?v=20261225"></script>
   <script src="../../../shared/usage-analytics.js" defer></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,8 +12,8 @@
     <link rel="icon" type="image/png" sizes="32x32" href="../../../images/favicon-32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="../../../images/favicon-16.png">
     <link rel="stylesheet" href="style.css">
-    <script src="../../../shared/extension-client.js"></script>
-    <script src="../../../shared/tool-gate.js"></script>
+    <script src="../../../shared/extension-client.js?v=20261225"></script>
+    <script src="../../../shared/tool-gate.js?v=20261225"></script>
     <script src="../../../shared/web-data.js"></script>
     <script src="playback-links.js"></script>
     <script src="services.js"></script>
@@ -142,15 +146,15 @@
         </div>
     </div>
 
-    <!-- Editor Confirmation Modal -->
+    <!-- Switch scanning handoffs to the editor and the Companion player. -->
     <div id="editor-modal" class="modal-overlay hidden">
-        <div class="modal-content" style="width: auto; max-width: 600px;">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-label="Open the Streaming editor" aria-describedby="editor-warning" tabindex="-1" style="width: auto; max-width: 600px; max-height: 95vh; overflow: auto;">
             <div class="modal-body" style="text-align: center; flex-direction: column; height: auto; padding: 40px; justify-content: center;">
                 <h2 style="color: #ffcc00; margin-bottom: 20px;">WARNING</h2>
-                <p style="margin-bottom: 30px; font-size: 1.2em;">Opening the editor requires mouse input.</p>
-                <div class="modal-actions" style="display: flex; justify-content: center; gap: 20px; margin-top: 10px;">
-                    <button class="modal-action-btn danger" onclick="closeEditorModal()" style="min-width: 150px;">Cancel</button>
-                    <button class="modal-action-btn primary" onclick="startEditor()" style="min-width: 150px;">Proceed</button>
+                <p id="editor-warning" style="margin-bottom: 30px; font-size: 1.2em;">The Streaming editor opens in a new tab. Hub switch scanning stops there. You may need a mouse, a keyboard and help to return. Choose Cancel to stay here or Open Editor to continue.</p>
+                <div class="modal-actions" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; margin-top: 10px;">
+                    <button class="modal-action-btn danger" id="editor-cancel" onclick="closeStreamingWarning()" style="min-width: 150px;">Cancel</button>
+                    <button class="modal-action-btn primary" id="editor-confirm" onclick="confirmStreamingWarning()" style="min-width: 150px;">Open Editor</button>
                 </div>
             </div>
         </div>
@@ -190,14 +194,14 @@
     <!-- Shared Managers -->
     <script src="../../../shared/platform.js"></script>
     <script src="../../../shared/scan-status-badge.js"></script>
-    <script src="../../../shared/choice-scan.js"></script>
-    <script src="../../../shared/choice-scan-adapter.js"></script>
+    <script src="../../../shared/choice-scan.js?v=20261225"></script>
+    <script src="../../../shared/choice-scan-adapter.js?v=20261225"></script>
     <link rel="stylesheet" href="../../../shared/scan-status-badge.css">
-    <script src="../../../shared/scan-manager.js"></script>
-    <script src="../../../shared/voice-manager.js"></script>
+    <script src="../../../shared/scan-manager.js?v=20261225"></script>
+    <script src="../../../shared/voice-manager.js?v=20261225"></script>
 
     <script src="predictions.js"></script>
     <script src="keyboard_integration.js"></script>
-    <script src="app.js"></script>
+    <script src="app.js?v=20261225"></script>
 </body>
 </html>

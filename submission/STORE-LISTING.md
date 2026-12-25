@@ -1,6 +1,6 @@
 # Benny's Hub Companion — store copy
 
-Copy for the Companion 1.1.0 test candidate, which has not been submitted or approved. As of October 18, 2026, version 1.0.8 is installed and version 1.0.9 is pending Chrome Web Store approval. This package fixes Plex Previous/Next activation while the switch toolbar holds focus. It retains Netflix framing, Companion-managed storage and communication speaker features, adds no permissions and preserves prior release archives. Signed-in validation with the new package remains pending.
+Draft for the 1.2.0 update. Confirm the dashboard version before submission.
 
 The [Chrome Web Store listing is live](https://chromewebstore.google.com/detail/bennys-hub-companion/mgebpldbnicoldgheklaaocloplgmmkc). This copy supports future Chrome updates and a separate Microsoft Edge Add-ons submission; it does not establish Edge approval or approval of the pending update.
 
@@ -8,7 +8,7 @@ The [Chrome Web Store listing is live](https://chromewebstore.google.com/detail/
 
 - Name: Benny's Hub Companion
 - Publisher: NARBE LLC (must match the verified developer account)
-- Version: 1.1.0 (test candidate; not submitted or approved)
+- Candidate version 1.2.0
 - Language: English (United States)
 - Website: https://narbehouse.github.io/bennyshub/
 - Privacy: https://narbehouse.github.io/bennyshub/companion-privacy.html
@@ -20,7 +20,7 @@ The [Chrome Web Store listing is live](https://chromewebstore.google.com/detail/
 
 ## Full description — paste into either store
 
-Benny's Hub Companion connects the Benny's Hub website to supported streaming players, local app-data storage and optional Day Hub sources, helping people use these features with one or two switches mapped to Space and Enter (Return).
+Benny's Hub Companion connects the Benny's Hub website to supported streaming players, local app-data storage and optional Day Hub sources, helping people use these features with one or two switches mapped to the buttons they choose in the Hub. The defaults are Space and Enter (Return).
 
 STREAMING CONTROLS
 Launch a video from the Hub to open a dedicated playback window with a compact, color-coded control row in its own area below the video. Controls include Play / Pause, Rewind 10 seconds, Fast forward 10 seconds, volume, mute, previous item, next item, fullscreen and Return to Hub. Return to Hub is always last in the scan order.
@@ -45,7 +45,7 @@ GET STARTED
 
 Help & shortcuts pauses playback and offers a spoken "I need help" message, direct access to the Hub keyboard or phrase board, and a shortcut to the Hub main menu. Returning to the video leaves it paused until you choose Play.
 
-Use Alt+Shift+B to temporarily release the player controls for signing in or ordinary mouse/keyboard use. Press it again to return to the switch bar.
+Choose Unlock browser and confirm to use the streaming site directly. Alt+Shift+B opens the same warning. Press it again to confirm or use Escape to cancel. Once unlocked, Alt+Shift+B returns to switch control.
 
 No Electron application, Python helper or shared transcription key is required. The extension does not sell personal data or include advertising or analytics. Read the privacy policy for local storage and optional service connections.
 
@@ -60,7 +60,7 @@ Developed by NARBE LLC. Support: narbehousellc@gmail.com
 - Both stores' small promotional tile: assets/promo440x280.png.
 - Optional marquee / large tile: assets/promo1400x560.png.
 - Screenshots: assets/01-player-controls.png through assets/05-journal.png, each 1280 × 800.
-- Existing images are historical assets; verify or refresh them against the current 1.1.0 controls and settings before reuse. No new artwork is claimed by this documentation update.
+- Existing images are historical assets; verify or refresh them against the current 1.2.0 controls and settings before reuse. No new artwork is claimed by this documentation update.
 - Demonstration playback must not contain a customer library, sign-in details or provider account.
 - Remaining screenshots show actual settings and Hub screens with synthetic or empty data.
 
@@ -74,6 +74,10 @@ Developed by NARBE LLC. Support: narbehousellc@gmail.com
 
 Say I need help can use the communication speaker and voice selected in Hub Settings, independently of Hub TTS and Toolbar Speech. The original Hub tab must remain open. No new permissions are required.
 
+
+## 1.2.0 release note
+
+Use your Hub switch assignments and timing in the streaming player. Confirm before unlocking the browser. No new permissions.
 
 ## 1.1.0 release note
 

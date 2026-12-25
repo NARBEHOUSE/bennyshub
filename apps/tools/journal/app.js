@@ -334,7 +334,7 @@
   let backwardScanInterval = null;
   let backwardScanningOccurred = false;
 
-  function resetMenuScan() { document.activeElement?.blur(); updateScanItems(true); }
+  function resetMenuScan() { if (!gateOpen()) document.activeElement?.blur(); updateScanItems(true); }
 
   // Screen management
   function showScreen(screenId) {
@@ -432,9 +432,16 @@
     if(gateOpen()){choiceScan.sync(null);return;}
     choiceScan.sync(scanContext(fresh),{fresh});
   }
+  function calendarHint(child) {
+    const prefs=NarbeScanManager.getSettings();
+    const { scan, select }=window.NarbeSwitchInput.hints();
+    const move=prefs.autoScan ? 'The highlight moves by itself.' + (prefs.spaceBrake ? ' '+scan+' pauses or resumes scanning.' : '') : scan+(child ? ' moves to the next choice.' : ' moves to the next row.');
+    return move+' '+select+(child ?
+      ' selects a choice. Select the dashed Back stop to return to this row.' : ' chooses a row.');
+  }
   function paintChoice(item,state,context) {
     clearAllHighlights(); scanIndex=state.index;
-    if(context.key==='calendar')$('#calendarScanHint').textContent='Space: next row. Enter: choose row.';
+    if(context.key.startsWith('calendar'))$('#calendarScanHint').textContent=calendarHint(context.key!=='calendar');
     if(state.suspended||!item)return;
     if(item.kind==='keyboard-row') {
       keyboardInRowMode=true;keyboardRowIndex=item.row;
@@ -452,7 +459,6 @@
       choiceScan.enterGroup({key:'keyboard-child:'+item.row,items:keyboardChildren(item.row),statusHost},{wrap:true,backStop:true});
     } else if(item.kind==='calendar-row') {
       choiceScan.enterGroup({key:'calendar-child:'+item.group.key,items:item.group.buttons.map(itemFor),statusHost},{wrap:true,backStop:true});
-      $('#calendarScanHint').textContent='Space: next choice. Enter: select. Hold Enter: return to this row.';
     } else {
       item.element.click();
       if(item.kind==='keyboard-key'&&currentScreen==='keyboardScreen')choiceScan.back({restore:true});
@@ -998,7 +1004,7 @@
         break;
       case "auto-scan":
         if (window.NarbeScanManager) {
-          window.NarbeScanManager.toggleAutoScan();
+          if (window.NarbeScanManager.toggleAutoScan()) return;
           const isOn = window.NarbeScanManager.getSettings().autoScan;
           speak(isOn ? "Auto scan on" : "Auto scan off");
         }

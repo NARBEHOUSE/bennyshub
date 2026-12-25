@@ -1,3 +1,6 @@
+import * as switchModule from './shared/switch-input.js';
+// This shared file also runs as a classic script in the isolated player.
+const switchInput = switchModule.default || globalThis.NarbeSwitchInput;
 export const PROTOCOL = 1;
 export const DEVELOPMENT = true;
 export const HUB_ORIGINS = ['http://localhost:4173', 'http://127.0.0.1:4173', 'http://localhost:3000', 'http://127.0.0.1:3000', 'https://narbehouse.github.io', 'https://bennyshub.com', 'https://www.bennyshub.com', 'https://narbehouse.com', 'https://www.narbehouse.com'];
@@ -39,7 +42,9 @@ export function calendarURL(value) {
 }
 export function scanPrefs(p={}) {
   if(!p || typeof p !== 'object') p={};
+  const {switchBindings,selectionActivation,longPressShortcuts,repeatWhileHeld} = switchInput.preferences(p);
   return {
+    switchBindings,selectionActivation,longPressShortcuts,repeatWhileHeld,
     autoScan:p.autoScan===true,
     scanInterval:Math.max(1000,Math.min(10000,Number(p.scanInterval)||2000)),
     inputSensitivity:Math.max(0,Math.min(500,Number(p.inputSensitivity)||50)),

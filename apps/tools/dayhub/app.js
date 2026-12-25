@@ -102,7 +102,9 @@
     updateWeatherLocationLine();
   }
 
+  let setupWarning = null;
   function isSettingsOpen() {
+    if (setupWarning) return false;
     const el = document.getElementById('settingsOverlay');
     return el && el.classList.contains('open');
   }
@@ -188,10 +190,15 @@
   }
 
   currentScanInterval = NarbeScanManager.getScanInterval();
+  function updateSwitchHint() {
+    document.querySelector('.scan-hint').textContent = window.NarbeSwitchInput.menuHint();
+  }
+  updateSwitchHint();
   let autoMode=NarbeScanManager.getSettings().autoScan;
   NarbeScanManager.subscribe(settings => {
     if(autoMode!==settings.autoScan&&spacebarPressed&&!spaceBraking){clearTimeout(backwardTimeout);clearInterval(backwardScanInterval);backwardScanningOccurred=true;}
     autoMode=settings.autoScan;currentScanInterval=settings.scanInterval;
+    updateSwitchHint();
   });
 
   function gateOpen() { return !!document.querySelector('#companion-required')?.open; }
@@ -632,7 +639,67 @@
     returnPressed = false; handleSelect(); choiceScan.setInputHeld(false);
   }
 
-  document.getElementById('btnSettings').addEventListener('click', () => openSettings());
+  // Keep pointer-only setup out of the daily scan loop. Both setup and the
+  // Companion options page need a separate, switch-accessible confirmation.
+  const warningPanel = document.getElementById('setupWarning');
+  const cancelSetup = document.getElementById('setupCancel');
+  const proceedSetup = document.getElementById('setupProceed');
+  function warnSetup(companion) {
+    if (setupWarning || gateOpen()) return;
+    resetSwitchInput();
+    setupWarning = {companion};
+    const destination = companion ? 'Companion settings open in another tab.' : 'Day Hub settings require a mouse or touch.';
+    proceedSetup.textContent = companion ? 'Open Companion' : 'Open Settings';
+    const message = destination + ' Hub switch scanning stops there. You may need help to return to Day Hub. Choose Cancel to stay here or ' + proceedSetup.textContent + ' to continue.';
+    document.getElementById('setupMessage').textContent = message;
+    document.activeElement?.blur();
+    document.getElementById('app').inert = true;
+    document.getElementById('settingsOverlay').inert = true;
+    warningPanel.classList.add('open');
+    warningPanel.querySelector('.settings-card').append(statusHost);
+    choiceScan.setSuspended(false);
+    choiceScan.open([cancelSetup, proceedSetup]);
+    if (NarbeVoiceManager.getSettings().ttsEnabled) {
+      setupWarning.ticket = NarbeVoiceManager.speak('Warning. ' + message);
+      choiceScan.setInputHeld(true);
+      const saved = setupWarning;
+      const release = () => {
+        if (setupWarning === saved && !spacebarPressed && !returnPressed) choiceScan.setInputHeld(false);
+      };
+      saved.timer = setTimeout(release, 12000);
+      saved.ticket?.finished?.then(release, release);
+    }
+  }
+  function finishSetup(accepted) {
+    if (!setupWarning) return;
+    const saved = setupWarning;
+    setupWarning = null;
+    clearTimeout(saved.timer);
+    saved.ticket?.cancel?.();
+    resetSwitchInput();
+    document.getElementById('app').inert = false;
+    document.getElementById('settingsOverlay').inert = false;
+    warningPanel.classList.remove('open');
+    document.getElementById('app').append(statusHost);
+    choiceScan.open(scanItems);
+    choiceScan.setSuspended(gateOpen() || isSettingsOpen());
+    if (!accepted) { speak('Cancelled.'); return; }
+    if (saved.companion) openCompanionSettings();
+    else openSettings();
+  }
+  cancelSetup.addEventListener('click', () => finishSetup(false));
+  proceedSetup.addEventListener('click', () => finishSetup(true));
+  document.addEventListener('keydown', event => {
+    if (gateOpen() || !['Escape','BrowserBack','Backspace'].includes(event.key)) return;
+    if (setupWarning) {
+      event.preventDefault();
+      if (!event.repeat) finishSetup(false);
+    } else if (isSettingsOpen() && (event.key !== 'Backspace' || !event.target.matches('input,textarea'))) {
+      event.preventDefault();
+      if (!event.repeat) closeSettings();
+    }
+  });
+  document.getElementById('btnSettings').addEventListener('click', () => warnSetup(false));
   document.getElementById('settingsCloseBtn').addEventListener('click', () => closeSettings());
   document.getElementById('settingsOverlay').addEventListener('click', (e) => {
     if (e.target.id === 'settingsOverlay') closeSettings();
@@ -688,10 +755,11 @@
   });
 
   // Calendar settings handlers
-  document.getElementById('settingsSaveCalendarBtn').addEventListener('click', async () => {
+  document.getElementById('settingsSaveCalendarBtn').addEventListener('click', () => warnSetup(true));
+  async function openCompanionSettings() {
     try { await BennyExtension.request('OPEN_OPTIONS'); }
     catch (error) { setCalendarMsg(error.message, true); }
-  });
+  }
 
 
   document.getElementById('settingsTestCalendarBtn').addEventListener('click', async () => {

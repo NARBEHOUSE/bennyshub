@@ -19,11 +19,24 @@ On the Games and Tools pages, **Sort** cycles through **A–Z**, **Recently used
 - Use Companion-enabled tools for streaming, journaling, and Day Hub.
 - Adjust switch scanning, input sensitivity, and voice settings to suit the person using the Hub.
 
+## Switch access
+
+On a first visit choose **1 switch**, **2 switches** or **Enter a settings code**. Wait for the highlight to move or press Space to move it. Enter chooses. Returning players keep their saved controls.
+
+- **Settings → Switch buttons** changes Scan and Select, activation timing, sensitivity and hold behavior. The default is Space to scan and Enter to select when released. When you press down counts once, even if the switch stays down. Keyboard-emulating switches work when the browser receives a supported key. Ordinary pointer and touch controls stay available.
+- **Settings → Scanning** controls Auto Scan, speed, parking, braking and speech wait. Select Auto Scan again to confirm turning it off. Changing the highlight cancels. Cell scanning is the default. Optional row scanning applies to Games and Tools menus only. Next page loops to page one.
+- **Settings → Settings code** reads your current code aloud. A code uses 2–8 letters or digits and works offline on a compatible Hub. Enter it with the scanning keyboard, type it or paste it. Review first. Cancel keeps the current settings. Apply may ask you to try the new buttons.
+- A code restores Switch buttons, Scanning and Display, including the Hub graphics choice. It leaves speech, voice files, saved games, personal data and individual game graphics overrides alone. Write down a new code when you change these preferences. There is no account or stored code list.
+
+See [the switch-access guide](ACCESSIBILITY.md) for gameplay and developer requirements.
+
 ## Optional browser Companion
 
 For the Companion-enabled tools, install [Benny's Hub Companion from the Chrome Web Store](https://chromewebstore.google.com/detail/bennys-hub-companion/mgebpldbnicoldgheklaaocloplgmmkc), then return to the Hub in the same browser profile and refresh. Other games and tools can be used without the Companion.
 
-The Hub's **Settings** area includes Companion setup, connection checks, and data controls. Your streaming library and journal start empty so you can add your own content.
+The Hub's **Install, offline, Companion & data** area includes Companion setup, connection checks, and data controls. Your streaming library and journal start empty so you can add your own content.
+
+Companion 1.2.0 adds player support for remapped switches and press timing. Older versions use Space and Enter on release. See [Companion setup](https://narbehouse.github.io/bennyshub/extension-setup.html) for the test download. The Chrome Web Store release is managed separately.
 
 ## Where things live
 
@@ -107,7 +120,7 @@ Local development and release preparation are optional workflows for people chan
 
 For a local preview, run `npm install`, then `npm start`, and open http://127.0.0.1:4173/bennyshub/index.html. To test Companion features locally, load the `extension/` folder as an unpacked extension in desktop Chrome or Edge and refresh the Hub.
 
-- [October 2026 scan-upgrade test guide](docs/testing/SWITCH-ACCESS-TESTING.md)
+- [Switch-access testing guide](docs/testing/SWITCH-ACCESS-TESTING.md)
 - [Development setup, validation, and limitations](docs/development/WEB-COMPANION.md)
 - [Website publishing and Companion release preparation](submission/START-HERE.md)
 - [Streaming collection maintenance](submission/STARTER-COLLECTIONS.md)

@@ -186,7 +186,7 @@ function visibleButton(layout,command){
     }
 
     // Unlock restores the provider's original DOM/style and keyboard access.
-    await player.keyboard.press('Alt+Shift+B');await expect(bar).toHaveAttribute('data-access','browser');
+    await player.keyboard.press('Alt+Shift+B');await expect(bar).toHaveAttribute('data-menu','unlock');await player.keyboard.press('Alt+Shift+B');await expect(bar).toHaveAttribute('data-access','browser');
     await expect.poll(()=>player.locator('video').evaluate(v=>({width:v.getBoundingClientRect().width,height:v.getBoundingClientRect().height}))).toEqual({width:640,height:360});
     assert.equal(await player.locator('video').getAttribute('style'),'width:640px;height:360px');
     assert.equal(await player.evaluate(()=>originalVideo===document.querySelector('video')&&originalStream===originalVideo.srcObject),true);

@@ -208,7 +208,7 @@ async function handle(m,sender){
     return appDataStore.request(m.action,p,new URL(sender.url).origin);
   }
   switch(m.action){
-    case 'HELLO':return {protocol:PROTOCOL,version:chrome.runtime.getManifest().version,capabilities:['streaming','journal','journal-storage-v1','app-storage-v1','dayhub','settings-return']};
+    case 'HELLO':return {protocol:PROTOCOL,version:chrome.runtime.getManifest().version,capabilities:['streaming','journal','journal-storage-v1','app-storage-v1','dayhub','settings-return','switch-input-v1']};
     case 'OPEN_OPTIONS':await chrome.storage.session.set({settingsHub:topURL});await chrome.runtime.openOptionsPage();return {};
     case 'SYNC_SCAN':{
       const hubOrigin=new URL(sender.url).origin;

@@ -3,12 +3,20 @@ const {test}=require('node:test'),assert=require('node:assert/strict');
 test('companion scan preferences whitelist centralized settings and migrate older sessions',async()=>{
   const {scanPrefs}=await import('../extension/policy.mjs');
   const defaults={
+    switchBindings:{version:1,scan:{type:'key',code:'Space'},select:{type:'key',code:'Enter'}},
+    selectionActivation:'release',longPressShortcuts:true,repeatWhileHeld:'game',
     autoScan:false,scanInterval:2000,inputSensitivity:50,
     parking:'off',loopsBeforeParking:2,spaceBrake:true,waitForSpeech:false,
     voice:'',rate:1,tts:true
   };
   assert.deepEqual(scanPrefs(),defaults);
   assert.deepEqual(scanPrefs(null),defaults);
+  const pair=(a,b)=>({version:1,scan:{type:'key',code:a},select:{type:'key',code:b}});
+  const custom={switchBindings:pair('KeyF','KeyJ'),selectionActivation:'press',longPressShortcuts:false,repeatWhileHeld:'once'};
+  assert.deepEqual(scanPrefs({...custom,incrementalAimCharge:true}),{...defaults,...custom});
+  for(const invalid of [pair('Enter','NumpadEnter'),pair('Escape','KeyJ'),pair('KeyF','KeyF'),pair('KeyF','bad'),{...pair('KeyF','KeyJ'),private:'secret'}]){
+    assert.deepEqual(scanPrefs({switchBindings:invalid,selectionActivation:'wrong',longPressShortcuts:'false',repeatWhileHeld:true}),defaults);
+  }
   assert.deepEqual(scanPrefs({autoScan:true,scanInterval:3000,inputSensitivity:100}),{
     ...defaults,autoScan:true,scanInterval:3000,inputSensitivity:100
   });
@@ -55,7 +63,7 @@ test('companion launch, live sync and polling keep scan settings within the owni
     storage:{local:storage(local),session:storage(session)},
     permissions:{async contains(){return true;}},
     runtime:{
-      id:'test-extension',getURL:path=>'chrome-extension://test-extension/'+path,
+      id:'test-extension',getManifest:()=>({version:'1.2.0'}),getURL:path=>'chrome-extension://test-extension/'+path,
       onInstalled:{addListener(){}},onStartup:{addListener(){}},
       onMessage:{addListener(fn){listener=fn;}}
     },
@@ -87,9 +95,13 @@ test('companion launch, live sync and polling keep scan settings within the owni
       assert.equal((await call('OPEN_STREAM',{url:'https://www.youtube.com/watch?v=example',settings},sender)).ok,true);
       return {id:'test-extension',url:tabs.get(tabId).url,tab:tabs.get(tabId),frameId:0};
     };
-    const chosen={autoScan:true,scanInterval:5000,inputSensitivity:200,parking:'chosen',loopsBeforeParking:3,spaceBrake:false,waitForSpeech:true};
+    assert.ok((await call('HELLO')).data.capabilities.includes('switch-input-v1'));
+    const remapped={version:1,scan:{type:'key',code:'KeyF'},select:{type:'key',code:'KeyJ'}};
+    const chosen={switchBindings:remapped,selectionActivation:'press',repeatWhileHeld:'once',longPressShortcuts:false,autoScan:true,scanInterval:5000,inputSensitivity:200,parking:'chosen',loopsBeforeParking:3,spaceBrake:false,waitForSpeech:true};
     const playerA=await launch(first,chosen);
     const initial=(await call('PLAYER_HELLO',{},playerA)).data.session.settings;
+    assert.deepEqual(initial.switchBindings,remapped);
+    assert.equal(initial.selectionActivation,'press');assert.equal(initial.repeatWhileHeld,'once');assert.equal(initial.longPressShortcuts,false);
     assert.equal(initial.scanInterval,5000);assert.equal(initial.parking,'chosen');assert.equal(initial.waitForSpeech,true);assert.equal(initial.spaceBrake,false);
     assert.equal(session['player:20'].settings.loopsBeforeParking,3);
     const playerB=await launch(sameOrigin,chosen);
@@ -145,6 +157,7 @@ test('companion launch, live sync and polling keep scan settings within the owni
     // parking/brake/speech policy, whether they sync or launch another player.
     await call('SYNC_SCAN',{parking:'auto',loopsBeforeParking:3,spaceBrake:false,waitForSpeech:true});
     const partial=(await call('SYNC_SCAN',{scanInterval:5000,voice:'Another voice'})).data.settings;
+    assert.deepEqual(partial.switchBindings,remapped);assert.equal(partial.selectionActivation,'press');
     assert.equal(partial.parking,'auto');assert.equal(partial.loopsBeforeParking,3);
     assert.equal(partial.spaceBrake,false);assert.equal(partial.waitForSpeech,true);
     assert.equal(partial.autoScan,true);assert.equal(partial.scanInterval,5000);
@@ -158,6 +171,7 @@ test('companion launch, live sync and polling keep scan settings within the owni
     assert.equal(explicit.spaceBrake,true);assert.equal(explicit.waitForSpeech,false);
     const unrelatedLaunch=await launch(other);
     const unrelated=(await call('PLAYER_HELLO',{},unrelatedLaunch)).data.session.settings;
+    assert.equal(unrelated.switchBindings.scan.code,'Space');assert.equal(unrelated.selectionActivation,'release');
     assert.equal(unrelated.parking,'off');assert.equal(unrelated.voice,'');assert.equal(unrelated.scanInterval,2000);
 
     // Stored settings from the prior release gain defaults, and private or

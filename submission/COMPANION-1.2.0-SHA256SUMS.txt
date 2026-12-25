@@ -1,0 +1,1 @@
+878cbaccd500adfed74ba3c971e907bf55cd3676a1632487d38cc9a78c1e6f6c  dist/downloads/bennys-hub-companion-1.2.0.zip

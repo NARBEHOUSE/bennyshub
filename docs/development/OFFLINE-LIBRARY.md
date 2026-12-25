@@ -2,6 +2,10 @@
 
 This is the maintained web contract for future games and tools. Electron remains a separate, explicitly authorized pass.
 
+## Portable settings and switches
+
+The small Hub shell includes the switch router, code keyboard, shared gameplay helpers and menu rows. Keep it complete so an offline player can change controls, read a code and restore it before launching a downloaded game. Codes need no network lookup. Run `node scripts/check-scan-offline.cjs` on the local preview to compare every cached switch script with its source, disconnect, check Auto Scan confirmation and restore a code. Advance the shell cache and update the activation fixture when changing startup assets.
+
 ## What is automatic
 
 `npm run build` copies the reviewed public files to `dist/` and generates `dist/offline-manifest.json`. Each entry contains its scope-relative URL, byte size and SHA-256 revision. New game pages, modules, nested levels, images, fonts and bundled audio/video beneath `bennyshub/` are included automatically when they pass `scripts/public-files.cjs` and `scripts/offline-manifest.cjs`.

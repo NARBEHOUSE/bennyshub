@@ -28,7 +28,7 @@ function pass(tool,text){report.checks.push(tool+': '+text);console.log('PASS '+
    const surface=page.locator(tool==='dayhub'?'#app':'body');await expect(surface).toHaveAttribute('data-scan-index','-1');await advance(page,500);
    const state=()=>surface.getAttribute('data-scan-index'),identity=()=>surface.getAttribute('data-scan-selected');
    const tap=async(key,after=65)=>{await page.keyboard.down(key);await advance(page,1);await page.keyboard.up(key);if(after)await advance(page,after)};
-   const set=async settings=>{await page.evaluate(settings=>NarbeScanManager.updateSettings(settings),settings);await advance(page,0)};
+   const set=async settings=>{await page.evaluate(settings=>{if(NarbeScanManager.updateSettings(settings))NarbeScanManager.setAutoScan(false);},settings);await advance(page,0)};
    const count=tool==='dayhub'?6:9,hold=tool==='dayhub'?3000:2000;
    await tap('Enter');assert.equal(await state(),'-1');await tap('Space');assert.equal(await state(),'0');
    await page.keyboard.down('Space');await advance(page,tool==='dayhub'?3001:3001);await page.keyboard.up('Space');await advance(page,65);assert.equal(await state(),'-1');
@@ -60,7 +60,7 @@ function pass(tool,text){report.checks.push(tool+': '+text);console.log('PASS '+
    }
    pass(tool,'automatic parking counts exactly 1, 2 and 3 complete loops');
    if(tool==='dayhub'){
-     await page.locator('#btnSettings').click();await page.locator('#settingsLabel').fill('Native typing');await page.locator('#settingsLabel').press('Space');assert.equal(await page.locator('#settingsLabel').inputValue(),'Native typing ');
+     await page.locator('#btnSettings').click();await page.locator('#setupProceed').click();await page.locator('#settingsLabel').fill('Native typing');await page.locator('#settingsLabel').press('Space');assert.equal(await page.locator('#settingsLabel').inputValue(),'Native typing ');
      await page.locator('#settingsCloseBtn').click();await advance(page,65);assert.equal(await state(),'-1');await tap('Space');assert.equal(await identity(),'btnTime');
      pass(tool,'ordinary setup typing remains native and closing setup opens a fresh blank choice menu');
    }else{
@@ -68,11 +68,11 @@ function pass(tool,text){report.checks.push(tool+': '+text);console.log('PASS '+
      for(let i=0;i<4;i++)await tap('Space');assert.equal(await identity(),'row:1');await tap('Enter');await expect(surface).toHaveAttribute('data-scan-depth','1');assert.equal(await identity(),'key:A');
      await page.keyboard.down('Enter');await advance(page,2000);await page.keyboard.up('Enter');await advance(page,65);assert.equal(await identity(),'row:1');
      await tap('Enter');await tap('Enter');await expect(page.locator('#textBar')).toHaveText('A|');assert.equal(await identity(),'row:1');
-     await tap('Enter');for(let i=0;i<6;i++)await tap('Space');assert.equal(await identity(),'key:A');await expect(surface).toHaveAttribute('data-scan-depth','1');
+     await tap('Enter');for(let i=0;i<6;i++)await tap('Space');assert.equal(await identity(),'key:row-back');await tap('Space');assert.equal(await identity(),'key:A');await expect(surface).toHaveAttribute('data-scan-depth','1');
      await page.locator('#keyboard button.settings').click();assert.equal(await state(),'-1');await tap('Enter');assert.equal(await state(),'-1');
      await tap('Space');const setting=await identity();await tap('Enter');assert.equal(await identity(),setting);
      await page.locator('[data-setting="close"]').click();assert.equal(await state(),'-1');await expect(page.locator('#keyboard')).toBeVisible();
-     pass(tool,'long Back and letter selection restore the original row; keyboard row boundary wraps to its first key; settings preserve changed-option identity');
+     pass(tool,'long Back and letter selection restore the original row; keyboard row passes the dashed Back stop and wraps to its first key; settings preserve changed-option identity');
    }
    report.tools[tool]={...report.tools[tool],result:'passed',checks:report.checks.filter(x=>x.startsWith(tool+':'))};await page.close();
  }

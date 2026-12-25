@@ -12,7 +12,7 @@
     result.setDate(Math.min(day,new Date(result.getFullYear(),result.getMonth()+1,0).getDate()));return result;
   }
   function clear(){document.querySelectorAll('#changeViewModal .highlighted').forEach(el=>el.classList.remove('highlighted'));}
-  function resetScan(){clear();document.getElementById('calendarScanHint').textContent='Space: next row. Enter: choose row.';onScanReset();}
+  function resetScan(){clear();document.getElementById('calendarScanHint').textContent=window.NarbeSwitchInput.menuHint();onScanReset();}
   function render(selected,entries,onSelect,onSpeak=()=>{},onReset=()=>{}){
     const grid=document.getElementById('journalCalendarDays');if(!grid)return;
     say=onSpeak;onScanReset=onReset;

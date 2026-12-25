@@ -8,7 +8,7 @@ Provide switch-accessible streaming playback, persistent local app-data storage 
 
 ## Permissions
 
-**storage:** Automatically store Journal entries and drafts; Keyboard vocabulary and preferences; Streaming catalog, episodes, progress and preferences; Day Hub weather preferences; backup/migration metadata; user-selected source settings and an optional private calendar URL locally; keep managed playback-tab identifiers, scan settings and recent episode links in session storage. No Chrome/Edge storage sync is used.
+**storage:** Automatically store Journal entries and drafts; Keyboard vocabulary and preferences; Streaming catalog, episodes, progress and preferences; Day Hub weather preferences; backup/migration metadata; user-selected source settings and an optional private calendar URL locally; keep managed playback-tab identifiers, scan settings (including the two assigned key codes, activation timing and hold options) and recent episode links in session storage. No Chrome/Edge storage sync is used.
 
 **scripting:** Register bundled player adapters and the switch control bar on streaming services only after the user grants access. The scripts operate only player tabs opened through the Hub; unrelated tabs exit without a toolbar.
 
