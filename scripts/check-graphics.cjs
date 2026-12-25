@@ -16,6 +16,8 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
     const cancel=hub.locator('#modal-cancel'); if(await cancel.isVisible())await cancel.click();
     await hub.locator('.nav[data-target="settings"]').click();
     await hub.waitForFunction(()=>currentScreen==='settings'&&!isTransitioning);
+    await hub.locator('#settings-display').click();
+    await hub.locator('#graphics-toggle:enabled').waitFor();
     assert.equal(await hub.locator('#graphics-status').textContent(),'High');
     await hub.locator('#graphics-toggle').focus(); for(const mode of ['standard','low']){await hub.keyboard.press('Enter');await hub.waitForFunction(mode=>NarbeGraphics.getHub()===mode,mode);await hub.waitForTimeout(150);}
     await hub.waitForFunction(()=>NarbeGraphics.getHub()==='low');

@@ -207,6 +207,16 @@ const pass=label=>{report.checks.push(label);console.log('PASS '+label)};
   pass('Scan speed, Parking, Loops, Space brake and Wait for speech keep the changed option through pointer and switch activation');
 
   await setPrefs({autoScan:false});
+  await section('display');
+  await expect(button('graphics-toggle')).toBeEnabled();
+  await stepTo('graphics-toggle');
+  for(const expected of ['Standard','Low','High']){
+    await tap('Enter',350);
+    await expectSelected('graphics-toggle');
+    await expect(button('graphics-status')).toHaveText(expected);
+  }
+  pass('Display lets switches reach Graphics quality and cycle all three choices');
+
   for(const [name,ids] of [
     ['display',['highlight-toggle','highlight-style-toggle','textcolor-toggle','bgtheme-toggle','uisize-toggle']],
     ['speech',['tts-toggle','voice-toggle']], ['switches',['sensitivity-toggle']]
