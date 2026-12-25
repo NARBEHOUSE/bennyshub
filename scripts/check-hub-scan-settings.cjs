@@ -107,6 +107,15 @@ const pass=label=>{report.checks.push(label);console.log('PASS '+label)};
   await expect(button('settings-heading')).toHaveText('Scanning');
   pass('Settings opens six sections, scans only the active section and restores its card on Back');
 
+  // The web-only setup drawer has a different button design from player Settings.
+  const cardStyle = id => button(id).evaluate(el => {
+    const style = getComputedStyle(el);
+    return [style.borderRadius, style.borderColor, style.padding, style.backgroundImage];
+  });
+  assert.deepEqual(await cardStyle('autoscan-toggle'), await cardStyle('settings-scanning'));
+  assert.notDeepEqual(await cardStyle('extension-setup'), await cardStyle('settings-scanning'));
+  pass('Player settings keep the Hub card styling separate from the install drawer');
+
   await expect(button('scan-settings')).toBeVisible();
   await expect(button('auto-scan-options')).toBeVisible();
   await expect(button('autoscan-toggle')).toBeVisible();

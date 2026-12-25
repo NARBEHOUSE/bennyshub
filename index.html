@@ -372,6 +372,7 @@
     #settings-heading { margin:0; font-size:clamp(1.4rem,3.5vw,2rem); }
     #settings-back { min-height:56px; padding-inline:20px; font-size:1.05em; }
     #screen-settings .card-btn { min-width:0; font-size:inherit; overflow-wrap:anywhere; }
+    #screen-settings .btn-title { line-height:1.2; padding-bottom:2px; }
     #screen-settings .card-btn .desc { margin:0; line-height:1.4; }
     #screen-settings .settings-panel .card-btn { justify-content:flex-start; gap:10px; }
     #screen-settings .settings-panel .kicker { display:none; }
@@ -824,14 +825,14 @@
     }
     .hub-settings { margin: 0 0 14px; text-align: right; font-size: 13px; color: var(--muted); }
     .hub-settings > summary { cursor: pointer; display: inline-block; padding: 8px 12px; border: 1px solid #3a4e63; border-radius: 8px; }
-    .settings-panel { text-align: left; padding: 16px; margin-top: 8px; background: #121b28; border: 1px solid #3a4e63; border-radius: 12px; }
-    .settings-panel a { color: #9ed7ff; text-underline-offset: 3px; }
-    .settings-panel p { line-height: 1.6; }
+    .hub-setup-panel { text-align: left; padding: 16px; margin-top: 8px; background: #121b28; border: 1px solid #3a4e63; border-radius: 12px; }
+    .hub-setup-panel a { color: #9ed7ff; text-underline-offset: 3px; }
+    .hub-setup-panel p { line-height: 1.6; }
     .settings-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 16px 0; }
     .settings-actions p { margin: 6px 0 0; }
-    .settings-panel button { width: 100%; min-height: 44px; font: inherit; font-weight: 700; padding: 10px 14px; color: var(--text); background: #21384e; border: 1px solid #7095b8; border-radius: 8px; cursor: pointer; }
-    .settings-panel button:hover { background: #2c4863; }
-    .settings-panel button:disabled { cursor: wait; opacity: .7; }
+    .hub-setup-panel button { width: 100%; min-height: 44px; font: inherit; font-weight: 700; padding: 10px 14px; color: var(--text); background: #21384e; border: 1px solid #7095b8; border-radius: 8px; cursor: pointer; }
+    .hub-setup-panel button:hover { background: #2c4863; }
+    .hub-setup-panel button:disabled { cursor: wait; opacity: .7; }
     .settings-error { color: #ffb4b4; }
     .companion-tutorial { margin: 16px 0; border: 1px solid #7095b8; border-radius: 8px; }
     .companion-tutorial > summary { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 10px 14px; color: var(--text); background: #21384e; border-radius: 8px; font-weight: 700; cursor: pointer; list-style: none; }
@@ -967,7 +968,7 @@
   <div class="container">
     <details id="hub-settings" class="hub-settings" data-scan-exclude>
       <summary>Install, offline, Companion &amp; data</summary>
-      <div class="settings-panel">
+      <div class="hub-setup-panel">
         <section id="offline-settings" aria-labelledby="offline-heading">
           <h2 id="offline-heading">Install &amp; play offline</h2>
           <p>Installing the app starts a one-time download of all built-in games and tool files. Keep the Hub open and connected until it says Ready offline. You can also download them here without installing.</p>
