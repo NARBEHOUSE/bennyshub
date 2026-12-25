@@ -42,9 +42,9 @@ export function calendarURL(value) {
 }
 export function scanPrefs(p={}) {
   if(!p || typeof p !== 'object') p={};
-  const {switchBindings,selectionActivation,longPressShortcuts,repeatWhileHeld} = switchInput.preferences(p);
+  const {switchBindings,selectionActivation,longPressShortcuts,pressHoldShortcuts,repeatWhileHeld} = switchInput.preferences(p);
   return {
-    switchBindings,selectionActivation,longPressShortcuts,repeatWhileHeld,
+    switchBindings,selectionActivation,longPressShortcuts,pressHoldShortcuts,repeatWhileHeld,
     autoScan:p.autoScan===true,
     scanInterval:Math.max(1000,Math.min(10000,Number(p.scanInterval)||2000)),
     inputSensitivity:Math.max(0,Math.min(500,Number(p.inputSensitivity)||50)),

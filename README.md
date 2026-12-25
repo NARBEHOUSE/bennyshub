@@ -23,9 +23,9 @@ On the Games and Tools pages, **Sort** cycles through **A–Z**, **Recently used
 
 On a first visit choose **1 switch**, **2 switches** or **Enter a settings code**. Wait for the highlight to move or press Space to move it. Enter chooses. Returning players keep their saved controls.
 
-- **Settings → Switch buttons** changes Scan and Select, activation timing, sensitivity and hold behavior. The default is Space to scan and Enter to select when released. When you press down counts once, even if the switch stays down. Keyboard-emulating switches work when the browser receives a supported key. Ordinary pointer and touch controls stay available.
+- **Settings → Switch buttons** changes Scan and Select, activation timing, sensitivity and hold behavior. The default is Space to scan and Enter to select when released. When you press down acts immediately. Holding still counts once unless you enable Hold for shortcuts in Switch buttons. This enables backward menu scanning, jumping to Keyboard suggestions and pausing while aiming in supported games. Keyboard-emulating switches work when the browser receives a supported key. Ordinary pointer and touch controls stay available.
 - **Settings → Scanning** controls Auto Scan, speed, parking, braking and speech wait. Select Auto Scan again to confirm turning it off. Changing the highlight cancels. Cell scanning is the default. Optional row scanning applies to Games and Tools menus only. Next page loops to page one.
-- **Settings → Settings code** reads your current code aloud. A code uses 2–8 letters or digits and works offline on a compatible Hub. Enter it with the scanning keyboard, type it or paste it. Review first. Cancel keeps the current settings. Apply may ask you to try the new buttons.
+- **Settings → Settings code** reads your current code aloud. The code works offline on a compatible Hub. Existing codes use 2–8 letters or digits. With Hold for shortcuts on, AH comes before the code, adding two letters. Enter it with the scanning keyboard, type it or paste it. Review first. Cancel keeps the current settings. Apply may ask you to try the new buttons.
 - A code restores Switch buttons, Scanning and Display, including the Hub graphics choice. It leaves speech, voice files, saved games, personal data and individual game graphics overrides alone. Write down a new code when you change these preferences. There is no account or stored code list.
 
 See [the switch-access guide](ACCESSIBILITY.md) for gameplay and developer requirements.
@@ -36,7 +36,7 @@ For the Companion-enabled tools, install [Benny's Hub Companion from the Chrome 
 
 The Hub's **Install, offline, Companion & data** area includes Companion setup, connection checks, and data controls. Your streaming library and journal start empty so you can add your own content.
 
-Companion 1.2.0 adds player support for remapped switches and press timing. Older versions use Space and Enter on release. See [Companion setup](https://narbehouse.github.io/bennyshub/extension-setup.html) for the test download. The Chrome Web Store release is managed separately.
+Companion 1.2.1 adds optional press-down backward scanning to the remapped playback controls introduced in 1.2.0. Older versions use Space and Enter on release. See [Companion setup](https://narbehouse.github.io/bennyshub/extension-setup.html) for the test download. The Chrome Web Store release is managed separately.
 
 ## Where things live
 

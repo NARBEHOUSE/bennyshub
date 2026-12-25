@@ -407,6 +407,15 @@ window.NarbeChoiceScan = (function () {
       active:()=>!disposed && !suspended && !inactive && items.length>0,
       element:()=>index < 0 ? null : options.getElement ? options.getElement(items[index]) : items[index],
       state,
+      pressShortcut(code) {
+        if (code === 'Space') {
+          if (prefs.autoScan && prefs.spaceBrake && options.brakeKeyAvailable !== false) return null;
+          return {delay:options.holdThreshold, repeat:true, run:()=>step(-1)};
+        }
+        if (parked || index < 0) return null;
+        const run = options.pressSelectShortcut?.(items[index],state());
+        return run ? {delay:options.holdThreshold,run} : null;
+      },
       canBrake:()=>prefs.autoScan && prefs.spaceBrake && options.brakeKeyAvailable !== false,
       toggleBrake() {
         if (brakePress()) brakeRelease();

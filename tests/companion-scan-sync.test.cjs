@@ -4,7 +4,7 @@ test('companion scan preferences whitelist centralized settings and migrate olde
   const {scanPrefs}=await import('../extension/policy.mjs');
   const defaults={
     switchBindings:{version:1,scan:{type:'key',code:'Space'},select:{type:'key',code:'Enter'}},
-    selectionActivation:'release',longPressShortcuts:true,repeatWhileHeld:'game',
+    selectionActivation:'release',longPressShortcuts:true,pressHoldShortcuts:false,repeatWhileHeld:'game',
     autoScan:false,scanInterval:2000,inputSensitivity:50,
     parking:'off',loopsBeforeParking:2,spaceBrake:true,waitForSpeech:false,
     voice:'',rate:1,tts:true
@@ -12,10 +12,10 @@ test('companion scan preferences whitelist centralized settings and migrate olde
   assert.deepEqual(scanPrefs(),defaults);
   assert.deepEqual(scanPrefs(null),defaults);
   const pair=(a,b)=>({version:1,scan:{type:'key',code:a},select:{type:'key',code:b}});
-  const custom={switchBindings:pair('KeyF','KeyJ'),selectionActivation:'press',longPressShortcuts:false,repeatWhileHeld:'once'};
+  const custom={switchBindings:pair('KeyF','KeyJ'),selectionActivation:'press',longPressShortcuts:false,pressHoldShortcuts:true,repeatWhileHeld:'once'};
   assert.deepEqual(scanPrefs({...custom,incrementalAimCharge:true}),{...defaults,...custom});
   for(const invalid of [pair('Enter','NumpadEnter'),pair('Escape','KeyJ'),pair('KeyF','KeyF'),pair('KeyF','bad'),{...pair('KeyF','KeyJ'),private:'secret'}]){
-    assert.deepEqual(scanPrefs({switchBindings:invalid,selectionActivation:'wrong',longPressShortcuts:'false',repeatWhileHeld:true}),defaults);
+    assert.deepEqual(scanPrefs({switchBindings:invalid,selectionActivation:'wrong',longPressShortcuts:'false',pressHoldShortcuts:'true',repeatWhileHeld:true}),defaults);
   }
   assert.deepEqual(scanPrefs({autoScan:true,scanInterval:3000,inputSensitivity:100}),{
     ...defaults,autoScan:true,scanInterval:3000,inputSensitivity:100
@@ -63,7 +63,7 @@ test('companion launch, live sync and polling keep scan settings within the owni
     storage:{local:storage(local),session:storage(session)},
     permissions:{async contains(){return true;}},
     runtime:{
-      id:'test-extension',getManifest:()=>({version:'1.2.0'}),getURL:path=>'chrome-extension://test-extension/'+path,
+      id:'test-extension',getManifest:()=>({version:'1.2.1'}),getURL:path=>'chrome-extension://test-extension/'+path,
       onInstalled:{addListener(){}},onStartup:{addListener(){}},
       onMessage:{addListener(fn){listener=fn;}}
     },
@@ -97,11 +97,12 @@ test('companion launch, live sync and polling keep scan settings within the owni
     };
     assert.ok((await call('HELLO')).data.capabilities.includes('switch-input-v1'));
     const remapped={version:1,scan:{type:'key',code:'KeyF'},select:{type:'key',code:'KeyJ'}};
-    const chosen={switchBindings:remapped,selectionActivation:'press',repeatWhileHeld:'once',longPressShortcuts:false,autoScan:true,scanInterval:5000,inputSensitivity:200,parking:'chosen',loopsBeforeParking:3,spaceBrake:false,waitForSpeech:true};
+    const chosen={switchBindings:remapped,selectionActivation:'press',repeatWhileHeld:'once',longPressShortcuts:false,pressHoldShortcuts:true,autoScan:true,scanInterval:5000,inputSensitivity:200,parking:'chosen',loopsBeforeParking:3,spaceBrake:false,waitForSpeech:true};
     const playerA=await launch(first,chosen);
     const initial=(await call('PLAYER_HELLO',{},playerA)).data.session.settings;
     assert.deepEqual(initial.switchBindings,remapped);
     assert.equal(initial.selectionActivation,'press');assert.equal(initial.repeatWhileHeld,'once');assert.equal(initial.longPressShortcuts,false);
+    assert.equal(initial.pressHoldShortcuts,true);
     assert.equal(initial.scanInterval,5000);assert.equal(initial.parking,'chosen');assert.equal(initial.waitForSpeech,true);assert.equal(initial.spaceBrake,false);
     assert.equal(session['player:20'].settings.loopsBeforeParking,3);
     const playerB=await launch(sameOrigin,chosen);
@@ -135,10 +136,11 @@ test('companion launch, live sync and polling keep scan settings within the owni
     assert.ok(rapid.every(reply=>reply.ok));assert.equal(local.playerToolbarSpeechEnabled,true);
     assert.deepEqual(messages.filter(entry=>entry.message.action==='PLAYER_TOOLBAR_SPEECH'&&entry.id===playerA.tab.id).map(entry=>entry.message.payload.enabled),[false,true]);
 
-    const next={...chosen,parking:'auto',loopsBeforeParking:1,spaceBrake:true,waitForSpeech:false,extra:'not settings'};
+    const next={...chosen,pressHoldShortcuts:false,parking:'auto',loopsBeforeParking:1,spaceBrake:true,waitForSpeech:false,extra:'not settings'};
     messages.length=0;
     const reply=await call('SYNC_SCAN',next);
     assert.equal(reply.ok,true);
+    assert.equal(reply.data.settings.pressHoldShortcuts,false);
     const pushed=messages.filter(entry=>entry.message.action==='PLAYER_SCAN_SETTINGS');
     assert.deepEqual(pushed.map(entry=>entry.id).sort((a,b)=>a-b),[20,21,23]);
     for(const entry of pushed){
@@ -171,7 +173,7 @@ test('companion launch, live sync and polling keep scan settings within the owni
     assert.equal(explicit.spaceBrake,true);assert.equal(explicit.waitForSpeech,false);
     const unrelatedLaunch=await launch(other);
     const unrelated=(await call('PLAYER_HELLO',{},unrelatedLaunch)).data.session.settings;
-    assert.equal(unrelated.switchBindings.scan.code,'Space');assert.equal(unrelated.selectionActivation,'release');
+    assert.equal(unrelated.pressHoldShortcuts,false);assert.equal(unrelated.switchBindings.scan.code,'Space');assert.equal(unrelated.selectionActivation,'release');
     assert.equal(unrelated.parking,'off');assert.equal(unrelated.voice,'');assert.equal(unrelated.scanInterval,2000);
 
     // Stored settings from the prior release gain defaults, and private or
@@ -179,7 +181,7 @@ test('companion launch, live sync and polling keep scan settings within the owni
     delete session['scan:'+origin];
     session['player:20'].settings={autoScan:true,inputSensitivity:300,privateValue:'secret',parking:'wrong',loopsBeforeParking:12};
     const migrated=(await call('PLAYER_HELLO',{},playerA)).data.session.settings;
-    assert.equal(migrated.autoScan,true);assert.equal(migrated.inputSensitivity,300);
+    assert.equal(migrated.pressHoldShortcuts,false);assert.equal(migrated.autoScan,true);assert.equal(migrated.inputSensitivity,300);
     assert.equal(migrated.parking,'off');assert.equal(migrated.loopsBeforeParking,2);
     assert.equal(migrated.spaceBrake,true);assert.equal(migrated.waitForSpeech,false);
     assert.equal('privateValue' in migrated,false);

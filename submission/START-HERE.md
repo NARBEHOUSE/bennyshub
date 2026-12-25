@@ -1,16 +1,16 @@
-# Release maintenance for Benny's Hub Companion 1.2.0
+# Release maintenance for Benny's Hub Companion 1.2.1
 
-The 1.2.0 ZIP is the website download and a candidate for the existing [Chrome listing](https://chromewebstore.google.com/detail/bennys-hub-companion/mgebpldbnicoldgheklaaocloplgmmkc). Publishing the website leaves that listing unchanged. Check the Developer Dashboard for its current version and review status.
+The 1.2.1 ZIP is the website download and a candidate for the existing [Chrome listing](https://chromewebstore.google.com/detail/bennys-hub-companion/mgebpldbnicoldgheklaaocloplgmmkc). Publishing the website leaves that listing unchanged. Check the Developer Dashboard for its current version and review status.
 
-Version 1.2.0 brings Scan and Select remapping, press or release timing and hold preferences into the player. Unlocking the browser requires confirmation. Host access and required permissions are unchanged.
+Version 1.2.1 adds the optional press-down shortcut for scanning backward in the player. Version 1.2.0 introduced switch remapping and activation timing. Unlocking the browser requires confirmation. Host access and required permissions are unchanged.
 
 ## Current files
 
 | Local path | Purpose |
 | --- | --- |
-| `releases/1.2.0/bennys-hub-companion-1.2.0.zip` | Production-origin candidate with 31 members |
-| `releases/1.2.0/extension/` | Unpacked candidate for isolated HTTPS testing |
-| `submission/COMPANION-1.2.0-SHA256SUMS.txt` | CI checksum for 1.2.0. The previous checksum and 1.1.0 archive are retained separately. |
+| `releases/1.2.1/bennys-hub-companion-1.2.1.zip` | Production-origin candidate with 31 members |
+| `releases/1.2.1/extension/` | Unpacked candidate for isolated HTTPS testing |
+| `submission/COMPANION-1.2.1-SHA256SUMS.txt` | CI checksum for 1.2.1. Preserve the 1.2.0 and 1.1.0 archives and checksums. |
 | `extension/` | Workspace extension for local preview; not the production-origin package. |
 | `dist/` | Generated public website; Pages uploads its contents only. |
 | `submission/STORE-LISTING.md`, `REVIEWER-INSTRUCTIONS.md`, `PERMISSIONS-AND-PRIVACY.md` | Maintained listing/reviewer/privacy reference text. |
@@ -46,11 +46,11 @@ With GitHub Pages configured for Actions, a push to `main` runs `.github/workflo
 
 Production Hub: https://narbehouse.github.io/bennyshub/. Preserve the `bennyshub/` directory beneath the Pages artifact root; do not nest an extra `dist/`. `.nojekyll` is generated. The PWA scope is `/bennyshub/`; localhost browser data does not migrate automatically to this HTTPS origin.
 
-After deployment, check refreshed/offline assets, the package checksum, Companion connection, a public YouTube launch/return and the new settings with the actual current store version and isolated production 1.2.0. Protocol 1 remains; old Companion controls retain their previous behavior until the update arrives. Storage is negotiated using `journal-storage-v1` and `app-storage-v1`, so an older 1.0.8 package does not falsely claim storage support. Until a storage-capable Companion connects, existing browser-storage behavior remains available. Live compatibility still needs that smoke check.
+After deployment, check refreshed/offline assets, the package checksum, Companion connection, a public YouTube launch/return and the new settings with the actual current store version and isolated production 1.2.1. Protocol 1 remains; old Companion controls retain their previous behavior until the update arrives. Storage is negotiated using `journal-storage-v1` and `app-storage-v1`, so an older 1.0.8 package does not falsely claim storage support. Until a storage-capable Companion connects, existing browser-storage behavior remains available. Live compatibility still needs that smoke check.
 
 ## Store follow-up and manual acceptance
 
-Open the existing item in the [Chrome Developer Dashboard](https://chrome.google.com/webstore/devconsole). Upload the complete 1.2.0 ZIP, review the listing and permissions, and submit the update for review when authorized. Check the [Chrome update instructions](https://developer.chrome.com/docs/webstore/update). Keep the existing release active during testing. Edge publishing is separate.
+Open the existing item in the [Chrome Developer Dashboard](https://chrome.google.com/webstore/devconsole). Upload the complete 1.2.1 ZIP, review the listing and permissions, and submit the update for review when authorized. Check the [Chrome update instructions](https://developer.chrome.com/docs/webstore/update). Keep the existing release active during testing. Edge publishing is separate.
 
 With synthetic records, verify automatic migration, draft recovery, clear-site-data recovery, normal extension-update persistence, exports/restores and intentional clearing. Test signed-in providers, particularly Netflix picture framing after resize/fullscreen, Plex Resume, YouTube playlist actions and Disney+ next episode, as well as physical switches, installed voices and intended Chrome/Edge/PWA modes. Native permission prompts and OS UI require manual review. Calendar/news checks should use test data. Browser fixtures do not certify every provider's current UI. See [review steps](REVIEWER-INSTRUCTIONS.md) and [privacy reference](PERMISSIONS-AND-PRIVACY.md).
 

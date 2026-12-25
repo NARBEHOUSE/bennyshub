@@ -457,6 +457,16 @@
     }
     if (!state.suspended) item.element?.scrollIntoView({block: 'nearest', inline: 'nearest'});
   }
+  // A press opens the row immediately. Staying on that same row can jump
+  // to word predictions, without pressing its first key or speaking the draft.
+  function pressSelectShortcut(item, state) {
+    if (inSettingsMode || inExitConfirm || state.depth || item.kind !== 'row' || item.row === 0) return null;
+    const row = item.row;
+    return () => {
+      if (inSettingsMode || inExitConfirm || currentRowIndex !== row || choiceScan.getState().depth !== 1) return;
+      choiceScan.open(rowChoices(), {restoreId: 'row:predictions'});
+    };
+  }
   function chooseItem(item) {
     if (item.kind === 'back') { choiceScan.back({restore: true}); return; }
     if (item.kind === 'exit') { chooseExit(item.element.dataset.exit); return; }
@@ -855,14 +865,16 @@
     const scan = NarbeScanManager.getSettings();
     const scanKey = window.NarbeSwitchInput?.label?.('scan') || 'Spacebar';
     const selectKey = window.NarbeSwitchInput?.label?.('select') || 'Return';
+    const pressHold = scan.selectionActivation === 'press' && scan.pressHoldShortcuts;
     const tap = scan.selectionActivation === 'press' || scan.longPressShortcuts === false;
     const brake = scan.autoScan && scan.spaceBrake;
     const lines = [
       [scanKey, brake ? 'Pause or resume scan' : 'Next choice'],
       [selectKey, scan.selectionActivation === 'press' ? 'Select on press' : 'Select on release'],
-      !tap && !brake && scan.repeatWhileHeld !== 'once' ? ['Hold ' + scanKey, 'Scan backward'] : ['Scan', 'Continue to wrap around'],
+      window.NarbeSwitchInput.hints().reverse ? ['Hold ' + scanKey, 'Scan backward'] : ['Scan', 'Continue to wrap around'],
       tap ? ['Back', 'Select the dashed row'] : ['Hold ' + selectKey, 'Leave a key row'],
-      tap ? ['Predictions', 'Scan to the word row'] : ['Hold ' + selectKey + ' on a row', 'Word predictions']
+      pressHold ? ['Hold ' + selectKey + ' on a key row', 'Jump to word predictions after 2 seconds'] :
+        tap ? ['Predictions', 'Scan to the word row'] : ['Hold ' + selectKey + ' on a row', 'Word predictions']
     ];
     settingsMenu.querySelectorAll('.instruction-row p').forEach((line, i) => {
       const name = document.createElement('strong');
@@ -1077,7 +1089,7 @@
       getId: item => item.id, getLabel: item => typeof item.label === 'function' ? item.label() : item.label, getElement: item => item.element,
       getLabelElement: item => item.kind === 'back' ? null : item.kind === 'setting' ? item.element.querySelector('.setting-label') :
         item.row === 1 && item.kind === 'row' ? item.element.querySelector('.chip') : item.element.querySelector('.ctrl-text') || item.element,
-      speak: text => NarbeVoiceManager.speakProcessed(text), onHighlight: drawChoice, onSelect: chooseItem
+      speak: text => NarbeVoiceManager.speakProcessed(text), onHighlight: drawChoice, onSelect: chooseItem, pressSelectShortcut
     });
     let previousAuto = NarbeScanManager.getSettings().autoScan;
     NarbeScanManager.subscribe(next => {

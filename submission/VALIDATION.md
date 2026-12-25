@@ -1,3 +1,7 @@
+## Companion 1.2.1 testing download
+
+The package has 31 files and the same manifest permissions and hosts as 1.2.0. Both ZIPs were verified against their SHA-256 records. A disposable Chromium profile tested Hub preferences reaching the player, immediate forward scanning, backward scanning after three seconds, speed changes, braking and cancellation. Holding Select produced one action. The browser handoff warning kept Cancel first. All 54 Companion tests passed. No store submission, provider login, hardware switch or live audio check was performed.
+
 # Companion 1.2.0 switch access
 
 The 1.2.0 website candidate contains 31 files and is 118,212 bytes. Its SHA-256 is `878cbaccd500adfed74ba3c971e907bf55cd3676a1632487d38cc9a78c1e6f6c`. The release build compares the download with `COMPANION-1.2.0-SHA256SUMS.txt`. Earlier checksums remain available with their own release records.

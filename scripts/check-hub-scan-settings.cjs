@@ -207,6 +207,20 @@ const pass=label=>{report.checks.push(label);console.log('PASS '+label)};
   pass('Scan speed, Parking, Loops, Space brake and Wait for speech keep the changed option through pointer and switch activation');
 
   await setPrefs({autoScan:false});
+  await section('switches');
+  await focusByPointer('selection-activation-toggle');
+  await expect(button('hold-behavior-toggle')).toContainText('Shortcuts off');
+  await page.keyboard.down('Space');await tick(5100);await expectSelected('hold-behavior-toggle');
+  await page.keyboard.up('Space');await tick(100);await tap('Enter');
+  await expect(button('hold-behavior-toggle')).toContainText('Hold for shortcuts');
+  await page.keyboard.down('Space');await tick(2999);await expectSelected('incremental-aim-charge-toggle');
+  await tick(1);await expectSelected('hold-behavior-toggle');
+  await page.keyboard.up('Space');await tick(4000);await expectSelected('hold-behavior-toggle');
+  await tap('Enter');await expect(button('hold-behavior-toggle')).toContainText('Shortcuts off');
+  await focusByPointer('selection-activation-toggle');
+  await expect(button('hold-behavior-toggle')).toContainText('Hold and repeat');
+  pass('Press gives one immediate action and only reverses on a deliberate enabled hold');
+
   await section('display');
   await expect(button('graphics-toggle')).toBeEnabled();
   await stepTo('graphics-toggle');

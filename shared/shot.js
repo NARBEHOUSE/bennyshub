@@ -41,6 +41,15 @@
     return false;
   }
 
+  // Only a live aim or power control can offer a hold shortcut. Never
+  // start a hold on a menu, then transfer it to a newly opened shot.
+  function pressShortcut() {
+    for (const c of controls) {
+      if (c.active() && c.canPause()) return {delay:5000,run:c.pause};
+    }
+    return null;
+  }
+
   // Use the game's own caption, meter or button. No shared overlay.
   function cue(item, status, value) {
     if (status?.parked) return 'Parked';
@@ -80,7 +89,13 @@
         // live shots keep their own timing and never acquire a menu timer.
         scanner = win.NarbeScanManager.createChoiceScan({
           choice:true, holdThreshold:2000, items:choices, speak:say,
-          badge:{update(){},destroy(){}}, onHighlight:draw
+          badge:{update(){},destroy(){}},
+          // The silent gap between passes is not a selectable shot.
+          // Reserve null for resets, where games restore the primary label.
+          onHighlight(item,state) {
+            const blank = !item && !state.parked && state.index === -1;
+            draw(blank ? {id:'blank',label:'…'} : item,state);
+          }
         });
         if (!scanner.getState().parked) scanner.step(1);
       } else if (steps || !action) draw(choices[0]);
@@ -128,12 +143,15 @@
       win.removeEventListener?.('pointerdown', reset, true);
       reset();
     }
-    const control = {active, handle:select, frozen, reset, dispose};
+    const canPause = () => !!pause && !!label() && active();
+    const control = {active, handle:select, frozen, reset, dispose, canPause,
+      pause() { if (controls.has(control) && canPause()) { reset(); pause(); } }
+    };
     controls.add(control);
     win.addEventListener('blur', reset);
     win.addEventListener('pointerdown', reset, true);
     if (win.requestAnimationFrame) frame = win.requestAnimationFrame(watch);
     return control;
   }
-  win.NarbeShot = {cycle, create, incremental, handle, cue};
+  win.NarbeShot = {cycle, create, incremental, handle, cue, pressShortcut};
 })(window);

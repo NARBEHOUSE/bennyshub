@@ -1,7 +1,7 @@
 (() => {
   if(window.__bennyPlayer)return;window.__bennyPlayer=true;
   let session,host,root,status,notice,nav,adapter,selected,scanner,paused=false,press=null,lastRelease=0;
-  let holdTimer,reverseTimer,aliveTimer,startupTimer,focusTimer,observer,domTimer,focusRequest;
+  let holdTimer,aliveTimer,startupTimer,focusTimer,observer,domTimer,focusRequest;
   let focusing=false,accessSave=Promise.resolve(),settingsRevision=0,polling=false,layoutObserver;
   let profileState=[],helpOpen=false,helpNav,helpNotice;
   let unlockNav,unlockNotice,unlockWarning;
@@ -11,7 +11,10 @@
   const captured=new Map();
   let input=switchInput.defaults;
   const keyName=role=>switchInput.displayName(input.switchBindings[role].code).replace('Spacebar','Space').replace('Return (Enter)','Enter');
-  const reverseEnabled=()=>input.selectionActivation==='release'&&input.longPressShortcuts&&input.repeatWhileHeld!=='once';
+  const holdThreshold=3000;
+  const brakeEnabled=()=>session.settings.autoScan&&session.settings.spaceBrake;
+  const reverseEnabled=()=>input.selectionActivation==='press'
+    ? input.pressHoldShortcuts : input.longPressShortcuts&&input.repeatWhileHeld!=='once';
   const parkedHint=()=>keyName('select')+': resume scanning';
   const send=async (action,payload)=>{if(['PLAYER_HELLO','RETURN_TO_HUB'].includes(action))payload={...payload,url:location.href};const r=await chrome.runtime.sendMessage({protocol:1,action,payload});if(!r?.ok)throw Error(r?.error||'Companion unavailable');return r.data;};
   function speak(text,force=false){
@@ -48,7 +51,7 @@
   function announce(text){status.textContent=text;speak(text);}
   function scanHint(){
     const scanKey=keyName('scan'),selectKey=keyName('select');
-    if(session.settings.autoScan&&session.settings.spaceBrake)return selectKey+': select | '+scanKey+': pause/resume scan';
+    if(brakeEnabled())return selectKey+': select | '+scanKey+': pause/resume scan';
     return scanKey+': next | '+(reverseEnabled()?'Hold '+scanKey+': back | ':'')+selectKey+': select';
   }
   const controls=()=>[...root.querySelectorAll('nav button')].filter(b=>!b.closest('[hidden]'));
@@ -93,7 +96,7 @@
   function scan(delta){if(!paused)scanner?.step(delta);}
   function resetScan(){scanner?.open(controls());scanner?.setSuspended(paused);}
   function clearPress(resetHeld=true){
-    clearTimeout(holdTimer);clearInterval(reverseTimer);press=null;
+    clearTimeout(holdTimer);press=null;
     if(resetHeld&&scanner){
       if(scanner.getState().held){scanner.setSuspended(true);scanner.setSuspended(paused);}
       scanner.setInputHeld(false);
@@ -240,6 +243,18 @@
       else scan(1);
     }else scanner.select();
   }
+  function scheduleReverse(current,delay){
+    clearTimeout(holdTimer);
+    const target=selected;
+    holdTimer=setTimeout(()=>{
+      if(press!==current||paused||document.hidden)return;
+      // Don't carry a press shortcut into a new choice or a handoff warning.
+      if(current.committed&&(target!==selected||unlockWarning||scanner.getState().parked))return;
+      current.back=true;
+      scan(-1);
+      if(press===current)scheduleReverse(current,session.settings.scanInterval);
+    },delay);
+  }
   function keydown(e){
     if(!session||!host||!scanner)return;
     if(unlockWarning&&['Escape','BrowserBack','Backspace'].includes(e.key)){
@@ -261,22 +276,21 @@
     e.preventDefault();e.stopImmediatePropagation();focusBar();
     if(e.repeat||captured.has(e.code))return;
     captured.set(e.code,code);
-    if(!code||press)return;
+    if(!code)return;
+    if(press){
+      if(press.committed){clearTimeout(holdTimer);press.back=false;}
+      return;
+    }
     const now=Date.now(),sensitivity=session.settings.inputSensitivity;
     if(now-lastRelease<sensitivity||now-(lastKeyUp.get(code)||0)<sensitivity)return;
     const current=press={physical:e.code,code,back:false,brake:false,committed:input.selectionActivation==='press'};
-    if(current.committed){
-      scanner.setInputHeld(true);
-      commitSwitch(current);
-      return;
-    }
-    // Taps only must not become a long brake or reverse when release is slow.
-    if(code==='Space'&&input.longPressShortcuts&&scanner.brakePress()){current.brake=true;return;}
+    // Release timing keeps its native hold-to-brake gesture. Press timing
+    // toggles Brake immediately, even when backward scanning is enabled.
+    if(!current.committed&&code==='Space'&&input.longPressShortcuts&&scanner.brakePress()){current.brake=true;return;}
     scanner.setInputHeld(true);
-    if(code==='Space'&&reverseEnabled())holdTimer=setTimeout(()=>{
-      if(press!==current)return;current.back=true;scan(-1);
-      reverseTimer=setInterval(()=>{if(press===current)scan(-1);},session.settings.scanInterval);
-    },3000);
+    if(current.committed)commitSwitch(current);
+    if(press===current&&code==='Space'&&reverseEnabled()&&!brakeEnabled()&&
+       (!current.committed||(!unlockWarning&&captured.size===1)))scheduleReverse(current,holdThreshold);
   }
   function keyup(e){
     if(!captured.has(e.code))return;
@@ -305,9 +319,7 @@
     if(status?.textContent===previousParked)status.textContent=parkedHint();
     // Mode changes retain scan focus and invalidate any pending native action.
     if(changedMode||changedInput)clearPress();
-    else if(changedInterval&&press?.back){
-      clearInterval(reverseTimer);reverseTimer=setInterval(()=>{if(press?.back)scan(-1);},settings.scanInterval);
-    }
+    else if(changedInterval&&press?.back)scheduleReverse(press,settings.scanInterval);
   }
   function receiveSettings(message,sender){
     if(sender?.id!==chrome.runtime.id||message?.protocol!==1||message.action!=='PLAYER_SCAN_SETTINGS'||!session||removed)return;
@@ -364,7 +376,7 @@
     if(host.parentElement!==parent)parent.append(host);
     if(host.matches(':popover-open'))host.hidePopover();host.showPopover();updateFrame();focusBar();
   }
-  function leavePage(){cancelHelp();capturePosition();}
+  function leavePage(){loseInput();cancelHelp();capturePosition();}
   function capturePosition(){send('PLAYER_HELLO').catch(()=>{});}
   function visibility(){loseInput();if(document.hidden)capturePosition();else focusBar();}
   async function playerReady(){
@@ -450,7 +462,7 @@
     if(paused){const access=buttons.find(b=>b.dataset.command==='suspend');access.textContent='Lock controls';access.setAttribute('aria-pressed','true');notice.hidden=false;}
     host.dataset.access=paused?'browser':'controls';
     scanner=window.NarbeChoiceScan.create(window.NarbePlatform.scanSettings,{
-      choice:true,holdThreshold:3000,statusHost:scanStatus,items:controls(),
+      choice:true,holdThreshold,statusHost:scanStatus,items:controls(),
       getId:button=>button.dataset.command,getLabel:button=>button.getAttribute('aria-label')||button.textContent,
       onHighlight:renderChoice,onSelect:button=>button.onclick?.({fromScan:true}),speak
     });

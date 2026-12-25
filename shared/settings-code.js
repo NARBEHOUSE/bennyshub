@@ -87,7 +87,10 @@
   const full = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
   const shortPrefixes = ['A', 'BCD', 'EF', 'G', 'H', 'J'];
   const longPrefixes = [...full].filter(ch => !shortPrefixes.join('').includes(ch)).join('');
-  const maxLength = 8;
+  // A5 is the only original code beginning with A. AH therefore marks
+  // hold shortcuts without changing a single existing code or checksum.
+  const holdsPrefix = 'AH';
+  const maxLength = 8 + holdsPrefix.length;
   let start = 0;
   const ranges = shortPrefixes.map((prefixes, width) => {
     const size = 32 ** width;
@@ -100,10 +103,15 @@
   const block = 36 ** 7;
   if (total > start + longPrefixes.length * block) throw Error('Settings code capacity exceeded');
 
-  function lengthFor(first) {
+  // Entry passes the whole partial code. AH needs one more character
+  // before the length of its original-format payload is known.
+  function lengthFor(code) {
+    if (typeof code !== 'string') return 0;
+    const offset = code.startsWith(holdsPrefix) ? holdsPrefix.length : 0;
+    const first = code[offset];
     if (typeof first !== 'string' || first.length !== 1 || !full.includes(first)) return 0;
     const range = ranges.find(r => r.prefixes.includes(first));
-    return range ? range.width + 2 : maxLength;
+    return offset + (range ? range.width + 2 : 8);
   }
   function check(text) {
     let value = 7;
@@ -161,17 +169,20 @@
     const pair = pairRank(settings.scan.switchBindings);
     const band = bands.find(item => item.changes === changes && item.remapped === (pair > 0));
     const value = band.start + (pair ? rank * customPairs + pair - 1 : rank);
-    return codeAt(value);
+    const holds = settings.scan.pressHoldShortcuts;
+    if (holds !== undefined && typeof holds !== 'boolean') throw new TypeError('Invalid setting pressHoldShortcuts');
+    return (holds ? holdsPrefix : '') + codeAt(value);
   }
 
   function decode(code) {
-    const value = rankOf(code);
+    const holds = typeof code === 'string' && code.startsWith(holdsPrefix);
+    const value = rankOf(holds ? code.slice(holdsPrefix.length) : code);
     if (value < 0 || value >= total) return null;
     const band = bands.find(item => value < item.end);
     let rank = value - band.start, changes = band.changes;
     const pair = band.remapped ? 1 + rank % customPairs : 0;
     if (band.remapped) rank = Math.floor(rank / customPairs);
-    const result = { scan:{switchBindings:pairAt(pair)}, display:{} };
+    const result = { scan:{switchBindings:pairAt(pair), pressHoldShortcuts:holds}, display:{} };
     for (let i = fields.length - 1; i >= 0; i--) {
       const [section, name, choices] = fields[i];
       const target = section ? result[section] : result;

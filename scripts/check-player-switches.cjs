@@ -26,10 +26,14 @@ let context,work;
   const errors=[];
   context.setDefaultTimeout(6000);
   context.on('page',p=>p.on('pageerror',err=>errors.push(err.message)));
+  const hubScripts=['switch-input.js','switch-runtime.js','platform.js','scan-manager.js','extension-client.js'];
+  const hubHTML='<p id="switch-settings">Player test</p><script>window.settingsOwnsScan=()=>true;</script>'+
+    hubScripts.map(name=>'<script src="/bennyshub/shared/'+name+'"></script>').join('');
   await context.route('**/*',route=>{
     const url=route.request().url();
-    if(url===origin+'/bennyshub/index.html')return route.fulfill({contentType:'text/html',body:'<script src="/bennyshub/shared/extension-client.js"></script><p>Player test</p>'});
-    if(url===origin+'/bennyshub/shared/extension-client.js')return route.fulfill({contentType:'application/javascript',path:path.join(root,'shared','extension-client.js')});
+    if(url===origin+'/bennyshub/index.html')return route.fulfill({contentType:'text/html',body:hubHTML});
+    const script=hubScripts.find(name=>url===origin+'/bennyshub/shared/'+name);
+    if(script)return route.fulfill({contentType:'application/javascript',path:path.join(root,'shared',script)});
     if(url===playerURL)return route.fulfill({contentType:'text/html',body:pageHTML});
     return route.abort();
   });
@@ -38,12 +42,19 @@ let context,work;
   await hub.waitForFunction(()=>window.BennyExtension?.supports('switch-input-v1'));
   const pair=(scan,select)=>({version:1,scan:{type:'key',code:scan},select:{type:'key',code:select}});
   const request=(action,payload)=>hub.evaluate(({action,payload})=>BennyExtension.request(action,payload),{action,payload});
-  const settings={autoScan:false,scanInterval:1000,inputSensitivity:50,switchBindings:pair('KeyF','KeyJ'),selectionActivation:'press',longPressShortcuts:true,repeatWhileHeld:'game'};
+  // Use the real scan manager for launch and live updates, including the
+  // press-time repeatWhileHeld override. Only release mode uses that flag.
+  const settings=await hub.evaluate(async switchBindings=>{
+    NarbeScanManager.setScanSpeedIndex(0);
+    await NarbeScanManager.saveSwitchPreferences({switchBindings,selectionActivation:'press'});
+    return NarbeScanManager.getSettings();
+  },pair('KeyF','KeyJ'));
+  assert.equal(settings.pressHoldShortcuts,false);assert.equal(settings.repeatWhileHeld,'once');
   const pending=context.waitForEvent('page');
   await request('OPEN_STREAM',{url:playerURL,settings});
   const player=await pending;await player.waitForURL(playerURL);await player.bringToFront();
   const dock=player.locator('#benny-player-controls');
-  await dock.waitFor();
+  await dock.waitFor();await expect(dock).toHaveAttribute('data-version','1.2.1');
   const selected=command=>expect(dock).toHaveAttribute('data-selected',command);
   const scanState=mode=>expect(dock).toHaveAttribute('data-scan-state',mode);
   const tap=async(key,ms=80)=>{await player.keyboard.press(key);await player.waitForTimeout(ms);};
@@ -57,6 +68,25 @@ let context,work;
   await selected('park');assert.deepEqual(await player.evaluate(()=>pageKeys),[]);
   await player.keyboard.down('f');await selected('play');await player.keyboard.down('f');
   await player.waitForTimeout(3100);await selected('play');await player.keyboard.up('f');await player.waitForTimeout(100);await selected('play');
+  await hub.evaluate(()=>NarbeScanManager.saveSwitchPreferences({pressHoldShortcuts:true,longPressShortcuts:false}));
+  await expect(dock.locator('[role=status]').first()).toContainText('Hold F: back');
+  await player.keyboard.down('f');await selected('back');await player.keyboard.down('f');
+  await player.waitForTimeout(2600);assert.equal(await dock.getAttribute('data-selected'),'back');
+  await selected('play'); // First backward step at three seconds.
+  await hub.evaluate(()=>NarbeScanManager.setScanSpeedIndex(1));
+  await player.waitForTimeout(1300);assert.equal(await dock.getAttribute('data-selected'),'play');
+  await selected('park');await selected('return'); // One blank stop, then wrap backwards.
+  await player.keyboard.up('f');await player.waitForTimeout(2150);await selected('return');
+  await hub.evaluate(()=>NarbeScanManager.setScanSpeedIndex(0));
+  await player.keyboard.down('f');await selected('park');
+  await player.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+  await player.waitForTimeout(3150);await selected('park');await player.keyboard.up('f');
+  await scanTo('mute');await player.keyboard.down('j');
+  await expect(player.locator('video')).toHaveJSProperty('muted',true);
+  await player.keyboard.down('j');await player.waitForTimeout(3150);await player.keyboard.up('j');
+  await expect(player.locator('video')).toHaveJSProperty('muted',true);
+  await player.waitForTimeout(80);
+  console.log('PASS Hub opt-in, immediate step, timed reverse, live speed, wrap, release, visibility and no Select repeat');
   await scanTo('help');await player.keyboard.down('j');await expect(dock).toHaveAttribute('data-menu','help');await player.keyboard.up('j');await player.waitForTimeout(80);await selected('park');
   await scanTo('back-player');await tap('j');await expect(dock).toHaveAttribute('data-menu','player');
   console.log('PASS remapping, old-key suppression, press once, hold and Help');
@@ -75,7 +105,9 @@ let context,work;
     await player.waitForTimeout(330);
   }
   await sync({selectionActivation:'press',inputSensitivity:50,autoScan:true,spaceBrake:true});
-  await scanState('running');await player.keyboard.down('d');await scanState('paused');await player.keyboard.up('d');
+  await scanState('running');await player.keyboard.down('d');await scanState('paused');
+  const braking=await dock.getAttribute('data-selected');await player.waitForTimeout(3150);
+  await selected(braking);await scanState('paused');await player.keyboard.up('d');
   const frozen=await dock.getAttribute('data-selected');await player.waitForTimeout(1200);await selected(frozen);
   await tap('d');await scanState('running');await sync({autoScan:false});
   console.log('PASS shared sensitivity, toggle brake, live mode changes');

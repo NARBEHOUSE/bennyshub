@@ -6,7 +6,7 @@ window.NarbeSwitchSettings = (function () {
     return window.NarbeSwitchInput.displayName(button.code);
   }
   const key = code => ({type:'key', code});
-  const defaults = {selectionActivation:'release', longPressShortcuts:true, repeatWhileHeld:'game'};
+  const defaults = {selectionActivation:'release', longPressShortcuts:true, repeatWhileHeld:'game', pressHoldShortcuts:false};
   const defaultPair = {version:1, scan:key('Space'), select:key('Enter')};
   const pairLabel = pair => 'Scan with ' + label(pair.scan) + '. Select with ' + label(pair.select) + '.';
   const noChange = 'No change. Your old button still works.';
@@ -159,6 +159,10 @@ window.NarbeSwitchSettings = (function () {
     // Both previous repeat values have the same effect when shortcuts are off.
     // Keep the stored fields compatible and expose only the three distinct behaviors.
     card('hold-behavior-toggle', 'Holding a button', id => {
+      if (preferences().selectionActivation === 'press') {
+        save({pressHoldShortcuts:!preferences().pressHoldShortcuts}, id);
+        return;
+      }
       const {longPressShortcuts, repeatWhileHeld} = preferences();
       if (!longPressShortcuts) save({longPressShortcuts:true, repeatWhileHeld:'game'}, id);
       else if (repeatWhileHeld === 'game') save({repeatWhileHeld:'once'}, id);
@@ -192,17 +196,22 @@ window.NarbeSwitchSettings = (function () {
       const once = prefs.repeatWhileHeld === 'once';
       const {autoScan, spaceBrake} = manager.getSettings();
       const buttons = autoScan ? 'Select' : 'Scan or Select';
-      cards.get('hold-behavior-toggle').button.hidden = press;
       cards.get('incremental-aim-charge-toggle').button.hidden = !press && shortcuts;
       show('selection-activation-toggle', press ? 'When you press down' : 'When you let go',
-        press ? 'Press ' + buttons + ' to act right away. Holding the button counts once.'
+        press ? 'Press ' + buttons + ' to act right away.'
           : 'Tap ' + buttons + '. The action happens when you let go.');
       const example = autoScan && spaceBrake
         ? (once ? 'You can still hold to steer or charge. In Build n Bash, holding Select on Build adds just one block.'
           : 'Hold to steer or charge. In Build n Bash, holding Select on Build can add blocks until you let go.')
         : (once ? 'You can still hold to steer or charge. Hold Scan for 3 seconds to move back just one menu item.'
           : 'Hold to steer or charge. Hold Scan for 3 seconds to keep moving backward through the menu.');
-      show('hold-behavior-toggle', !shortcuts ? 'Taps only' : once ? 'Hold without repeating' : 'Hold and repeat',
+      if (press) {
+        const hint = autoScan && spaceBrake ? '' : 'Hold Scan to go back through a menu. ';
+        show('hold-behavior-toggle', prefs.pressHoldShortcuts ? 'Hold for shortcuts' : 'Shortcuts off',
+          prefs.pressHoldShortcuts
+            ? hint + 'Hold Select for 2 seconds on a keyboard row for word suggestions, or 5 seconds while aiming to pause in supported games.'
+            : 'Each press acts once, even if you keep holding the button.');
+      } else show('hold-behavior-toggle', !shortcuts ? 'Taps only' : once ? 'Hold without repeating' : 'Hold and repeat',
         shortcuts ? example : 'Even a long press counts as one tap when you let go. Use taps to steer or charge.');
       show('incremental-aim-charge-toggle', prefs.incrementalAimCharge ? 'Step by step' : 'Automatic',
         prefs.incrementalAimCharge ? 'Select a direction or power change to move one step at a time.'

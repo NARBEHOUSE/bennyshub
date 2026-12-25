@@ -22,7 +22,7 @@
     const tap = tapEnabled(), repeat = !tap && p.repeatWhileHeld !== 'once';
     return {
       scan:label('scan'), select:label('select'), auto, tap, repeat, brake,
-      press:p.selectionActivation === 'press', reverse:repeat && !brake,
+      press:p.selectionActivation === 'press', reverse:(repeat || (p.selectionActivation==='press' && !!p.pressHoldShortcuts)) && !brake,
       parking:auto && !!settings.parking && settings.parking !== 'off',
       incremental:tap && !!p.incrementalAimCharge
     };
@@ -285,6 +285,7 @@
     if (isNeutral()) win.NarbeHubTap?.neutral?.();
   }
   function finish(press,cancelled) {
+    clearTimeout(press.shortcutTimer);
     const a=press.adapter;
     if (press.started) {
       if (cancelled && !press.committed) a?.cancel?.();
@@ -311,14 +312,43 @@
     }
     return manager().acceptSwitchEdge(e);
   }
+  // A down press still commits immediately. Only explicit shortcuts can
+  // run later. Capture the owner before acting and its new focus afterward.
+  function prepareShortcut(press,edge) {
+    if (edge !== 'down' || !prefs().pressHoldShortcuts || pending || down.size !== 1) return;
+    const {owner} = press.adapter, choice = currentChoice();
+    if (choice && (owner === choice || owner === win.NarbeHubTap)) {
+      return choice.pressShortcut?.(press.code);
+    }
+    if (press.code === 'Enter' && !press.adapter.split) return win.NarbeShot?.pressShortcut?.();
+  }
+  function scheduleShortcut(press,shortcut) {
+    const {owner,identity} = press.adapter;
+    const current = () => !pending && !document.hidden && down.size === 1 &&
+      [...down.values()][0] === press && press.valid && prefs().pressHoldShortcuts &&
+      prefs().selectionActivation === 'press' && owner === target(press.code,prefs())?.owner;
+    if (!current()) return;
+    let focus = identity();
+    function fire() {
+      if (!current() || identity() !== focus) return;
+      shortcut.run();
+      if (shortcut.repeat && current()) {
+        focus = identity();
+        press.shortcutTimer = setTimeout(fire,manager().getSettings().scanInterval || 2000);
+      }
+    }
+    press.shortcutTimer = setTimeout(fire,shortcut.delay);
+  }
   function commit(press,edge) {
     if (press.committed || !press.valid) return;
     const a=press.adapter;
     if (press.identity!==a.identity() || a.owner!==target(press.code,prefs())?.owner) return;
     press.committed=true;
+    const shortcut=prepareShortcut(press,edge);
     const previous=dispatchingSwitch;
     dispatchingSwitch=true;
     try { a.commit(edge); } finally { dispatchingSwitch=previous; }
+    if (shortcut) scheduleShortcut(press,shortcut);
     if (a.split && tapHeld()) holdChoices(true);
   }
   function route(e) {
@@ -373,6 +403,8 @@
       if (release && !win.NarbeDrivingTap?.split?.()) manager()?.finishCapture?.();
       return eat(e);
     }
+    // A second physical press ends any pending shortcut on the first.
+    for (const p of down.values()) clearTimeout(p.shortcutTimer);
     const ready=manager()?.isInputReady?.();
     const duplicate=[...down.values()].some(p=>p.code===code);
     if (!ready || duplicate) {

@@ -18,7 +18,8 @@ In **Settings → Switch buttons**, use each of these combinations in manual and
 | When you let go | Hold and repeat | A short tap acts on release. A supported long hold can repeat, such as moving backward through a menu. |
 | When you let go | Hold without repeating | The same hold shortcut acts once. Steering and charging still respond to a hold. |
 | When you let go | Taps only | A short or long press gives one tap on release. Play, pause and exit remain reachable without holding. |
-| When you press down | Hold options hidden | One action as the switch goes down. A held key, keyboard repeat and release cause no additional action. A fresh press works again. |
+| When you press down | Shortcuts off | One immediate action. Check repeat, holding and release do nothing more. |
+| When you press down | Hold for shortcuts | One immediate action. Hold Scan for 3 seconds in Hub menus to reverse, Select for 2 seconds on a Keyboard key row to jump to suggestions, and Select for 5 seconds while adjusting a supported shot to pause. Check a change of screen, blur or early release cancels the shortcut. Never confirm a warning, fire twice, type an extra key or repeat a lane change. |
 
 - Change Scan and Select to supported keys such as F and J. Confirm each assignment, then check the displayed and spoken prompts. Space and Enter must stop working as switch shortcuts after both are replaced. Ordinary typing in a text field should still work. Check duplicate assignments, an unsupported key, cancellation and resetting buttons separately from timing.
 - At each Input Sensitivity setting (50, 100, 200 and 300 ms), try a quick tap, bounce after release and another tap after the interval. Check both timing options. Switch focus, blur the window or change modes while holding. No action should leak into the next screen or get stuck.
@@ -37,7 +38,7 @@ In **Settings → Switch buttons**, use each of these combinations in manual and
 
 ## 3. Settings codes
 
-- Scan to **Settings → Settings code**. Listen to the individual letters and numbers, select to hear the code again and record it. Codes use two to eight characters. Change a switch, scanning or display preference and verify a new code. Changing voice, speech or game progress should leave the code unchanged.
+- Scan to **Settings → Settings code**. Listen to the individual letters and numbers, select to hear the code again and record it. Existing settings codes use 2 to 8 letters or numbers. Enabling **Hold for shortcuts** adds **AH** at the start, for 4 to 10 characters. Old codes restore press-down shortcuts off. Change a switch, scanning or display preference and verify a new code. Changing voice, speech or game progress should leave the code unchanged.
 - In a clean browser, enter the recorded code from first visit and from Settings. Try row scanning, delete, replay, a partial or invalid entry and **Review**. Review alone must leave the current settings unchanged. Try Cancel, then **Read settings** and **Apply**.
 - If prompted to try buttons, first cancel or allow the trial to time out. The original controls must still work. Repeat and verify each requested button with a fresh press and release. Check that the three sections match in the new browser after reload. Speech, voice and game saves stay local.
 - Try a short code and a longer remapped profile, with and without Auto Scan. Repeat without network access on an already loaded Hub. Use recorded valid codes for positive tests.
@@ -47,6 +48,7 @@ In **Settings → Switch buttons**, use each of these combinations in manual and
 Cover every published game and tool. Include these focused checks where the corresponding mechanic is available.
 
 - **Bowling, P3GL and Ballista** — highlight the shot and Pause separately, select each, resume and play. Do not let the resume press also take the shot. Check both native hold play and the tap route.
+- **Ballista** — with Easy Aim off, turn on step-by-step aiming. Test with both one and two switches. Aim right twice, aim left once, start at zero power, add two steps and subtract one. Fire should launch one shot at 5%. Try the same shot using the Fire button with a mouse and touchscreen. A tap on the castle aims. Only a separate tap on Fire shoots. With Easy Aim on, choose a target and check that only one bolt launches.
 - **Charging and aiming** — with press timing and again with Taps only, start at zero. Check the rise, about a second at maximum, descent to zero and repeated cycles. Stop at several power levels. Switch to Step by step and check individual adjustments and confirmation. Try Fish Mystery and Mini Golf as well.
 - **NARBE Racer and Robot Football** — test left and right with two switches, the one-switch alternating direction cue, repeated taps in one direction and a change of direction. In Racer, verify one lane per tap and the repeated outward taps at the edge to pause. In Robot Football, verify short steering bursts. Check ordinary hold controls and native two-player ownership separately.
 - **Keyboard, Phrase Board, Journal and other tools** — complete a task using test data, cancel an edit, return to the correct row or item and exit. Check that control labels match the active switches. Use fixtures for any action that could send or publish content.

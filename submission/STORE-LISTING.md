@@ -1,6 +1,6 @@
 # Benny's Hub Companion — store copy
 
-Draft for the 1.2.0 update. Confirm the dashboard version before submission.
+Draft for the 1.2.1 update. Confirm the dashboard version before submission.
 
 The [Chrome Web Store listing is live](https://chromewebstore.google.com/detail/bennys-hub-companion/mgebpldbnicoldgheklaaocloplgmmkc). This copy supports future Chrome updates and a separate Microsoft Edge Add-ons submission; it does not establish Edge approval or approval of the pending update.
 
@@ -8,7 +8,7 @@ The [Chrome Web Store listing is live](https://chromewebstore.google.com/detail/
 
 - Name: Benny's Hub Companion
 - Publisher: NARBE LLC (must match the verified developer account)
-- Candidate version 1.2.0
+- Candidate version 1.2.1
 - Language: English (United States)
 - Website: https://narbehouse.github.io/bennyshub/
 - Privacy: https://narbehouse.github.io/bennyshub/companion-privacy.html
@@ -60,7 +60,7 @@ Developed by NARBE LLC. Support: narbehousellc@gmail.com
 - Both stores' small promotional tile: assets/promo440x280.png.
 - Optional marquee / large tile: assets/promo1400x560.png.
 - Screenshots: assets/01-player-controls.png through assets/05-journal.png, each 1280 × 800.
-- Existing images are historical assets; verify or refresh them against the current 1.2.0 controls and settings before reuse. No new artwork is claimed by this documentation update.
+- Existing images are historical assets; verify or refresh them against the current 1.2.1 controls and settings before reuse. No new artwork is claimed by this documentation update.
 - Demonstration playback must not contain a customer library, sign-in details or provider account.
 - Remaining screenshots show actual settings and Hub screens with synthetic or empty data.
 
@@ -74,6 +74,10 @@ Developed by NARBE LLC. Support: narbehousellc@gmail.com
 
 Say I need help can use the communication speaker and voice selected in Hub Settings, independently of Hub TTS and Toolbar Speech. The original Hub tab must remain open. No new permissions are required.
 
+
+## 1.2.1 release note
+
+With When you press down and Hold for shortcuts enabled, hold Scan for three seconds to move backward in playback controls. The default remains one action per press. No new permissions.
 
 ## 1.2.0 release note
 

@@ -26,12 +26,13 @@ The web Hub accepts supported keyboard events by `KeyboardEvent.code`. These inc
 
 | Control | Current behavior |
 | --- | --- |
-| Button timing | **When you let go** is the default. Ordinary choices commit on release. **When you press down** commits once on a fresh down. Repeat events, continued pressure and release cannot choose again. |
+| Button timing | **When you let go** is the default. Ordinary choices commit on release. **When you press down** commits once on a fresh down. Repeat events and release cannot choose again. A deliberate hold can use an enabled shortcut. |
 | Change Scan Button and Change Select Button | Wait for the opening press to clear. Press and release a supported button twice, leaving the sensitivity interval between presses. Reusing the other button requires a swap decision. When changing Scan also changes Select, verify the new Select once. Cancel, timeout or a failed save preserves the old assignment. |
 | Input Sensitivity | **50 ms** by default, also 100, 200 or 300 ms. This is quiet time after release. A press has no minimum duration. |
-| Holding a button | Appears only with **When you let go**. **Hold and repeat** (default) and **Hold without repeating** both let you hold to steer or charge. With Auto Scan off, hold Scan for 3 seconds in a Hub menu. The first option keeps moving backward. The second moves back one item. With Auto Scan and Scan Brake on, Scan pauses the highlight. To compare the two options in Build n Bash, turn on Hold to Build and hold Select on Build. The first option adds blocks repeatedly. The second adds one block on release. **Taps only** treats a long press as a single tap on release, including when steering or charging. |
+| Holding a button with **When you press down** | **Shortcuts off** (default) gives one action per press. **Hold for shortcuts** keeps that immediate action. Hold Scan for 3 seconds in Hub menus to move backward, then keep holding to continue. Scan Brake takes priority in Auto Scan. Hold Select on a Keyboard key row for 2 seconds to jump to word suggestions. While adjusting a supported shot, hold Select for 5 seconds to pause. Aiming, charging and steering still use taps. |
+| Holding a button with **When you let go** | **Hold and repeat** (default) and **Hold without repeating** both let you hold to steer or charge. With Auto Scan off, hold Scan for 3 seconds in a Hub menu. The first option keeps moving backward. The second moves back one item. With Auto Scan and Scan Brake on, Scan pauses the highlight. To compare the two options in Build n Bash, turn on Hold to Build and hold Select on Build. The first option adds blocks repeatedly. The second adds one block on release. **Taps only** treats a long press as a single tap on release, including when steering or charging. |
 | Aiming and charging | Appears for tap play. **Automatic** is the default. **Step by step** lets the player adjust aim and power with single taps. Both choices apply across supported games. |
-| Reset button timing | Select twice to restore **When you let go** and **Hold and repeat**. Keep button assignments, sensitivity and the saved aiming preference. |
+| Reset button timing | Select twice to restore **When you let go** and **Hold and repeat**, and turn off the press-down shortcuts. Keep button assignments, sensitivity and the saved aiming preference. |
 | Reset Buttons | Select twice to restore Spacebar and Return while keeping activation and scan preferences. |
 
 Generate visual and spoken instructions from the live assignments and current input mode. Keep key labels on typing keyboards distinct from instructions about operating a switch. Use only the assigned buttons for switch actions. Replacing a default retires it, including native focused-button activation. Test moving either default to the other role. Capture must reject modifiers, chords and unsupported codes, allow cancellation, and prevent the confirming release from activating the next choice.
@@ -150,7 +151,7 @@ Only the visible section's enabled controls participate. Open a section blank or
 
 ### Settings code
 
-Scan to **Settings code** to hear the letters and numbers in pairs. The screen shows one continuous code with 2 to 8 characters, including any leading zero. Each letter has a spoken example. With menu speech on, the scan waits for the reading. Choose **Your code** to repeat it even when ordinary menu speech is off. Write down the new code after changing settings. Keep a copy outside the browser in case site data is cleared.
+Scan to **Settings code** to hear the letters and numbers in pairs. Keep any leading zero. Existing settings codes use 2 to 8 letters or numbers. Enabling **Hold for shortcuts** adds **AH** at the start, for 4 to 10 characters. Old codes restore press-down shortcuts off. Each letter has a spoken example. With menu speech on, the scan waits for the reading. Choose **Your code** to repeat it even when ordinary menu speech is off. Write down the new code after changing settings. Keep a copy outside the browser in case site data is cleared.
 
 One code restores **Switch buttons**, **Scanning** and **Display** together. This includes button assignments, timing, sensitivity, hold and aim choices, scan mode, menu layout, speed, parking, brake, speech wait, visual appearance and Hub graphics quality. Menu speech, Communication speaker, voices, devices, game-specific settings, history and saves stay as they are.
 
@@ -203,7 +204,7 @@ Despite its name, `focusBackButton` requests return to the Hub. Verify a fresh s
 
 Companion installation, connection diagnostics, permissions and data management stay in the collapsed setup area, outside player scanning (`data-scan-exclude`). Keep work intact when a tool becomes unavailable. Offer a switch-accessible **Back to Hub** and put technical detail in setup. Test the extension absent, disconnected and connected. Use [Companion notes](docs/development/WEB-COMPANION.md) for installation and migration.
 
-The Companion player is a separate input surface. Verify remapped switches and activation timing against the **1.2.0 candidate**. The previous **1.1.0 preview** predates this change. Check the installed version separately, since the Chrome Web Store listing and local downloads can differ. Check recovery with the older player before relying on a new assignment. Browser, operating system and remote provider prompts may need help. Keep local Hub access independent of any extension.
+The Companion player is a separate input surface. Verify remapped switches and activation timing against the **1.2.1 candidate**. Check that Hold for shortcuts enables backward scanning on the playback bar after three seconds. Select never repeats. The **1.2.0 preview** supports remapping and timing. The **1.1.0 preview** predates those changes. Check the installed version separately, since the Chrome Web Store listing and local downloads can differ. Check recovery with the older player before relying on a new assignment. Browser, operating system and remote provider prompts may need help. Keep local Hub access independent of any extension.
 
 ## 7. Game structure and leaving switch control
 
@@ -226,6 +227,10 @@ Audit every entry and fallback to links, Credits, Help, editors, new windows, na
 
 The following checks apply to the published web catalog. Use switch settings to adapt the existing controls. Preserve each game’s default art, local difficulty, scoring, players, physics and direct pointer actions. Reuse the existing highlights, directional cues and Pause controls. Game and tool menu scanning applies to the Hub catalogs only.
 
+### Hold shortcuts on press
+
+Use the existing menu, keyboard row or shot control. A press acts immediately. Arm a shortcut only for a supported action on the current control. Cancel on release, another input, a change of screen or focus, or a hidden page. A hold cannot accept an inline warning, fire a second shot, steer again or select an item on a new menu. A silent gap in Auto Scan must never show a selectable action. Test with a stationary mouse over the next screen as well as with switches alone.
+
 ### Aiming and charging
 
 - **Tap play, automatic aim and power.** Where a meter is used, Select locks the aim and starts at zero. The meter rises, holds at full for one second, falls to zero and repeats. Select again to use the current power. Holding or letting go of the first press cannot fire a second action. A timed pitch can end before a full cycle.
@@ -243,7 +248,7 @@ Once the vehicle reaches either outside lane, three **additional** outward taps 
 | Game | Play and control differences | Pause, return and checks |
 | --- | --- | --- |
 | Benny Says | Wait for playback, then repeat the colors. | Pause follows the colors on the player's turn. Playback has no Pause stop. Check recovery and the absence of caregiver Help. |
-| Benny's Ballista | Auto Scan and Easy Aim offer targets. In manual tap play, sweep or adjust aim, choose Charge, then Fire. Native manual aim and charge use holds. | Check Pause during manual aim and power, at ammunition, targets and flight. Verify Workshop, file, link and export warnings. |
+| Benny's Ballista | Easy Aim offers targets. With Easy Aim off and Step by step on, use Scan or wait for Auto Scan to highlight Aim right or Aim left. Select changes aim by 1°. Choose Charge, then adjust power by 5% per selection and choose Fire. Auto Scan still offers targets with automatic aiming. Native manual aim and charge use holds. | Check Pause during manual aim and power, at ammunition, targets and flight. Verify Workshop, file, link and export warnings. |
 | Benny's Baseball | Pick a Swing waits for a choice. Timed batting uses a native hold or two taps. With steps, Charge stops the ball while power changes. Lock power resumes the pitch. Swing at the cue or wait to take. | Check Pause before and during timed tap batting, at frozen swing and pitching choices. Fielding offers throws without Pause. |
 | Benny's Basketball Shooter | Choose Take Shot. In tap play, Charge locks aim and Shoot uses the current power. Check both automatic and incremental aim with Aim Assist on and off. Native aim uses Scan or a sweep. | Test the Pause highlight during aim and power in Shootout and HORSE. Auto can offer Pause at the edge of the aim sweep. Check the native 10-second pause hold separately. |
 | Benny's Battle Boats | Place ships, then choose a row and an untouched target. | Back to Main during placement. Back from a cell to rows for Pause. |
@@ -301,7 +306,7 @@ Once the vehicle reaches either outside lane, three **additional** outward taps 
 Record the app, mode, player, setting combination, expected result, actual result, device and remaining limits. Treat a simulated test, an intercepted action and a player completing a task as distinct evidence.
 
 - [ ] Start fresh in Step, start with Auto saved, and try assisted setup with only Select. Reach Settings, a game and a tool, then return independently. Test a mistaken selection, timeout and deliberate two-tap confirmation of Auto Scan off in the Hub and in an app.
-- [ ] Check both button timing options and all three choices for Holding a button with default, swapped and custom buttons. Try zero-duration taps, long holds, duplicate downs, rapid release pairs, simultaneous switches and a lost release. Check all four sensitivity values and typing during the guard window.
+- [ ] Check both button timing options and the two press-down and three release options for Holding a button with default, swapped and custom buttons. Try zero-duration taps, long holds, duplicate downs, rapid release pairs, simultaneous switches and a lost release. Check all four sensitivity values and typing during the guard window.
 - [ ] Test each speed and parking option, 1–3 complete loops, partial and reverse loops, Brake on and off, and speech wait on and off. Include disabled speech, cancellation, a failed or missing voice, stale completion, timeout, Help and user interruption.
 - [ ] Check both catalog layouts, Next Page, the final partial page, Previous, Filter, Reset, Sort, disabled buttons, empty lists and resize while holding Select. Test row Back, reverse, all highlight colors, direct focus and a frame return.
 - [ ] Verify prompts, actions and the number of activations at each stage of play. Include aiming, power, live motion, local presets, split ownership, computer turns, losing focus, error recovery, Pause, resume, a result, replay and Exit.

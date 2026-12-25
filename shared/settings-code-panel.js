@@ -5,7 +5,7 @@ window.NarbeSettingsCodePanel = (function () {
   const word = 'zero one two three four five six seven eight nine'.split(' ');
   const examples = 'Apple Ball Cat Dog Egg Fish Goat Hat Ice Jump Kite Lion Moon Nest Orange Pig Queen Rain Sun Tree Umbrella Van Water X-ray Yellow Zebra'.split(' ');
   const sayKey = ch => word[ch] || ch + ' as in ' + examples[ch.charCodeAt(0) - 65];
-  const complete = code => !!code && code.length === codec.lengthFor(code[0]);
+  const complete = code => !!code && code.length === codec.lengthFor(code);
   function spoken(code) {
     return code.match(/.{1,2}/g).map(pair => [...pair].map(sayKey).join(', ')).join('. ') + '.';
   }
@@ -92,13 +92,14 @@ window.NarbeSettingsCodePanel = (function () {
         if (!characters) return;
         characters = characters.slice(0, -1);
       } else {
-        if (!/^[a-zA-Z0-9]{1,8}$/.test(value) ||
-            characters.length + value.length > codec.lengthFor((characters || value)[0].toUpperCase())) {
+        const candidate = characters + value.toUpperCase();
+        if (!/^[a-zA-Z0-9]+$/.test(value) ||
+            candidate.length > (codec.lengthFor(candidate) || codec.maxLength)) {
           note('Check the code. Choose Delete to correct a character.');
           return;
         }
         value = value.toUpperCase();
-        characters += value;
+        characters = candidate;
       }
       selectRow(null);
       showEntry();
@@ -134,10 +135,11 @@ window.NarbeSettingsCodePanel = (function () {
         ({off:'Parking off', chosen:'Park when chosen',
           auto:'Auto park after ' + scan.loopsBeforeParking + (scan.loopsBeforeParking === 1 ? ' loop' : ' loops')})[scan.parking] +
         '. Scan brake ' + (scan.spaceBrake ? 'on.' : 'off.') + ' Wait for speech ' + (scan.waitForSpeech ? 'on.' : 'off.'));
-      const hold = !scan.longPressShortcuts ? 'Taps only.' :
+      const hold = press ? (scan.pressHoldShortcuts ? 'Hold for shortcuts.' : 'Shortcuts off.') :
+        !scan.longPressShortcuts ? 'Taps only.' :
         scan.repeatWhileHeld === 'once' ? 'Hold without repeating.' : 'Hold and repeat.';
       details.splice(-1, 0, press || !scan.longPressShortcuts
-        ? (press ? '' : hold + ' ') + 'Aiming and charging ' + (scan.incrementalAimCharge ? 'step by step.' : 'automatic.')
+        ? hold + ' Aiming and charging ' + (scan.incrementalAimCharge ? 'step by step.' : 'automatic.')
         : hold);
       return details;
     }

@@ -27,7 +27,14 @@ function pass(label){report.checks.push(label);console.log('PASS '+label)}
   const poll=fn=>expect.poll(fn,{timeout:20000,intervals:[30,60,100]});
   await poll(async()=>{await tick(50);return page.evaluate(()=>!!window.RT?.ui&&RT.game.CAM.phase==='MENU'&&RT.ui.__test.state().choices.length>0)}).toBe(true);
   await page.evaluate(()=>{const original=window.SafeAudio?.play;if(original)window.SafeAudio.play=function(...args){window.__scanSounds.push(args[0]);return original.apply(this,args)};RT.audio?.setMusicEnabled(false)});
-  const setPrefs=async patch=>{await page.evaluate(patch=>NarbeScanManager.updateSettings(patch),patch);await tick(0)};
+  const setPrefs=async patch=>{
+    await page.evaluate(patch=>{
+      NarbeScanManager.updateSettings(patch);
+      // Turning Auto off requires a second activation, including fixture setup.
+      if(patch.autoScan===false&&NarbeScanManager.getSettings().autoScan)NarbeScanManager.setAutoScan(false);
+    },patch);
+    await tick(0);
+  };
   const voice=enabled=>page.evaluate(enabled=>NarbeVoiceManager.updateSettings({ttsEnabled:enabled}),enabled);
   async function tap(key,after=60){await page.keyboard.down(key);await tick(1);await page.keyboard.up(key);await tick(after)}
   async function expectIndex(index){await poll(async()=>(await state()).scan).toBe(index)}
@@ -66,16 +73,27 @@ function pass(label){report.checks.push(label);console.log('PASS '+label)}
   const dialog=page.locator('#castleFiles');await expect(dialog).toBeVisible();
   const importIndex=()=>dialog.getAttribute('data-scan-index');
   await expect.poll(importIndex).toBe('-1');await resetLog();await tap('Enter');await expect(dialog).toBeVisible();await expectSilent();
-  const importChoices=await dialog.locator('[data-file-choice]:not(:disabled)').count();
+  const importChoices=await dialog.locator('[data-file-choice]:visible:enabled').count();
+  assert.equal(importChoices,4,'Only the four visible form controls participate in the import loop');
   for(let i=0;i<importChoices;i++){await tap('Space');await expect.poll(importIndex).toBe(String(i))}
   await resetLog();await tap('Space');await expect.poll(importIndex).toBe('-1');await expectSilent();
   await tap('Space');await resetLog();await page.keyboard.down('Space');await jump(3000);await page.keyboard.up('Space');await tick(60);await expect.poll(importIndex).toBe('-1');await expectSilent();
-  await tap('Tab');await expect(page.locator('#castleFilePick')).toBeFocused();await tap('Tab');await expect(page.locator('#castleFileURL')).toBeFocused();await tap('Tab');await expect(page.locator('#castleFileLoad')).toBeFocused();
-  await page.keyboard.down('Shift');await tap('Tab');await page.keyboard.up('Shift');await expect(page.locator('#castleFileURL')).toBeFocused();
+  async function confirmTyping(){
+    const warning=dialog.locator('#castleFileWarning');
+    await expect(warning).toBeVisible();await expect(dialog.locator('#castleFileForm')).toBeHidden();
+    await expect(warning.locator('#castleFileMessage')).toHaveText(/Typing a JSON link.*Switch scanning will stop.*help to return/i);
+    await expect(warning.locator('[data-file-choice]:visible')).toHaveText(['Cancel','Type or paste link']);
+    await tap('Tab');await expect(dialog.locator('#castleFileCancel')).toBeFocused();
+    await tap('Tab');await expect(dialog.locator('#castleFileConfirm')).toBeFocused();await tap('Enter');
+    await expect(warning).toBeHidden();await expect(dialog.locator('#castleFileURL')).toBeFocused();
+  }
+  await tap('Tab');await expect(dialog.locator('#castleFilePick')).toBeFocused();await tap('Tab');await confirmTyping();
+  await tap('Tab');await expect(dialog.locator('#castleFileLoad')).toBeFocused();
+  await page.keyboard.down('Shift');await tap('Tab');await page.keyboard.up('Shift');await confirmTyping();
   await page.locator('#castleFileURL').fill('https://example.test/my-castle');await page.keyboard.type('.json');
   await expect(page.locator('#castleFileURL')).toHaveValue('https://example.test/my-castle.json');
   await tap('Tab');await expect(page.locator('#castleFileLoad')).toBeFocused();await tap('Tab');await expect(page.locator('#castleFileClose')).toBeFocused();await tap('Enter');await expect(dialog).toBeHidden();assert.equal((await state()).screen,'custom');
-  pass('Import dialog has recurring silent blank; Tab/Shift+Tab, URL typing and Enter on Back retain form ownership');
+  pass('Import loops through visible controls and warns before typing via Tab or Shift+Tab');
   // Existing validated fixture API; this writes only isolated browser storage.
   await page.evaluate(()=>RT.courses.save({name:'Scan fixture castle',dist:24,layers:[['K','W']],cutscene:false}));
   await clickMenu('Back');await clickMenu('My Castles');await clickMenu('Scan fixture castle');await checkMenu('Custom castle actions');
@@ -85,11 +103,11 @@ function pass(label){report.checks.push(label);console.log('PASS '+label)}
   await clickMenu((await state()).choices[0]);await checkMenu('Campaign actions');await clickMenu('Restart progress');await checkMenu('Restart campaign confirmation');await clickMenu('Cancel');
   // Reset only this isolated fixture through its existing API to reach the intro.
   await page.evaluate(()=>RT.game.resetKingdomProgress(RT.campaigns.kingdoms[0].id));await clickMenu('Back');await clickMenu((await state()).choices[0]);
-  await clickMenu('Explore');assert.equal((await state()).choiceActive,false,'Live Explore preview keeps its native controls');await page.locator('#exploreBack').click();await tick(70);
+  await clickMenu('Explore');await checkMenu('Explore controls');await page.locator('#exploreBack').click();await tick(70);
   await clickMenu('Start campaign');
   assert.equal((await state()).screen,'story');assert.equal((await state()).choiceActive,false,'Timed narration is not a stationary scan');
   await page.locator('#skipStory').click();await tick(70);await checkMenu('Post-narration Play or Back');
-  await clickMenu('Play level');assert.equal((await state()).stage,'ammo');assert.equal((await state()).choiceActive,false);
+  await clickMenu('Play level');assert.equal((await state()).stage,'ammo');await checkMenu('Ammunition');
   await page.locator('#btnPause').click();await tick(70);await checkMenu('Pause');
   await clickMenu('Settings');await checkMenu('In-game Settings');await clickMenu('Back');await clickMenu('How to play');await checkMenu('In-game Help');await clickMenu('Back');
   await clickMenu('Zoom view');await tick(70);await checkMenu('Paused camera controls');
@@ -106,8 +124,11 @@ function pass(label){report.checks.push(label);console.log('PASS '+label)}
   pass('The native five-second Enter pause remains available outside manual aiming');
   await clickMenu('Continue');
   await page.evaluate(()=>RT.game.setEasyAim(false));await setPrefs({autoScan:true,spaceBrake:true});await page.locator('#ammoSelect').click();await tick(70);
-  assert.equal((await state()).stage,'target');assert.equal((await state()).choiceActive,false);await tap('Space');await expectIndex(0);await tap('Space');await expectIndex(1);
-  pass('Active easy-aim targets retain native Space movement with central brake enabled');
+  assert.equal((await state()).stage,'target');assert.equal((await state()).choiceActive,true);
+  await expectIndex(-1);await tick(1000);await expectIndex(0);
+  await tap('Space');assert.equal((await state()).shared.braked,true);await tick(2000);await expectIndex(0);
+  await tap('Space',0);await tick(999);await expectIndex(0);await tick(1);await expectIndex(1);
+  pass('Easy-aim targets pause and resume Auto Scan with the shared Space brake');
   await setPrefs({autoScan:false});assert.equal((await state()).stage,'manual');assert.equal((await state()).choiceActive,false);
   const manualBefore=await state();await page.keyboard.down('Space');await tick(500);assert.equal((await state()).aimHeld,true);assert.notEqual((await state()).yaw,manualBefore.yaw);await page.keyboard.up('Space');await tick(60);assert.equal((await state()).aimHeld,false);
   const beforePause=await state();await page.keyboard.down('Enter');await jump(6999);assert.equal((await state()).stage,'manual');assert.equal((await state()).charging,true);await jump(1);assert.equal((await state()).screen,'pause');await page.keyboard.up('Enter');await tick(60);assert.equal((await state()).bolts,beforePause.bolts);
@@ -134,25 +155,36 @@ function pass(label){report.checks.push(label);console.log('PASS '+label)}
   await clickMenu('Main Menu');await clickMenu('Settings');
   // Same-option preservation includes existing per-app Auto/Speed controls.
   await clickMenu('Auto scan');let settingIndex=(await state()).choices.indexOf('Auto scan');await expectIndex(settingIndex);assert.equal(await page.evaluate(()=>NarbeScanManager.getSettings().autoScan),true);
+  await tap('Enter');await expectIndex(settingIndex);assert.equal(await page.evaluate(()=>NarbeScanManager.getSettings().autoScan),true);
+  await expect(page.locator('#panelList .choice').nth(settingIndex)).toContainText(/Tap again/i);
   await tap('Enter');await expectIndex(settingIndex);assert.equal(await page.evaluate(()=>NarbeScanManager.getSettings().autoScan),false);
   await clickMenu('Scan speed');settingIndex=(await state()).choices.indexOf('Scan speed');await expectIndex(settingIndex);await tap('Enter');await expectIndex(settingIndex);
-  pass('Ballista setting changes retain the changed option identity');
+  pass('Auto Scan off requires a second activation and setting changes retain option identity');
   await voice(false);await setPrefs({autoScan:true,scanSpeedIndex:0,parking:'off',spaceBrake:true,waitForSpeech:false});await clickMenu('Back');
   await expectIndex(-1);await tick(1000);await expectIndex(0);const brakeIndex=(await state()).scan;
   await tap('Space');assert.equal((await state()).shared.braked,true);await tick(4000);await expectIndex(brakeIndex);
   await tap('Space',0);await tick(999);await expectIndex(brakeIndex);await tick(1);await expectIndex(brakeIndex+1);
   await page.keyboard.down('Space');await jump(3000);await page.keyboard.up('Space');await tick(999);await expectIndex(brakeIndex+1);await tick(1);await expectIndex(brakeIndex+2);
   pass('Stationary Auto menus use Space brake and resume after a full interval');
-  await setPrefs({parking:'chosen'});await clickMenu('Settings');await expectIndex(-1);await resetLog();await tap('Enter');assert.equal((await state()).shared.parked,true);
+  await setPrefs({parking:'chosen'});await clickMenu('Settings');await expectIndex(-1);assert.equal((await state()).shared.parked,true);
+  await tap('Enter');await expectIndex(0);const settingsCount=(await state()).choices.length;
+  for(let i=1;i<settingsCount;i++){await tick(1000);await expectIndex(i)}
+  await tick(1000);
+  await expectIndex(-1);assert.equal((await state()).shared.parked,false);
+  await resetLog();await tap('Enter');assert.equal((await state()).shared.parked,true);
   await tap('Space');assert.equal((await state()).shared.parked,true);await tap('Enter');await expectIndex(0);assert.equal((await state()).shared.parked,false);
   await setPrefs({parking:'auto',loopsBeforeParking:1,spaceBrake:true});await clickMenu('Back');const count=(await state()).choices.length;
-  for(let i=0;i<count+1;i++)await tick(1000);assert.equal((await state()).shared.parked,true);
+  await expectIndex(-1);assert.equal((await state()).shared.parked,true);
+  await tap('Enter');await expectIndex(0);assert.equal((await state()).shared.parked,false);
+  for(let i=1;i<count;i++){await tick(1000);await expectIndex(i)}
+  await tick(1000);await expectIndex(-1);assert.equal((await state()).shared.parked,true);
   pass('Chosen and automatic parking apply to stationary menus and resume without selection');
   await setPrefs({parking:'chosen',spaceBrake:false,waitForSpeech:true});await voice(true);await clickMenu('Settings');
-  await tick(1000);await expectIndex(-1);await tick(400);await expectIndex(0);
+  await tick(1400);await expectIndex(-1);assert.equal((await state()).shared.parked,true);
+  await tap('Enter');await expectIndex(0);
   assert.ok(await page.evaluate(()=>window.__scanSpeech.some(entry=>/Settings.*Park/i.test(entry.text))),'Fresh Auto menu announces its Park state');
   await tick(1000);await expectIndex(0);await tick(400);await expectIndex(1);
-  pass('Fresh Auto park and highlighted choices wait for owned speech plus a full interval');
+  pass('Fresh Auto menus stay parked until Select, then wait for speech and a full interval');
   await setPrefs({parking:'off'});
   for(const menu of ['Back','Settings']){await resetLog();await clickMenu(menu);await tick(400);assert.ok(!(await page.evaluate(()=>window.__scanSpeech)).some(entry=>/\bpark(?:ed)?\b/i.test(entry.text)),menu+' announcement must not append Park with Parking Off');}
   pass('Ballista fresh menu and Settings announcements stay free of Park with Parking Off');

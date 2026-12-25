@@ -10,7 +10,7 @@
   const key = code => Object.freeze({ type:'key', code });
   const pair = (scan, select) => Object.freeze({ version:1, scan:key(scan), select:key(select) });
   const defaults = Object.freeze({
-    selectionActivation:'release', longPressShortcuts:true, repeatWhileHeld:'game', incrementalAimCharge:false,
+    selectionActivation:'release', longPressShortcuts:true, repeatWhileHeld:'game', incrementalAimCharge:false, pressHoldShortcuts:false,
     switchBindings:pair('Space','Enter')
   });
   const record = value => !!value && typeof value === 'object' && !Array.isArray(value);

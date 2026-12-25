@@ -14,7 +14,7 @@ const defaults = {
     autoScan:false, rowScanning:false, scanSpeedIndex:1, inputSensitivityIndex:0,
     parking:'off', loopsBeforeParking:2, spaceBrake:true, waitForSpeech:false,
     selectionActivation:'release', longPressShortcuts:true, repeatWhileHeld:'game',
-    incrementalAimCharge:false, switchBindings:bindings('Space', 'Enter')
+    incrementalAimCharge:false, pressHoldShortcuts:false, switchBindings:bindings('Space', 'Enter')
   },
   display: { highlightColor:'blue', highlightStyle:'outline', textColor:'default', bgTheme:'default', uiSize:'default' },
   graphics:'high'
@@ -30,15 +30,15 @@ const largest = {
     autoScan:true, rowScanning:true, scanSpeedIndex:4, inputSensitivityIndex:3,
     parking:'auto', loopsBeforeParking:3, spaceBrake:false, waitForSpeech:true,
     selectionActivation:'press', longPressShortcuts:false, repeatWhileHeld:'once',
-    incrementalAimCharge:true, switchBindings:bindings('NumpadDecimal','NumpadDivide')
+    incrementalAimCharge:true, pressHoldShortcuts:false, switchBindings:bindings('NumpadDecimal','NumpadDivide')
   },
   display: { highlightColor:'white', highlightStyle:'full', textColor:'white', bgTheme:'peach', uiSize:'largest' },
   graphics:'low'
 };
 function roundtrip(profile) {
   const code = codec.encode(profile);
-  assert.match(code,/^[A-Z0-9]{2,8}$/);
-  assert.equal(codec.lengthFor(code[0]),code.length);
+  assert.match(code,/^[A-Z0-9]{2,10}$/);
+  assert.equal(codec.lengthFor(code),code.length);
   assert.deepEqual(codec.decode(code),profile);
   return code;
 }
@@ -82,7 +82,7 @@ test('length boundaries, unused tail and every short-code single-character error
 test('only switch, scanning and display values are portable and option types are strict', () => {
   for (const patch of [
     {graphics:'auto'}, {display:{...defaults.display,textColor:'blue'}},
-    ...[{inputSensitivityIndex:4},{scanSpeedIndex:5},{selectionActivation:'both'},{autoScan:1},
+    ...[{inputSensitivityIndex:4},{scanSpeedIndex:5},{selectionActivation:'both'},{autoScan:1},{pressHoldShortcuts:1},{pressHoldShortcuts:null},
       {switchBindings:bindings('Space','Space')},{switchBindings:bindings('Escape','Enter')},
       {switchBindings:bindings('Space','NumpadEnter')},{switchBindings:{...bindings('Space','Enter'),version:2}}]
       .map(patch=>({scan:{...defaults.scan,...patch}}))
@@ -94,6 +94,30 @@ test('only switch, scanning and display values are portable and option types are
   };
   assert.equal(codec.encode(withExtras),codec.encode(defaults));
   assert.deepEqual(codec.decode(codec.encode(withExtras)),defaults);
+});
+
+test('press hold preference extends the original code and resets on original codes', () => {
+  const press = {...defaults, scan:{...defaults.scan, selectionActivation:'press'}};
+  for (const profile of [defaults, press, largest]) {
+    const original = roundtrip(profile);
+    const missing = {...profile.scan};
+    delete missing.pressHoldShortcuts;
+    assert.equal(codec.encode({...profile, scan:missing}), original);
+    const enabled = roundtrip({...profile,scan:{...profile.scan,pressHoldShortcuts:true}});
+    assert.equal(enabled,'AH'+original);
+    assert.equal(codec.decode(original).scan.pressHoldShortcuts,false);
+    for (let i=0;i<enabled.length;i++) {
+      const partial=enabled.slice(0,i);
+      assert.equal(codec.decode(partial),null);
+      if (partial) assert.notEqual(codec.lengthFor(partial),partial.length);
+    }
+    assert.equal(codec.decode(enabled+'A'),null);
+    assert.equal(codec.decode('AH'+enabled),null);
+  }
+  assert.equal(codec.maxLength,10);
+  assert.equal(codec.decode('AHA4'),null);
+  assert.equal(codec.decode('ahA5'),null);
+  assert.equal(codec.decode('AH99999999'),null);
 });
 
 test('all 4,032 key assignments have distinct portable codes', () => {
@@ -120,7 +144,7 @@ test('deterministic randomized profiles across all settings and stored hold mode
         autoScan:bool(), rowScanning:bool(), scanSpeedIndex:pick([0,1,2,3,4]), inputSensitivityIndex:pick([0,1,2,3]),
         parking:pick(['off','chosen','auto']), loopsBeforeParking:pick([1,2,3]), spaceBrake:bool(), waitForSpeech:bool(),
         selectionActivation:pick(['release','press']), longPressShortcuts:bool(), repeatWhileHeld:pick(['game','once']),
-        incrementalAimCharge:bool(), switchBindings:n&1 ? bindings(scan,select) : defaults.scan.switchBindings
+        incrementalAimCharge:bool(), pressHoldShortcuts:bool(), switchBindings:n&1 ? bindings(scan,select) : defaults.scan.switchBindings
       },
       display: n&2 ? {
         highlightColor:pick(['blue','green','purple','red','yellow','white']), highlightStyle:pick(['outline','full']),
