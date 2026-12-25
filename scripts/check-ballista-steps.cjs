@@ -3,7 +3,7 @@
 const {chromium,expect}=require('@playwright/test');
 const assert=require('node:assert/strict');
 const base='http://127.0.0.1:4173';
-async function play(browser,{auto=false,frame=false,hold=false,easy=false,release=false,pointer=null}={}){
+async function play(browser,{auto=false,frame=false,hold=false,easy=false,release=false,pointer=null,sweep=false}={}){
   const context=await browser.newContext({hasTouch:pointer?.includes('touch')||false,serviceWorkers:'block',viewport:{width:960,height:640}});
   try {
     await context.route('**/*',r=>new URL(r.request().url()).origin===base?r.continue():r.abort());
@@ -12,7 +12,7 @@ async function play(browser,{auto=false,frame=false,hold=false,easy=false,releas
       localStorage.setItem('narbe-scan-settings',JSON.stringify(prefs));
       localStorage.setItem('narbe-voice-settings','{"ttsEnabled":false}');
       localStorage.setItem('narbe-graphics-settings','{"version":1,"quality":"low"}');
-    },{selectionActivation:release?'release':'press',longPressShortcuts:false,incrementalAimCharge:true,
+    },{selectionActivation:release?'release':'press',longPressShortcuts:false,incrementalAimCharge:!sweep,
       autoScan:auto,scanSpeedIndex:0,parking:'off',waitForSpeech:false,pressHoldShortcuts:hold});
     const p=await context.newPage(), errors=[];
     p.on('pageerror',e=>errors.push(e.message));
@@ -51,6 +51,61 @@ async function play(browser,{auto=false,frame=false,hold=false,easy=false,releas
     if(easy)await f.evaluate(()=>RT.game.setEasyAim(true));
     // Play Game → first kingdom → start → skip story → play → first ammunition.
     for(let i=0;i<6;i++)await choose(s=>s.scan===0);
+    if(sweep){
+      // Check the projected marker as well as the angle. A close-up can pin the
+      // marker behind Pause for half the sweep while the game still turns.
+      for(let bolt=0;bolt<3;bolt++){
+        const s=await state();
+        assert.equal(s.stage,'manual');
+        assert.equal(s.bolts,bolt);
+        assert.equal(s.range,0);
+        assert.match(s.meter,/°/);
+        assert.ok(await f.evaluate(()=>RT.game.viewState().overview));
+        if(bolt===2)break;
+        await p.mouse.move(300,250);
+        await p.mouse.move(312,250);
+        const observed=await f.evaluate(()=>{
+          const samples=[],hud=document.getElementById('manualControls');
+          const step=.05;
+          const limit=RT.game.__test.yawLimitDeg();
+          const ticks=Math.ceil((limit*3.4/RT.data.CFG.YAW_DEG_PER_S)/step);
+          for(let j=0;j<ticks;j++){
+            RT.ui.tick(step);RT.game.update(step);
+            if(j%4)continue;
+            const rect=hud.getBoundingClientRect();
+            samples.push({left:rect.left,right:rect.right,top:rect.top,bottom:rect.bottom,
+              yaw:RT.ui.__test.state().yaw,dir:document.getElementById('controlHint').textContent});
+          }
+          return {samples,limit,width:innerWidth,height:innerHeight};
+        });
+        const {samples,limit,width,height}=observed;
+        assert.ok(samples.every(q=>q.left>0&&q.right<width&&q.top>0&&q.bottom<height-40));
+        assert.ok(samples.some(q=>q.yaw<-.9*limit)&&samples.some(q=>q.yaw>.9*limit));
+        for(const dir of ['left','right']){
+          const sign=dir==='left'?-1:1;
+          assert.ok(samples.some((q,j)=>j>1&&q.dir.includes('moving '+dir)&&
+            sign*(q.left-samples[j-2].left)>1&&sign*(q.yaw-samples[j-2].yaw)>0));
+        }
+        await p.keyboard.press('Enter');
+        assert.equal((await state()).charging,true);
+        assert.equal((await state()).range,0);
+        assert.equal(await f.evaluate(()=>RT.game.viewState().overview),false);
+        await p.clock.runFor(185);
+        assert.ok((await state()).range>0);
+        await tap('Enter');
+        assert.equal((await state()).bolts,bolt+1);
+        await f.evaluate(()=>{
+          for(let n=0;n<800&&RT.ui.__test.state().stage==='flight';n++){
+            RT.ui.tick(.04);RT.game.update(.04);
+          }
+        });
+        await p.clock.runFor(100);
+        assert.equal((await state()).stage,'ammo');
+        await choose(v=>v.scan===0);
+      }
+      assert.deepEqual(errors,[]);console.log('PASS two complete sweeps and third-shot camera',{frame,release});
+      return;
+    }
     async function clickFire() {
       const b=await f.locator('#btnPointerFire').boundingBox();
       assert.ok(b);
@@ -110,6 +165,7 @@ async function play(browser,{auto=false,frame=false,hold=false,easy=false,releas
 (async()=>{
   const browser=await chromium.launch({headless:true,args:['--mute-audio','--enable-unsafe-swiftshader']});
   try{for(const opts of [{},{frame:true},{auto:true},{hold:true},{release:true},{auto:true,release:true},{auto:true,easy:true},
-    {pointer:'touch'},{pointer:'touch',frame:true},{pointer:'steps-touch'},{pointer:'steps-mouse'}])await play(browser,opts)}
+    {pointer:'touch'},{pointer:'touch',frame:true},{pointer:'steps-touch'},{pointer:'steps-mouse'},
+    {sweep:true,frame:true},{sweep:true,release:true}])await play(browser,opts)}
   finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
