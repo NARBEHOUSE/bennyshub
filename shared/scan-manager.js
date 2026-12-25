@@ -7,11 +7,12 @@ window.NarbeScanManager = (function () {
   const SCAN_SPEEDS = [1000, 2000, 3000, 4000, 5000];
   const INPUT_SENSITIVITIES = [50, 100, 200, 300];
   const DEFAULT_SETTINGS = {
-    autoScan: false, scanSpeedIndex: 1, inputSensitivityIndex: 0,
+    autoScan: false, rowScanning: false, scanSpeedIndex: 1, inputSensitivityIndex: 0,
     parking: 'off', loopsBeforeParking: 2, spaceBrake: true, waitForSpeech: false
   };
   const valid = {
     autoScan: value => typeof value === 'boolean',
+    rowScanning: value => typeof value === 'boolean',
     scanSpeedIndex: value => Number.isInteger(value) && value >= 0 && value < SCAN_SPEEDS.length,
     inputSensitivityIndex: value => Number.isInteger(value) && value >= 0 && value < INPUT_SENSITIVITIES.length,
     parking: value => ['off', 'chosen', 'auto'].includes(value),
@@ -19,18 +20,30 @@ window.NarbeScanManager = (function () {
     spaceBrake: value => typeof value === 'boolean',
     waitForSpeech: value => typeof value === 'boolean'
   };
+  // Preserve legacy six-second saves at the new five-second maximum.
   function normalize(raw) {
     const next = { ...DEFAULT_SETTINGS };
     for (const key of Object.keys(valid)) {
-      if (valid[key](raw?.[key])) next[key] = raw[key];
+      const value = key === 'scanSpeedIndex' && raw?.[key] === 5 ? 4 : raw?.[key];
+      if (valid[key](value)) next[key] = value;
     }
-    return next;
+    const optional = window.NarbeSwitchInput?.normalizePatch(raw);
+    // Keep bindings stable across ordinary redraws and unrelated scan saves.
+    if (optional?.switchBindings && settings?.switchBindings &&
+        JSON.stringify(optional.switchBindings) === JSON.stringify(settings.switchBindings)) {
+      optional.switchBindings = settings.switchBindings;
+    }
+    return Object.assign(next,optional);
   }
-  let settings;
+  let settings, previewAuto = null;
   let observers = [];
   function getPublicState(value = settings) {
+    const effective = window.NarbeSwitchInput?.desktop ? window.NarbeSwitchInput.preferences(value) : null;
     return {
       ...value,
+      ...effective,
+      ...(effective?.selectionActivation === 'press' ? {repeatWhileHeld:'once'} : {}),
+      ...(previewAuto === null ? {} : {autoScan:previewAuto}),
       scanInterval: SCAN_SPEEDS[value.scanSpeedIndex],
       inputSensitivity: INPUT_SENSITIVITIES[value.inputSensitivityIndex]
     };
@@ -45,36 +58,55 @@ window.NarbeScanManager = (function () {
     }
   });
   settings = store.readCached();
+  // Browser preferences are already available; native preferences arrive over IPC.
+  // Never let an early switch press use the cached sensitivity in their place.
+  let inputReady = store.synchronous !== false;
+  const ready = Promise.resolve(store.ready).then(() => { inputReady = true; return getPublicState(); });
   function getInputSensitivity() { return INPUT_SENSITIVITIES[settings.inputSensitivityIndex]; }
-  function updateSettings(patch) {
+  function updateSettings(patch, inline) {
     if (!patch || typeof patch !== 'object') return;
+    // The Hub card supplies its own button. A game or tool can request the
+    // same change through any of the existing manager setters.
+    if (patch.autoScan === false && settings.autoScan && typeof window.settingsOwnsScan !== 'function' &&
+        window.NarbeSwitchInput?.confirmAutoOff?.(() => {
+          saveSettings({autoScan:false});
+          inline?.refresh?.();
+        }, {inline})) {
+      const {autoScan, ...other} = patch;
+      if (Object.keys(other).length) saveSettings(other);
+      return true;
+    }
+    saveSettings(patch);
+  }
+  function saveSettings(patch) {
     const next = { ...settings };
     for (const key of Object.keys(valid)) {
-      if (valid[key](patch[key])) next[key] = patch[key];
+      const value = key === 'scanSpeedIndex' && patch[key] === 5 ? 4 : patch[key];
+      if (valid[key](value)) next[key] = value;
     }
     settings = store.save(next);
   }
 
   // A valid press has NO minimum length. The original guard consumes BOTH ends
   // of a bounce, but always lets a valid short press release reach the app.
-  let lastValidReleaseTime = 0;      // Last release that passed the duration check
-  const lastKeyDownTimes = {};       // Per-key keydown timestamps
-  const lastKeyUpTimes = {};         // Per-key keyup timestamps (rapid-press detection)
+  const sharedClock = window.NarbeSwitchInput?.cooldown;
+  const clock = sharedClock || {last:-Infinity,byCode:Object.create(null)};
+  const lastKeyUpTimes = clock.byCode;
   const blockedInteractions = new Set(); // IDs currently in a blocked sequence
-  const keyPressStartTimes = {};     // Per-key press start (hold duration check)
+  const loadingInteractions = new Set(); // Presses begun before native preferences were ready
   const acceptedHeld = new Set();    // Keys whose current press was let through and is still down
 
   /**
-   * Reset all input tracking state.
+   * Reset normal input tracking state. Startup-held keys still need their release.
    * CRITICAL: call this when transitioning from an iframe back to the hub, or a
    * key that was down when the iframe closed stays flagged and the hub stops
    * responding to the player's switch with nobody able to clear it.
    */
   function resetInputState() {
-    lastValidReleaseTime = 0;
-    for (const key in lastKeyDownTimes) delete lastKeyDownTimes[key];
-    for (const key in lastKeyUpTimes) delete lastKeyUpTimes[key];
-    for (const key in keyPressStartTimes) delete keyPressStartTimes[key];
+    if (!sharedClock) {
+      clock.last = -Infinity;
+      for (const key in lastKeyUpTimes) delete lastKeyUpTimes[key];
+    }
     blockedInteractions.clear();
     acceptedHeld.clear();
   }
@@ -87,7 +119,7 @@ window.NarbeScanManager = (function () {
     if (e.type.startsWith('key')) {
       // Only target Space and Enter - the two keys a switch interface sends
       if (e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter') {
-        id = e.code;
+        id = sharedClock && e.code === 'NumpadEnter' ? 'Enter' : e.code;
         isTargetEvent = true;
       }
     } else {
@@ -98,6 +130,21 @@ window.NarbeScanManager = (function () {
 
     // Pass through non-target keys (e.g. arrows, letters)
     if (!isTargetEvent) return;
+
+    // Consume both ends of input begun while native preferences load. A key held
+    // across readiness stays rejected through its release, even if a new menu
+    // resets normal cooldown tracking. There is no queued/replayed activation.
+    if (!inputReady || loadingInteractions.has(id)) {
+      if (e.type === 'keydown') loadingInteractions.add(id);
+      else {
+        loadingInteractions.delete(id);
+        lastKeyUpTimes[id] = Date.now();
+      }
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      e.stopPropagation();
+      return false;
+    }
 
     // 2. Start of Sequence (Down)
     if (e.type === 'keydown' || e.type === 'mousedown' || e.type === 'touchstart') {
@@ -112,7 +159,7 @@ window.NarbeScanManager = (function () {
       if (e.repeat && acceptedHeld.has(id)) return;
 
       // Strict global cooldown from the last VALID release
-      if (now - lastValidReleaseTime < sensitivity) {
+      if (now - clock.last < sensitivity) {
         blockedInteractions.add(id);
         e.preventDefault();
         e.stopImmediatePropagation();
@@ -122,7 +169,7 @@ window.NarbeScanManager = (function () {
 
       // ANTI-RAPID-PRESS: block if this key was released too recently (any
       // release, valid or not). Stops rapid tapping being read as a long hold.
-      const lastUpForThisKey = lastKeyUpTimes[id] || 0;
+      const lastUpForThisKey = lastKeyUpTimes[id] ?? -Infinity;
       if (!e.repeat && now - lastUpForThisKey < sensitivity) {
         blockedInteractions.add(id);
         e.preventDefault();
@@ -139,12 +186,8 @@ window.NarbeScanManager = (function () {
         return false;
       }
 
-      // Allowed: record start time for the duration check on release
-      if (!e.repeat) {
-        keyPressStartTimes[id] = now;
-        lastKeyDownTimes[id] = now;
-        acceptedHeld.add(id);
-      }
+      // Allowed: this press is now held until its release.
+      if (!e.repeat) acceptedHeld.add(id);
     }
 
     // 3. End of Sequence (Up/Click)
@@ -169,51 +212,64 @@ window.NarbeScanManager = (function () {
 
         if (isFinalEvent) {
           blockedInteractions.delete(id);
-          delete keyPressStartTimes[id];
         }
         return false;
       }
 
-      // 4. NO minimum-hold check here, and that is deliberate.
-      //
-      // The desktop hub rejects presses shorter than the sensitivity threshold
-      // by swallowing the keyup. That cannot be done safely here: by the time
-      // the keyup arrives the game has already seen the keydown and started
-      // whatever the press begins - a held steer, a charging meter, a
-      // backwards-scan timer. Swallowing the keyup leaves that running with
-      // nothing to stop it. Benny Says is the clearest case: it sets
-      // spaceIsDown on keydown and only clears it on keyup, so a swallowed
-      // keyup leaves it scanning backwards forever.
-      //
-      // narbe-input-cancelled exists as the safety net for exactly this, but
-      // only 11 of 23 games listen for it, so it cannot be relied on. Until
-      // every game handles it (or the guard buffers the keydown instead of
-      // blocking the keyup), a press of any length is allowed through.
-      //
-      // Nothing is lost for tremor filtering: the cooldown and anti-rapid-press
-      // checks above both block a keydown AND consume its matching keyup, so a
-      // filtered press never reaches the game half-finished.
-      if (keyPressStartTimes[id] && isFinalEvent) {
-        delete keyPressStartTimes[id];
-      }
+      // Valid short taps release normally. Bounce filtering rejects both ends
+      // of a rapid repeat; swallowing only a release could strand steering,
+      // charging, or a backwards-scan hold in the game.
 
       // Valid release: update the cooldown timer
       if (e.type === 'keyup' || e.type === 'mouseup') {
-        lastValidReleaseTime = now;
+        clock.last = now;
       }
     }
   }
 
 
-  window.NarbePlatform.input.capture(handleGlobalInput);
+  window.NarbePlatform.input.capture(event => {
+    // The switch router leaves typing for the field. A typed Space or Enter
+    // must neither consume nor reset the switch's quiet interval.
+    if (!window.NarbeSwitchInput?.isTyping?.(event)) return handleGlobalInput(event);
+  });
 
   const api = {
+    ready,
     reload() { settings = store.reload(); return getPublicState(); },
     getSettings: getPublicState,
+    getSwitchPreferences: () => window.NarbeSwitchInput?.preferences(settings),
+    async applySettingsCode(digits, expected) {
+      await ready;
+      if (!store.applySettingsCode) throw Error('Use Hub Settings');
+      await store.applySettingsCode(digits, expected);
+      return getPublicState();
+    },
+    async saveSwitchPreferences(patch) {
+      await ready;
+      if (!window.NarbeSwitchInput?.desktop || !store.saveSwitchPreferences) throw Error('Use Hub Settings');
+      const clean = window.NarbeSwitchInput.normalizePatch(patch);
+      if (!Object.keys(clean).length || Object.keys(clean).length !== Object.keys(patch).length)
+        throw Error('Invalid switch settings');
+      await store.saveSwitchPreferences(clean);
+      return getPublicState();
+    },
+    previewAutoScan(value) {
+      if (!window.NarbeSwitchInput?.desktop || (value !== null && typeof value !== 'boolean')) return;
+      previewAuto = value;
+      for (const callback of [...observers]) callback(getPublicState());
+    },
+    isInputReady: () => inputReady,
+    acceptSwitchEdge: event => handleGlobalInput(event) !== false,
+    finishCapture: () => { clock.last = Date.now(); },
+    cancelSwitchEdge(code) {
+      blockedInteractions.delete(code);
+      acceptedHeld.delete(code);
+    },
     getScanInterval: () => SCAN_SPEEDS[settings.scanSpeedIndex],
     updateSettings,
-    setAutoScan: enabled => updateSettings({ autoScan: !!enabled }),
-    toggleAutoScan() { this.setAutoScan(!settings.autoScan); },
+    setAutoScan: (enabled, inline) => updateSettings({ autoScan: !!enabled }, inline),
+    toggleAutoScan(inline) { return this.setAutoScan(!settings.autoScan, inline); },
     setScanSpeedIndex: index => updateSettings({ scanSpeedIndex: index }),
     cycleScanSpeed() {
       const next = (settings.scanSpeedIndex + 1) % SCAN_SPEEDS.length;
@@ -227,6 +283,11 @@ window.NarbeScanManager = (function () {
     getAvailableSpeeds: () => [...SCAN_SPEEDS],
     getAvailableSensitivities: () => [...INPUT_SENSITIVITIES],
     getInputSensitivity,
+    remainingSwitchDelay() {
+      if (!window.NarbeSwitchInput?.tapEnabled?.()) return 0;
+      const last = Math.max(clock.last, lastKeyUpTimes.Space ?? -Infinity, lastKeyUpTimes.Enter ?? -Infinity);
+      return Math.max(0, Math.min(getInputSensitivity(), last + getInputSensitivity() - Date.now()));
+    },
     setInputSensitivityIndex: index => updateSettings({ inputSensitivityIndex: index }),
     cycleInputSensitivity() {
       const next = (settings.inputSensitivityIndex + 1) % INPUT_SENSITIVITIES.length;
@@ -234,8 +295,8 @@ window.NarbeScanManager = (function () {
       return next;
     },
     resetInputState,
-    isParkingEnabled: () => settings.autoScan && settings.parking !== 'off',
-    shouldParkAfterLoop: loops => settings.autoScan && settings.parking === 'auto' &&
+    isParkingEnabled: () => (previewAuto ?? settings.autoScan) && settings.parking !== 'off',
+    shouldParkAfterLoop: loops => (previewAuto ?? settings.autoScan) && settings.parking === 'auto' &&
       loops >= settings.loopsBeforeParking,
     // Explicit creation only. No app is converted just by loading this file.
     // With Auto Scan and Parking on, menus open parked (see opensParked).
@@ -254,7 +315,7 @@ window.NarbeScanManager = (function () {
    * keep scanning. open(items, {startParked: true|false}) decides explicitly (the
    * choice-scan adapter does, by context key). Parking here is silent: the menu's
    * own announcement says where the player is, and the status badge shows Parked.
-   * choice-scan.js itself is unchanged (the Companion copy stays byte-identical).
+   * The switch adapter registers when the switch runtime is present.
    */
   function opensParked(manager, options) {
     let quiet = false, lastIds = null, interrupted = true;

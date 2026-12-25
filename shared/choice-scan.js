@@ -18,6 +18,7 @@ window.NarbeChoiceScan = (function () {
     let items = [], parents = [], index = -1, parked = false, braked = false;
     let held = null, loops = 0, fullLoop = false, loopDirection = 1, disposed = false;
     let suspended = false, inactive = false, inputHeld = false, timer = null, generation = 0;
+    let tapHeld = false, contextRevision = 0, unregisterSwitch;
     let due = Infinity, waiting = false, ownSpeech = null, inputSpeech = null;
     let pauseGeneration = 0, pauseSpeech = null, parkingSpeech = null;
     let prefs = manager.getSettings();
@@ -43,6 +44,7 @@ window.NarbeChoiceScan = (function () {
         state: current
       });
       options.onHighlight?.(item, current);
+      window.NarbeSwitchInput?.checkSettingFocus?.();
     }
     function stopClock() {
       clearTimeout(timer);
@@ -53,7 +55,7 @@ window.NarbeChoiceScan = (function () {
     }
     function eligible() {
       return !disposed && !suspended && !inactive && prefs.autoScan &&
-        !parked && !braked && !held?.braking && !held?.waitForRelease && !inputHeld && items.length > 0;
+        !parked && !braked && !held?.braking && !held?.waitForRelease && !inputHeld && !tapHeld && items.length > 0;
     }
     function readyToAdvance() { return eligible() && !waiting && Date.now() >= due; }
     function arm(delay) {
@@ -67,14 +69,18 @@ window.NarbeChoiceScan = (function () {
       stopClock();
       if (!eligible()) return;
       const token = generation;
-      if (!prefs.waitForSpeech || !ticket?.finished) { arm(prefs.scanInterval); return; }
+      // A newly highlighted choice should get a full usable interval, even
+      // when a previous press just released or crossed an iframe boundary.
+      const quiet = () => manager.remainingSwitchDelay?.() || 0;
+      if (!prefs.waitForSpeech || !ticket?.finished) { arm(quiet() + prefs.scanInterval); return; }
       waiting = true;
       // NarbeVoiceManager owns the bounded completion contract.
       Promise.resolve(ticket.finished).then(result => {
         if (token !== generation || !eligible()) return;
         waiting = false;
         // Disabled/failed speech behaves like ordinary interval scanning.
-        arm(result?.started ? prefs.scanInterval : Math.max(0, prefs.scanInterval - (Date.now() - began)));
+        const remaining = quiet();
+        arm(result?.started || remaining ? remaining + prefs.scanInterval : Math.max(0, prefs.scanInterval - (Date.now() - began)));
       }, () => {
         if (token !== generation || !eligible()) return;
         waiting = false;
@@ -202,6 +208,9 @@ window.NarbeChoiceScan = (function () {
       if (held) return true; // native key repeats do not restart the hold
       if (disposed || suspended || inactive || !prefs.autoScan || !prefs.spaceBrake ||
           options.brakeKeyAvailable === false) return false;
+      // Both the native release path and tap routing consume Scan on the
+      // dashed return stop without replacing it with a paused marker.
+      if (['narbe:row-back','key:row-back'].includes(state().id)) return true;
       held = { at: Date.now(), wasBraked: braked, braking: (index >= 0 || braked) && !parked };
       if (held.braking) {
         stopClock();
@@ -231,10 +240,20 @@ window.NarbeChoiceScan = (function () {
       }
       return true;
     }
-    function replaceItems(next) {
+    function replaceItems(next, {parent} = {}) {
       if (disposed) return;
       const remembered = index < 0 ? null : identify(items[index]);
-      items = validate(next);
+      const updated = validate(next);
+      // A reflow may move the current cell into a different row. Refresh
+      // both levels together, retaining the brake and any active gesture.
+      if (parent) {
+        const choices = validate(parent.items);
+        if (!parents.length || !choices.some(item=>identify(item)===parent.id)) {
+          throw new Error('Missing parent choice on group refresh');
+        }
+        Object.assign(parents[parents.length-1],{items:choices,id:parent.id});
+      }
+      items = updated;
       index = remembered === null ? -1 : items.findIndex(item => identify(item) === remembered);
       const removed = remembered !== null && index < 0;
       if (removed) while (parents.length) items = parents.pop().items;
@@ -248,6 +267,7 @@ window.NarbeChoiceScan = (function () {
     }
     function open(next, { restoreId = null } = {}) {
       if (disposed) return;
+      contextRevision++;
       stopClock();
       ownSpeech?.cancel?.();
       items = validate(next);
@@ -360,6 +380,7 @@ window.NarbeChoiceScan = (function () {
         }
       },
       setSuspended(value) {
+        if (suspended !== !!value) contextRevision++;
         clearPauseAnnouncement();
         suspended = !!value;
         stopClock();
@@ -371,6 +392,7 @@ window.NarbeChoiceScan = (function () {
       },
       dispose() {
         if (disposed) return;
+        unregisterSwitch?.();
         disposed = true;
         clearPauseAnnouncement();
         stopClock();
@@ -381,6 +403,26 @@ window.NarbeChoiceScan = (function () {
       }
     };
     open(options.items || []);
+    unregisterSwitch = window.NarbeSwitchInput?.registerChoice?.({
+      active:()=>!disposed && !suspended && !inactive && items.length>0,
+      element:()=>index < 0 ? null : options.getElement ? options.getElement(items[index]) : items[index],
+      state,
+      canBrake:()=>prefs.autoScan && prefs.spaceBrake && options.brakeKeyAvailable !== false,
+      toggleBrake() {
+        if (brakePress()) brakeRelease();
+      },
+      identity:()=>JSON.stringify([contextRevision,parents.length,state().id,parked]),
+      hold(value) {
+        if (tapHeld === value || disposed) return;
+        tapHeld = value;
+        if (value) stopClock();
+        else schedule(ownSpeech);
+      },
+      commit(code) {
+        if (code === 'Enter') return select();
+        return step(1);
+      }
+    });
     return api;
   }
   return { create };

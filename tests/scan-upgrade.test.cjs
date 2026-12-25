@@ -102,7 +102,7 @@ function harness({ saved = {}, speechMode = 'normal', speechDuration = 500, voic
 test('legacy settings migrate with accepted defaults; corrupt fields cannot produce undefined timing', () => {
   const h = harness({ saved: { 'narbe-scan-settings': { autoScan: true, scanSpeedIndex: 3 } } });
   assert.deepEqual(plain(h.manager.getSettings()), {
-    autoScan: true, scanSpeedIndex: 3, inputSensitivityIndex: 0,
+    autoScan: true, rowScanning: false, scanSpeedIndex: 3, inputSensitivityIndex: 0,
     parking: 'off', loopsBeforeParking: 2, spaceBrake: true, waitForSpeech: false,
     scanInterval: 4000, inputSensitivity: 50
   });

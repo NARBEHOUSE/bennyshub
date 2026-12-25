@@ -123,7 +123,12 @@ window.SportsMenu = (() => {
         if(settings&&baseball)caption=el('p','sport-caption',panel);
         if(title||team||view==='season'){
             const help=el('footer','sport-help',root);
-            for(const [key,verb] of [['Space',team?'Change team':'Next'],['Hold Space','Back'],['Enter',team?'Start':'Select']]){
+            const {scan,select,auto,reverse}=window.NarbeSwitchInput?.hints?.() ||
+                {scan:'Space',select:'Enter',auto:false,reverse:true};
+            const hints=[[auto?'Auto Scan':scan,team?'Change team':'Next']];
+            if(reverse) hints.push(['Hold '+scan,'Back']);
+            hints.push([select,team?'Start':'Select']);
+            for(const [key,verb] of hints){
                 const guide=el('span','',help);
                 el('kbd','',guide,key);guide.append(' '+verb);
             }

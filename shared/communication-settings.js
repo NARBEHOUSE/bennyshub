@@ -11,13 +11,13 @@ window.NarbeCommunicationSettings={mount({refreshScan,announce,bindCycle}){
     byId('speaker-voice-remove').disabled=!s.enabled||!s.supported||!added;byId('speaker-voice-remove-status').textContent=added?added.name:'None selected';
     if(byId('speaker-quality-toggle'))byId('speaker-quality-toggle').disabled=!s.enabled||!s.supported;
     if(byId('speaker-quality-status'))byId('speaker-quality-status').textContent=s.speechMode==='fast'?'Faster':'Natural';
-    if(byId('speaker-voice-help'))byId('speaker-voice-help').textContent=s.speechMode==='fast'?'Cycle through 12 Faster voices: six male and six female, including British voices. Custom voices are available in Natural mode.':'Cycle through the voices and hear a sample. Custom voices come last. The Voice setting above controls scanning.';
+    if(byId('speaker-voice-help'))byId('speaker-voice-help').textContent=s.speechMode==='fast'?'Choose from 12 Faster voices. For custom voices, switch to Natural mode.':'Hear a sample of each voice. Custom voices come last. Change the voice for scanning in Menu speech.';
     byId('speaker-voice-add').disabled=byId('speaker-voice-add').disabled||importing;
     const connected=s.outputs.some(d=>d.deviceId===s.sinkId);
     byId('speaker-output-status').textContent=s.sinkId?(s.sinkLabel||'Selected speaker')+(s.enabled&&!connected?' (unavailable)':''):'Not selected';
     byId('speaker-voice-status').textContent=s.voices.find(v=>v.id===s.voice).name+(s.enabled&&!s.voiceReady?(s.voicePreparing?' (preparing)':' (not ready)'):'');
     byId('speaker-test-title').textContent=['generating','playing'].includes(s.phase)?'Stop speaker':'Test speaker';
-    byId('speaker-details').textContent=s.detail||(!s.supported?'Speaker selection is unavailable in this browser.':s.enabled?'Scanning uses the default output. Choose your communication speaker below.':'');
+    byId('speaker-details').textContent=s.detail||(!s.supported?'Speaker selection is unavailable in this browser.':s.enabled?'Menu speech still uses the default speaker.':'');
     byId('speaker-details').hidden=!byId('speaker-details').textContent;
     refreshScan();
   }
@@ -33,13 +33,13 @@ window.NarbeCommunicationSettings={mount({refreshScan,announce,bindCycle}){
     manager.stop();
     if(manager.get().outputs.length&&!navigator.mediaDevices.selectAudioOutput){void manager.refresh().then(()=>announce('Speaker list refreshed. Use Speaker to choose an output.'));return;}
     byId('speaker-permission-dialog').hidden=false;refreshScan({fresh:true});
-    announce('The browser may ask for permission. Your switches may not work in that prompt; a caregiver may need to help. Cancel returns to Speakers.');
+    announce(byId('speaker-permission-warning').textContent, {warning:true});
   };
   // Custom voices from Voice Studio. Recorded voices get a consent reminder but are never refused:
   // someone rebuilding their own lost voice needs exactly this.
   function note(text){byId('speaker-voice-note').textContent=text;byId('speaker-voice-note').hidden=!text;announce(text);}
   function closeImport(){byId('speaker-voice-add-dialog').hidden=true;refreshScan({restoreId:'speaker-voice-add'});}
-  byId('speaker-voice-add').onclick=()=>{manager.stop();byId('speaker-voice-add-dialog').hidden=false;refreshScan({fresh:true});announce('Adding a custom voice opens a file picker. Your switches may not work there, so a caregiver may need to help. Cancel returns to Speakers.');};
+  byId('speaker-voice-add').onclick=()=>{manager.stop();byId('speaker-voice-add-dialog').hidden=false;refreshScan({fresh:true});announce(byId('speaker-voice-add-warning').textContent,{warning:true});};
   byId('speaker-voice-add-cancel').onclick=()=>{closeImport();announce('Voice import cancelled.');};
   byId('speaker-voice-add-continue').onclick=()=>{closeImport();byId('speaker-voice-file').value='';byId('speaker-voice-file').click();};
   byId('speaker-voice-file').oncancel=()=>refreshScan({restoreId:'speaker-voice-add'});

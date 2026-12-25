@@ -65,8 +65,10 @@ function fixture({speechMode='normal',duration=500}={}){
   return {platform,voice,create,tick,spoken,engine,context,dispatch:type=>dispatch(events,type),visibility:()=>dispatch(documentEvents,'visibilitychange')};
 }
 
-test('companion runs the canonical shared policy, speech and badge rather than divergent copies',()=>{
-  for(const name of ['voice-manager.js','choice-scan.js','scan-status-badge.js'])
+test('companion retains the submitted 1.1.0 scanner and canonical speech and badge',()=>{
+  const scanner = fs.readFileSync(path.join(root,'extension/shared/choice-scan.js'));
+  assert.equal(require('node:crypto').createHash('sha256').update(scanner).digest('hex'),'5f7d8b9bbfe185b6c039a38228c31bbbde61abe828e2f11fd0f208e350034c81');
+  for(const name of ['voice-manager.js','scan-status-badge.js'])
     assert.equal(fs.readFileSync(path.join(root,'extension/shared',name),'utf8'),fs.readFileSync(path.join(root,'shared',name),'utf8'),name);
 });
 

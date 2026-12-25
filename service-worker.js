@@ -1,4 +1,4 @@
-const CACHE='benny-web-experiment-v81';
+const CACHE='benny-web-experiment-v82';
 const SHELL=['./','./index.html','./apps/tools/tools.json','./apps/games/games.json','./shared/usage-analytics.js','./shared/extension-client.js','./shared/tool-gate.js','./shared/web-data.js','./shared/web-tool.css','./shared/web-tool-ui.js','./shared/scan-manager.js','./shared/voice-manager.js','./shared/ios-audio-fix.js','./extension-setup.html','./setup.js','./data-settings.html','./data-settings.js','./pwa.js','./manifest.webmanifest','./images/BeaminBenny.png','./images/narbefoundation.png','./images/pwa-192.png','./images/pwa-512.png','./images/favicon-16.png','./images/favicon-32.png','./images/apple-touch-icon.png',...['dayhub','journal','streaming'].map(x=>'./images/tools/'+x+'.png'),...['dayhub/index.html','dayhub/app.js','dayhub/style.css','dayhub/day-services.js','journal/index.html','journal/app.js','journal/style.css','journal/predictions.js','journal/questions.json','streaming/index.html','streaming/app.js','streaming/style.css','streaming/web-streaming.js','streaming/keyboard_integration.js','streaming/predictions.js','streaming/editor.html','streaming/editor.js','streaming/editor-files.js','streaming/metadata-config.js','streaming/tmdb-logo.svg','streaming/data.json','streaming/episodes.json'].map(x=>'./apps/tools/'+x)];
 SHELL.push('./companion-setup.css','./companion-privacy.html','./apps/tools/journal/journal-look.css','./apps/tools/journal/calendar-view.js',...['index.html','style.css','app.js','predictions.js','web_keyboard_predictions.json'].map(x=>'./apps/tools/keyboard/'+x));
 SHELL.push(...['playback-links.js','library-merge.js','quick-add.js','quick-add.css','collections/index.json',...['netflix','disney','hulu','prime','tubi','youtube'].map(s=>'collections/'+s+'-starter.json')].map(x=>'./apps/tools/streaming/'+x));
@@ -13,6 +13,8 @@ const SPEAKER_RUNTIME=['kokoro.web.js','ort-wasm-simd-threaded.jsep.mjs','ort-wa
 const FAST_SPEAKER_RUNTIME=['piper.js','piper_phonemize.wasm','piper_phonemize.data','ort.wasm.min.js','ort-wasm-simd.wasm'].map(x=>'./shared/communication-fast-vendor/'+x);
 SPEAKER_RUNTIME.push('./shared/communication-pocket.js','./shared/communication-vendor/sentencepiece.js',...['a2','a5','b2','b4'].map(x=>'./shared/communication-voices/'+x+'.bin'));
 SHELL.push('./shared/hub-library.js');
+SHELL.push(...['switch-input','switch-runtime','switch-settings','settings-code','settings-code-panel',
+  'hub-rows','aim-pause','shot','choose-lane','sports-menu'].map(name=>'./shared/'+name+'.js'));
 // The small shell installs quickly. The complete library is requested on PWA
 // installation/launch or explicitly from the Hub's offline controls.
 const LIBRARY='benny-offline-library-v1', META='benny-offline-meta-v1';

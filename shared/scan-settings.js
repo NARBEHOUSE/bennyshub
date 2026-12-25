@@ -43,27 +43,33 @@ window.NarbeScanSettings = (function () {
       value.id = id + '-status';
       row.append(detail, value);
       button.append(kicker, heading, row);
-      const change = (direction=1) => {
+      const apply = (direction, patch) => {
         if (disposed || button.disabled) return;
         const before = revision;
-        manager.updateSettings(mutate(manager.getSettings(),direction));
+        manager.updateSettings(patch || mutate(manager.getSettings(),direction));
         // Scan Manager normally notifies synchronously. Rendering here also
         // supports compatible adapters which notify on a later task.
         if (revision === before) render();
         const entry = cards.get(id);
         return onAnnounce?.(entry.announcement, button, manager.getSettings());
       };
+      const change = (direction=1) => {
+        if (disposed || button.disabled) return;
+        if (id === 'autoscan' && manager.getSettings().autoScan &&
+            window.NarbeSwitchInput?.confirmAutoOff?.(() => apply(direction, {autoScan:false}), {button})) return;
+        return apply(direction);
+      };
       const click=()=>change(1);
       if(bindCycle&&['parking','parking-loops','sensitivity','scanspeed'].includes(id))listeners.push(bindCycle(button,change));
       else {button.addEventListener('click',click);listeners.push(()=>button.removeEventListener('click',click));}
-      cards.set(id, { button, value, title, description, announcement: '' });
+      cards.set(id, { button, value, title, heading, detail, announcement: '' });
       return button;
     }
     function setValue(id, value, spokenValue = value, pressed) {
       const entry = cards.get(id);
       entry.value.textContent = String(value);
-      entry.announcement = entry.title + ': ' + spokenValue;
-      entry.button.setAttribute('aria-label', entry.announcement + '. ' + entry.description);
+      entry.announcement = entry.heading.textContent + ': ' + spokenValue;
+      entry.button.setAttribute('aria-label', entry.announcement + '. ' + entry.detail.textContent);
       if (pressed !== undefined) entry.button.setAttribute('aria-pressed', String(pressed));
     }
     const heading = node('h2', '', 'Scan');
@@ -77,6 +83,8 @@ window.NarbeScanSettings = (function () {
       settings => ({ autoScan: !settings.autoScan }));
     mode.setAttribute('aria-controls', autoOptions.id);
     modeGroup.append(mode);
+    modeGroup.append(card('row-scanning', 'Game and tool menu scanning', '',
+      settings => ({ rowScanning: !settings.rowScanning })));
     autoOptions.append(
       card('parking', 'Parking', 'Off keeps scanning. With parking on, menus open parked and Enter starts the scan; then park when chosen, or after complete loops.',
         (settings,direction) => ({ parking: parkingModes[(parkingModes.indexOf(settings.parking) + direction + parkingModes.length) % parkingModes.length] })),
@@ -98,9 +106,30 @@ window.NarbeScanSettings = (function () {
     function render() {
       if (disposed) return;
       const settings = manager.getSettings();
+      if (window.NarbeSwitchInput?.desktop) {
+        const prefs = manager.getSwitchPreferences();
+        const scan = window.NarbeSwitchSettings.label(prefs.switchBindings.scan);
+        const select = window.NarbeSwitchSettings.label(prefs.switchBindings.select);
+        cards.get('sensitivity').heading.textContent = 'Input Sensitivity';
+        cards.get('sensitivity').detail.textContent = 'Anti-tremor delay after release. Filters quick extra presses in both activation modes.';
+        cards.get('autoscan').detail.textContent = settings.autoScan
+          ? 'One switch. Choices move automatically. Use ' + select + ' to choose.'
+          : 'Two switches. Use ' + scan + ' to move and ' + select + ' to choose. Turn on for one switch.';
+        cards.get('parking').detail.textContent = settings.parking === 'off'
+          ? 'Menus scan continuously. Turn on to start each new menu parked.'
+          : 'Use ' + select + ' to start scanning. ' + (settings.parking === 'chosen'
+            ? 'Choose Park between the last and first items to stop.' : 'Scanning stops after the selected number of loops.');
+        const brake = cards.get('spacebrake');
+        brake.heading.textContent = scan === 'Spacebar' ? 'Space brake' : 'Scan brake';
+        brake.detail.textContent = 'Tap ' + scan + ' to freeze or resume a choice. ' + select + ' still selects it.' +
+          (prefs.selectionActivation === 'release' && prefs.longPressShortcuts ? ' Hold it to pause while held.' : '');
+      }
       const seconds = speeds[settings.scanSpeedIndex] / 1000;
       const sensitivity = sensitivities[settings.inputSensitivityIndex];
       setValue('autoscan', settings.autoScan ? 'On' : 'Off', undefined, settings.autoScan);
+      cards.get('row-scanning').detail.textContent = 'Only the Games and Tools menus change. Controls inside apps stay the same. ' +
+        (settings.rowScanning ? 'Choose a row, then an item.' : 'Scan one item at a time.');
+      setValue('row-scanning', settings.rowScanning ? 'Row to cell' : 'Cell scanning', undefined, settings.rowScanning);
       setValue('scanspeed', seconds + ' sec', seconds + (seconds === 1 ? ' second' : ' seconds'));
       setValue('parking', parkingLabels[settings.parking]);
       setValue('parking-loops', settings.loopsBeforeParking);

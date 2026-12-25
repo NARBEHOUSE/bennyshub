@@ -19,6 +19,7 @@
       if(!valid(press)){if(held===press)press.consumed=true;return;}
       press.consumed=true;
       const token=revision,began=Date.now(),ticket=actions.get(press.button)(-1);
+      if(settings().repeatWhileHeld==='once')return;
       const schedule=result=>{
         if(token!==revision||!valid(press))return;
         const interval=settings().scanInterval;

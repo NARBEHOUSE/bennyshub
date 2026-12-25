@@ -40,7 +40,9 @@ function harness(files,stores=new Map()){
   const client={url:SCOPE,postMessage:message=>messages.push(JSON.parse(JSON.stringify(message)))};
   // Keep network timeout behavior real without making tests wait production seconds.
   // Referenced (not unref'd): a download waiting out a retry delay must keep the test alive.
-  const workerTimer=(callback,delay)=>setTimeout(callback,Math.min(delay,40));
+  // Three deadlines and two retry delays must fit the 250 ms test guard,
+  // including Windows timer rounding. Production deadlines stay unchanged.
+  const workerTimer=(callback,delay)=>setTimeout(callback,Math.min(delay,10));
   const context={URL,Request,Response,Headers,AbortController,Uint8Array,crypto:crypto.webcrypto,caches,fetch:fetcher,setTimeout:workerTimer,clearTimeout,
     self:{registration:{scope:SCOPE},addEventListener:(name,fn)=>{events[name]=fn;},clients:{matchAll:async()=>[client],claim:async()=>{}},skipWaiting:async()=>{}}};
   vm.runInNewContext(source,context);
