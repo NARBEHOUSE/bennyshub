@@ -32,8 +32,9 @@ async function partialResponse(request, response) {
 async function saved(url) {
   // Saved entries have no query string (cache tags such as ?v=2026.12.19.1 are for browsers, not the library).
   const key = new URL(url); key.search = ''; key.hash = '';
-  return await caches.match(key.href, { ignoreVary: true })
-    || (key.pathname.endsWith('/') ? await caches.match(key.href + 'index.html', { ignoreVary: true }) : undefined);
+  const library = await caches.open('benny-offline-library-v1');
+  return await library.match(key.href, { ignoreVary: true })
+    || (key.pathname.endsWith('/') ? await library.match(key.href + 'index.html', { ignoreVary: true }) : undefined);
 }
 
 self.addEventListener('fetch', event => {
@@ -43,7 +44,8 @@ self.addEventListener('fetch', event => {
     const hit = await saved(request.url).catch(() => undefined);
     if (hit) return partialResponse(request, hit);
     try {
-      return await fetch(request);
+      // Color Splash can also save books when opened directly, outside the Hub.
+      return await (self.bennyStandaloneFetch ? self.bennyStandaloneFetch(request) : fetch(request));
     } catch (error) {
       return new Response(OFFLINE_MESSAGE, { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
     }

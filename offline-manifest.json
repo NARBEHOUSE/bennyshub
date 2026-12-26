@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "9abf15ed9e377d0d8aa81028ccc7caf2bb50327c2c10ae21cb780282d61b35a4",
-  "totalBytes": 62922683,
+  "version": "6c3b3292d5662e28b274eb5f1ad04ac62568acef12a98736657aa4634fd00d89",
+  "totalBytes": 62922898,
   "assets": [
     {
       "url": "./LICENSE",
@@ -1270,8 +1270,8 @@
     },
     {
       "url": "./shared/game-offline-sw.js",
-      "revision": "2fb75fc6d6e56860b95fab3792eab6efdc18d3889c338a5c6b0c4d44105c72b6",
-      "bytes": 2979
+      "revision": "75813bfb8af5db811acfd0e92d284e34ba8b8a7dc9c0fb6c229ed262a430f370",
+      "bytes": 3194
     },
     {
       "url": "./shared/graphics-quality.js",
