@@ -3,15 +3,16 @@ const { chromium, expect } = require('@playwright/test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
+const os = require('node:os');
+const { version: extensionVersion } = require('../extension/manifest.json');
 const root = path.resolve(__dirname, '..');
 const option = name => process.argv[process.argv.indexOf(name) + 1];
 const base = (process.argv.includes('--base') ? option('--base') : process.env.HUB_TEST_ORIGIN || 'http://127.0.0.1:4173').replace(/\/$/, '');
 const executablePath = process.argv.includes('--browser-path') ? option('--browser-path') : process.env.HUB_TEST_BROWSER_PATH ||
   (process.platform === 'win32' ? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe' : undefined);
 const artifacts = path.join(root, 'artifacts', 'journal-companion-storage');
-const run = path.join(artifacts, 'acceptance-' + Date.now());
-const extension = path.join(run, 'extension');
-const profile = path.join(run, 'profile');
+const initialDirectory = process.cwd();
+let tempRoot, run, extension, profile;
 const checks = [], errors = [], unexpectedDialogs = [], fileChoosers = [];
 const prefix = 'benny-web:v1:streaming.';
 const paths = Object.fromEntries(['journal', 'keyboard', 'streaming', 'dayhub'].map(app => [app, '/bennyshub/apps/tools/' + app + '/index.html']));
@@ -31,6 +32,7 @@ async function launch() {
   page = await context.newPage();
   const worker = context.serviceWorkers()[0] || await context.waitForEvent('serviceworker', { timeout: 15000 });
   assert.match(worker.url(), /^chrome-extension:\/\//);
+  assert.equal(await worker.evaluate(() => chrome.runtime.getManifest().version), extensionVersion);
 }
 function trackPage(target) {
   target.on('pageerror', error => errors.push({ phase, url: target.url(), message: error.message, stack: error.stack }));
@@ -85,9 +87,15 @@ async function verifyApps(expected, label) {
 }
 
 (async () => {
-  await fs.mkdir(run, { recursive: true });
+  await fs.mkdir(artifacts, { recursive: true });
+  tempRoot = await fs.realpath(os.tmpdir());
+  run = await fs.mkdtemp(path.join(tempRoot, 'benny-companion-storage-'));
+  extension = path.join(run, 'extension');
+  profile = path.join(run, 'profile');
+  if (executablePath) assert.ok(path.isAbsolute(executablePath), 'Browser path must be absolute');
+  process.chdir(run);
   await fs.cp(path.join(root, 'extension'), extension, { recursive: true });
-  assert.equal(JSON.parse(await fs.readFile(path.join(extension, 'manifest.json'), 'utf8')).version, '1.0.8');
+  assert.equal(JSON.parse(await fs.readFile(path.join(extension, 'manifest.json'), 'utf8')).version, extensionVersion);
   await launch();
   phase = 'legacy migration';
   const seeded = {
@@ -232,7 +240,7 @@ async function verifyApps(expected, label) {
     await new Promise(resolve => setTimeout(resolve, 400));
     await route.continue();
   });
-  await verifyApps(expected, 'Companion 1.0.8 preserves all four libraries and the unfinished journal draft across browser restart');
+  await verifyApps(expected, 'Companion ' + extensionVersion + ' preserves all four libraries and the unfinished journal draft across browser restart');
   await dataPage();
   const afterRestart = await snapshot();
   assert.equal(afterRestart.journal.mode, 'companion');
@@ -241,7 +249,7 @@ async function verifyApps(expected, label) {
   assert.deepEqual(unexpectedDialogs, []);
   assert.deepEqual(fileChoosers.filter(value => value !== 'caregiver backups'), []);
   passed('No page errors, unexpected dialogs or file pickers during ordinary app use');
-  const report = { base, extensionVersion: '1.0.8', isolatedProfile: profile, checks, errors, unexpectedDialogs, fileChoosers };
+  const report = { base, extensionVersion, isolatedProfile: profile, checks, errors, unexpectedDialogs, fileChoosers };
   await fs.writeFile(path.join(artifacts, 'real-companion-storage-report.json'), JSON.stringify(report, null, 2));
   console.log('Companion storage acceptance passed: ' + checks.length + ' groups.');
 })().catch(async error => {
@@ -251,7 +259,16 @@ async function verifyApps(expected, label) {
     local: Object.fromEntries(Object.keys(localStorage).filter(key => /companion|kb_settings/.test(key)).map(key => [key, localStorage.getItem(key)])),
     remoteKeyboard: await BennyExtension.request('APP_DATA_READ', { app: 'keyboard' }, 2000).catch(error => ({ error: error.message }))
   })).catch(() => null);
-  await fs.writeFile(path.join(artifacts, 'real-companion-storage-failure.json'), JSON.stringify({ phase, message: error.message, checks, errors, unexpectedDialogs, fileChoosers, profile, storage }, null, 2));
+  await fs.writeFile(path.join(artifacts, 'real-companion-storage-failure.json'), JSON.stringify({ extensionVersion, phase, message: error.message, checks, errors, unexpectedDialogs, fileChoosers, profile, storage }, null, 2));
   await page?.screenshot({ path: path.join(artifacts, 'real-companion-storage-failure.png'), fullPage: true }).catch(() => {});
   process.exitCode = 1;
-}).finally(async () => { await context?.close(); });
+}).finally(async () => {
+  await context?.close();
+  process.chdir(initialDirectory);
+  if (!run) return;
+  const resolved = await fs.realpath(run);
+  assert.equal(resolved, run);
+  assert.equal(path.dirname(resolved), tempRoot);
+  assert.ok(path.basename(resolved).startsWith('benny-companion-storage-'));
+  await fs.rm(resolved, { recursive: true, maxRetries: 5, retryDelay: 200 });
+});

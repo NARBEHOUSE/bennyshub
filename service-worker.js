@@ -1,4 +1,4 @@
-const CACHE='benny-web-experiment-v86';
+const CACHE='benny-web-experiment-v87';
 const SHELL=['./','./index.html','./apps/tools/tools.json','./apps/games/games.json','./shared/usage-analytics.js','./shared/extension-client.js','./shared/tool-gate.js','./shared/web-data.js','./shared/web-tool.css','./shared/web-tool-ui.js','./shared/scan-manager.js','./shared/voice-manager.js','./shared/ios-audio-fix.js','./extension-setup.html','./setup.js','./data-settings.html','./data-settings.js','./pwa.js','./manifest.webmanifest','./images/BeaminBenny.png','./images/narbefoundation.png','./images/pwa-192.png','./images/pwa-512.png','./images/favicon-16.png','./images/favicon-32.png','./images/apple-touch-icon.png',...['dayhub','journal','streaming'].map(x=>'./images/tools/'+x+'.png'),...['dayhub/index.html','dayhub/app.js','dayhub/style.css','dayhub/day-services.js','journal/index.html','journal/app.js','journal/style.css','journal/predictions.js','journal/questions.json','streaming/index.html','streaming/app.js','streaming/style.css','streaming/web-streaming.js','streaming/keyboard_integration.js','streaming/predictions.js','streaming/editor.html','streaming/editor.js','streaming/editor-files.js','streaming/metadata-config.js','streaming/tmdb-logo.svg','streaming/data.json','streaming/episodes.json'].map(x=>'./apps/tools/'+x)];
 SHELL.push('./companion-setup.css','./companion-privacy.html','./apps/tools/journal/journal-look.css','./apps/tools/journal/calendar-view.js',...['index.html','style.css','app.js','predictions.js','web_keyboard_predictions.json'].map(x=>'./apps/tools/keyboard/'+x));
 SHELL.push(...['playback-links.js','library-merge.js','quick-add.js','quick-add.css','collections/index.json',...['netflix','disney','hulu','prime','tubi','youtube'].map(s=>'collections/'+s+'-starter.json')].map(x=>'./apps/tools/streaming/'+x));
@@ -76,18 +76,28 @@ function validateManifest(value,base){
   if(!Number.isSafeInteger(value.totalBytes)||value.totalBytes!==value.assets.reduce((sum,item)=>sum+item.bytes,0))throw Error('Invalid offline library size.');
   return value;
 }
-async function gameManifests(){
+async function revisionOf(body){
+  return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',body)),x=>x.toString(16).padStart(2,'0')).join('');
+}
+async function gameManifests(hub){
+  const entry=hub.assets.find(item=>new URL(item.url,self.registration.scope).href===GAMES_URL);
   const catalog=await retrying(()=>fetchWithTimeout(GAMES_URL,{cache:'no-store'},async response=>{
     if(!response.ok)throw unavailable('The games list could not be downloaded.',response);
-    return response.json();
+    // A mixed release must not use a truncated or out-of-date list to prune the library.
+    const body=await response.arrayBuffer();
+    if(entry&&await revisionOf(body)!==entry.revision)throw Error("The games list is being updated. Please retry shortly.");
+    return new Response(body).json();
   }));
-  const repos=[...new Set((catalog?.games||[]).filter(game=>!game.onlineOnly&&typeof game.path==='string')
+  if(!Array.isArray(catalog?.games)||!catalog.games.length||catalog.games.some(game=>typeof game?.path!=='string'||
+    (game.path.startsWith('/')? !/^\/[a-z0-9][a-z0-9-]{0,99}\/$/.test(game.path) : !game.path.startsWith('apps/games/'))))
+    throw Error('The games list is incomplete. Please try again.');
+  const repos=[...new Set(catalog.games
     .map(game=>/^\/([a-z0-9][a-z0-9-]{0,99})\//.exec(game.path)?.[1]).filter(repo=>repo&&gameBase(repo)!==self.registration.scope))];
   const lists=await Promise.all(repos.map(repo=>retrying(()=>fetchWithTimeout(gameBase(repo)+'offline.json',{cache:'no-store'},async response=>{
-    // A game that has no list yet (or no longer has one) plays online only; anything else pauses the download.
-    if(response.status===404)return null;
-    if(!response.ok)throw unavailable('A game’s offline list could not be downloaded.',response);
+    if(!response.ok)throw unavailable('A game is missing its download list. Please try again later.',response);
     const list=validateManifest(await response.json(),gameBase(repo));
+    if(!list.assets.some(item=>new URL(item.url,gameBase(repo)).href===gameBase(repo)+'index.html'))
+      throw Error('A game is missing its start page. Please try again later.');
     return {repo,version:list.version,totalBytes:list.totalBytes,assets:list.assets.map(item=>({...item,url:new URL(item.url,gameBase(repo)).href}))};
   }))));
   // Game folders the Hub still opens from inside itself (a relative catalog path, "apps/games/<FOLDER>/...").
@@ -95,7 +105,7 @@ async function gameManifests(){
   const hubFolders=[...new Set((catalog?.games||[]).filter(game=>typeof game.path==='string'&&!game.path.startsWith('/')).map(game=>{
     try{const href=new URL(game.path,scope).href;return href.startsWith(scope)?/^apps\/games\/([^/]+)\//.exec(href.slice(scope.length))?.[1]:null;}catch{return null;}
   }).filter(Boolean))];
-  return {lists:lists.filter(Boolean),hubFolders};
+  return {lists,hubFolders};
 }
 // A game the catalog no longer opens, from a Hub folder or from its own repo (it moved, or was retired), can't be
 // reached from this Hub. Its saved files are deleted before the download starts, so moving games never needs room for
@@ -117,12 +127,18 @@ async function storedManifest(){
   })().catch(()=>null);
   return manifestPromise;
 }
-async function latestManifest(){
+// A size preview reads the inventories only. It must never replace a saved download.
+let pendingPreview;
+function previewManifest(){
+  if(!pendingPreview)pendingPreview=readManifest().finally(()=>{pendingPreview=null;});
+  return pendingPreview;
+}
+async function readManifest(){
   const hub=await retrying(()=>fetchWithTimeout(MANIFEST_URL,{cache:'no-store'},async response=>{
     if(!response.ok)throw unavailable('The offline library list could not be downloaded.',response);
     return validateManifest(await response.json());
   }));
-  const {lists:games,hubFolders}=await gameManifests();
+  const {lists:games,hubFolders}=await gameManifests(hub);
   // One list for the whole library, so inventory, progress and pruning work as before.
   const value=validateManifest({
     schema:1,
@@ -132,10 +148,19 @@ async function latestManifest(){
     games:games.map(game=>game.repo),
     hubGames:hubFolders
   });
+  return value;
+}
+async function latestManifest(){
+  const value=await previewManifest();
+  const saved=await inventory(value);
+  await checkStorage(saved.newBytes);
+  // Keep the previous metadata and all reachable games until this snapshot
+  // covers the installed catalog. Check again after downloading before final cleanup.
+  if(!await coversCatalog(value))throw Error('The game list has changed. Reopen the Hub to finish the download.');
   await (await caches.open(META)).put(MANIFEST_URL,new Response(JSON.stringify(value),{headers:{'Content-Type':'application/json'}}));
   manifestPromise=Promise.resolve(value);libraryGames=value.games;
   urlSet=null;urlSetManifest=null;
-  return value;
+  return {manifest:value,saved};
 }
 // Each status names the games whose files the library holds, so the Hub page can register their workers. Kept in
 // memory and set whenever a list is loaded: a status must never wait on a (possibly slow) storage read.
@@ -149,13 +174,44 @@ async function notify(status){
 }
 async function inventory(manifest){
   const cache=await caches.open(LIBRARY),pending=[];
-  let completed=0,completedBytes=0;
-  for(const entry of manifest.assets){
-    const response=await cache.match(new URL(entry.url,self.registration.scope).href);
-    if(response?.headers.get(REVISION_HEADER)===entry.revision){completed++;completedBytes+=entry.bytes;}
-    else pending.push(entry);
+  let completed=0,completedBytes=0,newBytes=0;
+  // Limit concurrent Cache reads on phones. Keep the download order stable.
+  for(let start=0;start<manifest.assets.length;start+=16){
+    const batch=manifest.assets.slice(start,start+16);
+    const hits=await Promise.all(batch.map(async entry=>{
+      const response=await cache.match(new URL(entry.url,self.registration.scope).href);
+      return response?response.headers.get(REVISION_HEADER)===entry.revision:null;
+    }));
+    batch.forEach((entry,i)=>{
+      if(hits[i]){completed++;completedBytes+=entry.bytes;}
+      else {pending.push(entry);if(hits[i]===null)newBytes+=entry.bytes;}
+    });
   }
-  return {cache,pending,completed,completedBytes};
+  return {cache,pending,completed,completedBytes,newBytes};
+}
+// Count only absent files. Unchanged files need no download and an in-place
+// update can reuse existing space. The actual cache write remains authoritative.
+async function checkStorage(bytes){
+  const storage=self.navigator?.storage;
+  if(!bytes||!storage?.estimate)return;
+  let estimate,timer;
+  try{
+    estimate=await Promise.race([storage.estimate(),new Promise(resolve=>{timer=setTimeout(resolve,1500);})]);
+  }catch{return;}finally{clearTimeout(timer);}
+  const {quota,usage}=estimate||{};
+  if(!Number.isFinite(quota)||!Number.isFinite(usage)||quota<=0||usage<0)return;
+  const shortage=bytes-Math.max(0,quota-usage);
+  if(shortage>0)throw Error('There is not enough browser storage. Free at least '+Math.ceil(shortage/1e6)+' MB, then choose Resume download.');
+}
+// A pre-upgrade download can be intact but lack a game in the current shell.
+async function coversCatalog(manifest){
+  const cached=await (await caches.open(CACHE)).match(GAMES_URL);
+  if(!cached)return true;
+  const catalog=await cached.json().catch(()=>null);
+  return Array.isArray(catalog?.games)&&catalog.games.length>0&&catalog.games.every(game=>
+    typeof game?.path==='string'&&(game.path.startsWith('/')
+      ? manifest.games?.includes(game.path.split('/')[1])
+      : manifest.hubGames?.includes(/^apps\/games\/([^/]+)\//.exec(game.path)?.[1])));
 }
 async function reportStatus(client){
   let state=progress;
@@ -164,11 +220,12 @@ async function reportStatus(client){
     if(manifest){
       libraryGames=manifest.games||[];
       const saved=await inventory(manifest);
-      state={phase:saved.pending.length?'paused':'ready',completed:saved.completed,total:manifest.assets.length,completedBytes:saved.completedBytes,totalBytes:manifest.totalBytes};
+      const complete=!saved.pending.length&&await coversCatalog(manifest);
+      state={phase:complete?'ready':'paused',completed:saved.completed,total:manifest.assets.length,completedBytes:saved.completedBytes,totalBytes:manifest.totalBytes};
       if(saved.pending.length&&progress?.error)state.error=progress.error;
     }else state={phase:'idle',completed:0,total:0};
   }
-  client?.postMessage({type:'HUB_OFFLINE_STATUS',...state,games:libraryGames});
+  client?.postMessage({type:'HUB_OFFLINE_STATUS',...(downloading?progress:state),games:libraryGames});
 }
 async function saveAsset(cache,entry){
   const url=new URL(entry.url,self.registration.scope).href;
@@ -177,7 +234,7 @@ async function saveAsset(cache,entry){
     const response=await fetch(url,{cache:'no-store',signal:abort.signal});
     if(!response.ok||response.status!==200)throw unavailable('A library file could not be downloaded.',response);
     const body=await response.arrayBuffer();
-    const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',body)),x=>x.toString(16).padStart(2,'0')).join('');
+    const digest=await revisionOf(body);
     if(digest!==entry.revision)throw Error('The library is being updated. Please retry shortly.');
     const headers=new Headers(response.headers);
     headers.set(REVISION_HEADER,entry.revision);
@@ -192,19 +249,21 @@ function downloadLibrary(){
     let state={phase:'checking',completed:0,total:0,completedBytes:0,totalBytes:0};
     await notify(state);
     try{
-      let manifest;
-      try{manifest=await latestManifest();}catch(error){
+      let manifest,saved;
+      try{({manifest,saved}=await latestManifest());}catch(error){
         // A fully downloaded installation stays Ready when launched offline.
         const previous=await storedManifest();
         if(previous){
           libraryGames=previous.games||[];
           const saved=await inventory(previous);
           state={...state,completed:saved.completed,total:previous.assets.length,completedBytes:saved.completedBytes,totalBytes:previous.totalBytes};
-          if(!saved.pending.length){await notify({...state,phase:'ready'});return;}
+          const disconnected=self.navigator?.onLine===false||['TypeError','AbortError'].includes(error.name);
+          if(disconnected&&!saved.pending.length&&await coversCatalog(previous)){
+            await notify({...state,phase:'ready'});return;
+          }
         }
         throw error;
       }
-      const saved=await inventory(manifest);
       await dropUnreachableGames(saved.cache,manifest);
       state={phase:'downloading',completed:saved.completed,total:manifest.assets.length,completedBytes:saved.completedBytes,totalBytes:manifest.totalBytes};
       await notify({...state});
@@ -218,6 +277,7 @@ function downloadLibrary(){
         }
       }));
       if(failure)throw failure;
+      if(!await coversCatalog(manifest))throw Error('The game list has changed. Reopen the Hub to finish the download.');
       // Prune removed public assets only after the replacement library is complete.
       const current=new Set(manifest.assets.map(item=>new URL(item.url,self.registration.scope).href));
       for(const key of await saved.cache.keys())if(!current.has(key.url))await saved.cache.delete(key);
@@ -238,6 +298,10 @@ self.addEventListener('message',e=>{
   if(!e.source?.url?.startsWith(self.registration.scope))return;
   if(e.data?.type==='HUB_DOWNLOAD_OFFLINE')e.waitUntil(downloadLibrary());
   if(e.data?.type==='HUB_GET_OFFLINE_STATUS')e.waitUntil(reportStatus(e.source));
+  if(e.data?.type==='HUB_GET_OFFLINE_SIZE')e.waitUntil(previewManifest().then(
+    ({totalBytes})=>e.source.postMessage({type:'HUB_OFFLINE_SIZE',totalBytes}),
+    ()=>e.source.postMessage({type:'HUB_OFFLINE_SIZE',totalBytes:0})
+  ));
 });
 
 async function partialResponse(request,response){

@@ -1,6 +1,6 @@
 'use strict';
 // Navigation regression, not the full-library acceptance test. Serve an explicit
-// current-source manifest subset to exercise real Hub iframes without 500 MB per
+// current-source manifest subset to exercise real Hub iframes without a full download per
 // retry. No game is opened until its library download has completed.
 const {chromium}=require('@playwright/test');
 const assert=require('node:assert/strict');
@@ -8,6 +8,7 @@ const fs=require('node:fs/promises'),path=require('node:path'),http=require('nod
 const {createOfflineManifest}=require('./offline-manifest.cjs');
 const root=path.resolve(__dirname,'..'),output=process.env.HUB_OFFLINE_REPORT_DIR||path.join(root,'artifacts/hub-offline-navigation');
 const gameRoot=path.resolve(root,'../GAMES/benny-says');
+const catalog={games:require('../apps/games/games.json').games.filter(g=>g.path==='/benny-says/')};
 const publicFiles=new Map();
 const hash=data=>crypto.createHash('sha256').update(data).digest('hex');
 // Mirror the game publisher's list in memory. The ignored offline.json on disk
@@ -44,6 +45,7 @@ const server=http.createServer(async(req,res)=>{
   if(key==='/bennyshub/offline-manifest.json')body=JSON.stringify(manifest);
   else if(key==='/bennyshub/service-worker.js')body=legacy?oldWorker:newWorker;
   else if(key==='/benny-says/offline.json')body=JSON.stringify(game);
+  else if(key==='/bennyshub/apps/games/games.json')body=JSON.stringify(catalog);
   else if(publicFiles.has(key))body=await fs.readFile(publicFiles.get(key));
   else {res.writeHead(404);res.end('Not found');return;}
   res.writeHead(200,{'Content-Type':mime[path.extname(key)]||'application/octet-stream','Cache-Control':'no-store'});res.end(body);
@@ -89,17 +91,19 @@ async function launch(page,category,title,expected){
   publicFiles.set('/bennyshub/'+name,path.join(root,name));
  }
  manifest.assets=manifest.assets.filter(e=>!e.url.startsWith('./apps/')||e.url.includes('/keyboard/')||e.url.endsWith('/games.json')||e.url.endsWith('/tools.json'));
+ const catalogEntry=manifest.assets.find(e=>e.url.endsWith('/games.json'));
+ catalogEntry.revision=hash(JSON.stringify(catalog));catalogEntry.bytes=Buffer.byteLength(JSON.stringify(catalog));
  manifest.totalBytes=manifest.assets.reduce((sum,e)=>sum+e.bytes,0);
  manifest.version=hash(JSON.stringify(manifest.assets));report.gameAssets=game.assets.length;
  report.assetCount=manifest.assets.length;report.bytes=manifest.totalBytes;
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  base='http://127.0.0.1:'+server.address().port+'/bennyshub/';
- browser=await chromium.launch({channel:'chrome',headless:true,args:['--disable-background-networking','--disable-sync','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1','--proxy-server=http://127.0.0.1:9']});
+ browser=await chromium.launch({executablePath:process.env.HUB_BROWSER_PATH||chromium.executablePath(),headless:true,args:['--disable-background-networking','--disable-sync','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1','--proxy-server=http://127.0.0.1:9']});
  const context=await browser.newContext({viewport:{width:412,height:915},isMobile:true,hasTouch:true,userAgent:'Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'});
  context.setDefaultTimeout(15000);
  await context.route('**/*',route=>new URL(route.request().url()).origin===new URL(base).origin?route.continue():route.abort('blockedbyclient'));
  const page=await context.newPage();
- page.on('pageerror',error=>report.errors.push(error.message));
+ page.on('pageerror',error=>report.errors.push(error.stack||error.message));
  await page.goto(base,{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>navigator.serviceWorker.controller&&!document.querySelector('#offline-download').disabled);
  await page.locator('#modal-cancel').click();

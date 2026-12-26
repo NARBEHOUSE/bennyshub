@@ -329,7 +329,6 @@
       "title": "Benny's Fish Mystery",
       "description": "Tag fish, haul up lost treasures with a magnet and help Walt solve the mystery of Whispering Lake.",
       "path": "/bennys-fish-mystery/",
-      "onlineOnly": true,
       "image": "images/games/bennysfishmystery.png?v=1cbae4318b2b",
       "genres": [
         "Simulation",
@@ -383,7 +382,6 @@
       "title": "Switch Stories",
       "description": "Illustrated stories that come to life with each press, with read-aloud, adjustable text and high contrast.",
       "path": "/switch-stories/",
-      "onlineOnly": true,
       "image": "images/games/switchstories.png?v=e21c1c7eabce",
       "genres": [
         "Interactive",
@@ -438,7 +436,6 @@
       "title": "Ben's Food Court",
       "description": "Run a mall food court: customers order, and you make each order one step at a time. Earn stars to open new restaurants.",
       "path": "/bens-food-court/",
-      "onlineOnly": true,
       "image": "images/games/bensfoodcourt.png?v=61819c36f651",
       "genres": [
         "Simulation",
@@ -461,7 +458,6 @@
       "title": "NARBE Color Splash",
       "description": "Color 96 pages in eight coloring books, one press at a time, or pick every color yourself. No wrong colors, no timer.",
       "path": "/color-splash/",
-      "onlineOnly": true,
       "image": "images/games/narbecolorsplash.png?v=bbd12f972299",
       "genres": [
         "Interactive",
@@ -473,7 +469,6 @@
       "title": "NARBE A Maze In Stories",
       "description": "Walk story mazes on pirate islands, in space and in a spooky castle. Meet people, find things and find the way out.",
       "path": "/a-maze-in-stories/",
-      "onlineOnly": true,
       "image": "images/games/narbeamazeinstories.png?v=b68a7a0cd417",
       "genres": [
         "Puzzle",

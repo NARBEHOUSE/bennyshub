@@ -58,9 +58,10 @@ test('all Hub catalog entry pages and thumbnails are represented by the offline 
     const catalog=JSON.parse(await fs.readFile(path.join(root,'apps',kind,kind+'.json'),'utf8'));
     for(const item of catalog[kind]){
       // Games in their own repos (/<repo>/, scripts/big-games.cjs) bring their own pages and offline list: only their
-      // thumbnail ships here. Online-only games are always such repos.
+      // thumbnail ships here.
       const ownRepo=item.path.startsWith('/');
-      if(ownRepo||item.onlineOnly)assert.ok(require('../scripts/big-games.cjs').BIG_GAMES.some(name=>item.path==='/'+name+'/'),kind+': '+item.id+' path is a game repo');
+      if(kind==='games')assert.ok(ownRepo&&!item.onlineOnly,'Every game must support offline play: '+item.id);
+      if(ownRepo)assert.ok(require('../scripts/big-games.cjs').BIG_GAMES.some(name=>item.path==='/'+name+'/'),kind+': '+item.id+' path is a game repo');
       for(const field of ownRepo?['image']:['path','image']){const local=item[field].split('?')[0];assert.ok(urls.has(assetUrl(local)),kind+': '+item.id+' '+field);}
     }
   }

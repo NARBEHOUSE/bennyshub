@@ -62,10 +62,9 @@ let browser, server, aac;
   await tap(hub, 'Enter');
   check(await dialogOpen(hub), 'Choosing Exit opens the confirmation instead of closing');
   check(await hub.locator('#exit-modal').getAttribute('role') === 'alertdialog' && await hub.locator('#exit-modal-title').textContent() === "Exit Benny's Hub?", 'Confirmation is an alert dialog titled Exit Benny\'s Hub?');
-  check(await dialogSelected(hub) !== 'exit-confirm', 'Nothing in the confirmation is pre-selected');
+  check(await dialogSelected(hub) === 'exit-cancel', 'The confirmation starts with Cancel selected');
   check(await hub.locator('#exit-modal-note').isVisible() && (await hub.locator('#exit-modal-note').textContent()).includes('opened from a shortcut'), 'The confirmation explains Exit needs the Hub opened from a shortcut');
-  await tap(hub, 'Space');
-  check(await dialogSelected(hub) === 'exit-cancel', 'Cancel is the first scan choice');
+  check(await hub.evaluate(() => menuItems().map(menuId).join(',')) === 'exit-cancel,exit-confirm', 'Only Cancel and Exit are scanned');
   await hub.screenshot({path: path.join(out, 'exit-confirm-desktop.png')});
   await tap(hub, 'Enter');
   check(!await dialogOpen(hub) && !hub.isClosed(), 'Cancel keeps the Hub open');
@@ -86,7 +85,7 @@ let browser, server, aac;
   }
   check(await hub.evaluate(() => history.length) === 1, 'Opening and closing games adds no back-history');
   await ready(hub);
-  await toExit(hub); await tap(hub, 'Enter'); await tap(hub, 'Space'); await tap(hub, 'Space');
+  await toExit(hub); await tap(hub, 'Enter'); await tap(hub, 'Space');
   check(await dialogSelected(hub) === 'exit-confirm', 'Exit is the second scan choice');
   const closed = hub.waitForEvent('close', {timeout: 5000}).then(() => true, () => false);
   await tap(hub, 'Enter');
@@ -105,7 +104,7 @@ let browser, server, aac;
   await tap(sameTab, 'Space'); await tap(sameTab, 'Enter');
   check(!await dialogOpen(sameTab) && await sameTab.locator('#exit-confirm').isVisible() === false, 'Back to Hub returns to the main menu');
   await sameTab.click('#hub-exit');
-  check(await sameTab.locator('#exit-modal-text').textContent() === "This closes Benny's Hub. Choose Cancel to keep using it." && await sameTab.locator('#exit-confirm').isVisible() && await sameTab.locator('#exit-modal-note').isVisible(), 'Reopening Exit shows the normal confirmation again');
+  check(await sameTab.locator('#exit-modal-text').textContent() === "Exit closes Benny's Hub and returns you to your browser or desktop. Switch scanning stops there. You may need help to return. Choose Cancel to stay here." && await sameTab.locator('#exit-confirm').isVisible() && await sameTab.locator('#exit-modal-note').isVisible(), 'Reopening Exit shows the normal confirmation again');
   await sameTab.keyboard.press('Escape');
 
   // 3. Layout: one row on desktop, two by two on mid-size screens, stacked on phones.
@@ -120,7 +119,7 @@ let browser, server, aac;
   // 4. Launched straight to the Hub by another program (an AAC system), after playing a game.
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hub-exit-aac-'));
   const port = 9400 + Math.floor(Math.random() * 400);
-  aac = {proc: spawn(chromePath, ['--headless=new', '--remote-debugging-port=' + port, '--user-data-dir=' + dir, '--no-first-run', '--no-default-browser-check', base + '/bennyshub/index.html'], {stdio: 'ignore'}), dir};
+  aac = {proc: spawn(chromePath, ['--headless=new', '--remote-debugging-port=' + port, '--user-data-dir=' + dir, '--no-first-run', '--no-default-browser-check', base + '/bennyshub/index.html'], {cwd: dir, stdio: 'ignore'}), dir};
   for (let i = 0; i < 40 && !aac.browser; i++) { await sleep(250); try { aac.browser = await chromium.connectOverCDP('http://127.0.0.1:' + port); } catch {} }
   let launched;
   for (let i = 0; i < 40 && !launched; i++) { launched = aac.browser.contexts().flatMap(c => c.pages()).find(p => p.url().includes('/bennyshub/')); if (!launched) await sleep(250); }
@@ -129,7 +128,7 @@ let browser, server, aac;
   await launched.locator('#iframe-back').click(); await launched.waitForFunction(() => document.getElementById('app-iframe').getAttribute('src') === 'about:blank');
   await ready(launched);
   check(await launched.evaluate(() => history.length) === 1, 'An AAC-launched tab keeps one history entry after a game');
-  await toExit(launched); await tap(launched, 'Enter'); await tap(launched, 'Space'); await tap(launched, 'Space');
+  await toExit(launched); await tap(launched, 'Enter'); await tap(launched, 'Space');
   const aacClosed = launched.waitForEvent('close', {timeout: 5000}).then(() => true, () => false);
   await tap(launched, 'Enter');
   check(await aacClosed, 'Exit closes a tab an AAC system launched, even after a game');

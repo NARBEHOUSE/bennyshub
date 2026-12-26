@@ -44,12 +44,14 @@ function harness(files,stores=new Map()){
   // including Windows timer rounding. Production deadlines stay unchanged.
   const workerTimer=(callback,delay)=>setTimeout(callback,Math.min(delay,10));
   const context={URL,Request,Response,Headers,AbortController,Uint8Array,crypto:crypto.webcrypto,caches,fetch:fetcher,setTimeout:workerTimer,clearTimeout,
-    self:{registration:{scope:SCOPE},addEventListener:(name,fn)=>{events[name]=fn;},clients:{matchAll:async()=>[client],claim:async()=>{}},skipWaiting:async()=>{}}};
+    self:{navigator:{storage:{estimate:()=>h.estimate?.()}},registration:{scope:SCOPE},addEventListener:(name,fn)=>{events[name]=fn;},clients:{matchAll:async()=>[client],claim:async()=>{}},skipWaiting:async()=>{}}};
   vm.runInNewContext(source,context);
   h.update=next=>{const manifest=manifestFor(next);routes.set(url('offline-manifest.json'),new Response(JSON.stringify(manifest),{headers:{'Content-Type':'application/json'}}));for(const [relative,body]of Object.entries(next))routes.set(url(relative),new Response(body,{headers:{'Content-Type':relative.endsWith('.html')?'text/html':'application/octet-stream'}}));return manifest;};
   h.update(files);
   // Games in their own repos: games.json names them, and each lists its files at /<repo>/offline.json.
-  h.catalog={games:[]};
+  // Hub-only fixtures exercise zero external games with a valid embedded entry.
+  // A truly empty catalog is an invalid release and has a separate regression.
+  h.catalog={games:[{id:'local',path:'apps/games/FIXTURE/index.html'}]};
   h.setCatalog=()=>routes.set(url('./apps/games/games.json'),new Response(JSON.stringify(h.catalog),{headers:{'Content-Type':'application/json'}}));
   h.setCatalog();
   h.game=(repo,gameFiles,extra={})=>{
@@ -220,13 +222,30 @@ test('a game in its own repo is saved from its offline list and named in the sta
   assert.equal(await (await h.cached(gameURL('magic-button','js/game.js'))).text(),'go()');
   assert.deepEqual((await h.status()).games,['magic-button']);
 });
-test('games with no offline list, and online-only games, stay out of the library',async()=>{
+test('every catalog game must have a download list and start page, including on update',async()=>{
   const h=harness({'./index.html':'Hub'});
-  h.game('no-list-yet',null);h.game('plays-online',{'index.html':'Online'},{onlineOnly:true});
+  h.game('saved',{'index.html':'Saved'});
   await h.download();assert.equal(h.phase(),'ready');
-  assert.equal(h.messages.at(-1).completed,1);assert.deepEqual(h.messages.at(-1).games,[]);
-  assert.equal(h.count(gameURL('plays-online','offline.json')),0);
-  assert.equal(await h.cached(gameURL('plays-online','index.html')),undefined);
+  h.game('missing',null);
+  await h.download();assert.equal(h.phase(),'paused');assert.match(h.messages.at(-1).error,/download list/);
+  assert.ok(await h.cached(gameURL('saved','index.html')));
+  h.game('missing',{'only.png':'picture'});
+  await h.download();assert.equal(h.phase(),'paused');assert.match(h.messages.at(-1).error,/start page/);
+  h.game('missing',{'index.html':'Fixed'});await h.download();
+  assert.equal(h.phase(),'ready');assert.equal(h.messages.at(-1).games.length,2);
+});
+test('size preview counts all games without saving files or marking them ready',async()=>{
+  const h=harness({'./index.html':'Hub'});
+  h.game('small',{'index.html':'One','image.webp':'12345'});
+  await h.message('HUB_GET_OFFLINE_SIZE');assert.equal(h.messages.at(-1).totalBytes,11);
+  assert.equal(h.count('/small/index.html'),0);assert.equal((await h.status()).phase,'idle');
+});
+test('a previous complete library cannot claim a new game it never saved',async()=>{
+  const h=harness({'./index.html':'Hub'});
+  await h.download();h.game('later',{'index.html':'Later'});
+  let install;h.events.install({waitUntil:p=>{install=p;}});await install;
+  h.offline=true;await h.download();assert.equal(h.phase(),'paused');
+  assert.equal((await h.status()).phase,'paused');
 });
 test('a game list cannot reach outside its own repo or list its worker',async()=>{
   for(const url of ['../bennyshub/index.html','/other-game/index.html','sw.js','offline.json','index.html?v=1']){
@@ -237,11 +256,52 @@ test('a game list cannot reach outside its own repo or list its worker',async()=
     assert.equal(await h.cached('./index.html'),undefined,url);
   }
 });
+test('an empty or shortened catalog cannot replace metadata or delete a game still in the installed shell',async()=>{
+  const h=harness({'./index.html':'Hub'});
+  h.game('first',{'index.html':'First'});h.game('second',{'index.html':'Second'});
+  let install;h.events.install({waitUntil:p=>{install=p;}});await install;
+  await h.download();assert.equal(h.phase(),'ready');
+  const meta=()=>h.stores.get('benny-offline-meta-v1').get(url('offline-manifest.json'));
+  const previous=meta(),full=h.catalog.games;
+  for(const games of [[],full.slice(0,-1)]){
+    h.catalog.games=games;h.setCatalog();
+    await h.download();assert.equal(h.phase(),'paused');assert.match(h.messages.at(-1).error,/game[s]? list/);
+    assert.equal(meta(),previous);
+    assert.equal(await (await h.cached('/second/index.html')).text(),'Second');
+  }
+  h.catalog.games=full;h.setCatalog();await h.download();assert.equal(h.phase(),'ready');
+  assert.equal(h.count('/second/index.html'),1);
+});
+test('a live games list from a different release is rejected before metadata or assets change',async()=>{
+  const h=harness({'./index.html':'Hub'});
+  h.game('first',{'index.html':'First'});h.game('second',{'index.html':'Second'});
+  h.update({'./index.html':'Hub','./apps/games/games.json':JSON.stringify(h.catalog)});
+  await h.download();assert.equal(h.phase(),'ready');
+  const old=h.stores.get('benny-offline-meta-v1').get(url('offline-manifest.json'));
+  h.catalog.games.pop();h.setCatalog();
+  await h.download();assert.equal(h.phase(),'paused');assert.match(h.messages.at(-1).error,/being updated/);
+  assert.equal(h.stores.get('benny-offline-meta-v1').get(url('offline-manifest.json')),old);
+  assert.ok(await h.cached('/second/index.html'));
+});
+test('storage preflight pauses before new assets and allows reuse, replacements and unavailable estimates',async()=>{
+  const h=harness({'./index.html':'Hub'});await h.download();
+  h.estimate=async()=>({usage:100,quota:100});
+  await h.download();assert.equal(h.phase(),'ready');
+  h.update({'./index.html':'New'});await h.download();assert.equal(h.phase(),'ready');
+  h.game('added',{'index.html':'123456'});
+  await h.download();assert.equal(h.phase(),'paused');assert.match(h.messages.at(-1).error,/not enough browser storage.*Resume/);
+  assert.equal(h.count('/added/index.html'),0);
+  assert.equal(await (await h.cached('./index.html')).text(),'New');
+  h.estimate=async()=>({usage:94,quota:100});await h.download();assert.equal(h.phase(),'ready');
+  assert.equal(h.count('/added/index.html'),1);
+  h.estimate=async()=>{throw Error('no estimate');};h.game('another',{'index.html':'A'});
+  await h.download();assert.equal(h.phase(),'ready');
+});
 test('a game taken out of the catalog has its saved files pruned after the next complete download',async()=>{
   const h=harness({'./index.html':'Hub'});
   h.game('retired',{'index.html':'Old game'});
   await h.download();assert.equal(h.phase(),'ready');assert.ok(await h.cached(gameURL('retired','index.html')));
-  h.catalog.games=[];h.setCatalog();
+  h.catalog.games=h.catalog.games.filter(g=>g.id!=='retired');h.setCatalog();
   await h.download();assert.equal(h.phase(),'ready');assert.deepEqual(h.messages.at(-1).games,[]);
   assert.equal(await h.cached(gameURL('retired','index.html')),undefined);
   assert.ok(await h.cached('./index.html'));

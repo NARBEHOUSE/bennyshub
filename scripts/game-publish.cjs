@@ -3,7 +3,7 @@
 //   node .github/publish.cjs _site    copy the published files to _site, with _site/offline.json (the Pages workflow)
 //   node .github/publish.cjs --list   write ./offline.json only, to try offline play locally (Git ignores it)
 // The list gives each file's size and SHA-256 exactly as published; the Hub checks every file it saves against it.
-// Made at deploy time, so it always matches the site. Every game repo has the same copy, at .github/publish.cjs;
+// Made at deploy time, so it always matches the site. Each game repo has its copy at .github/publish.cjs;
 // the original is scripts/game-publish.cjs in the bennyshub repo.
 'use strict';
 const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto'), { execFileSync } = require('node:child_process');
@@ -13,7 +13,17 @@ const extensions = new Set(['.html', '.js', '.mjs', '.css', '.json', '.webmanife
 // source art stay in the repo only.
 function published(rel) {
   const parts = rel.split('/'), name = parts[parts.length - 1];
-  if (parts.some(part => part.startsWith('.')) || parts.slice(0, -1).some(part => /^(?:node_modules|__pycache__|tests|tools|docs|art)$/.test(part))) return false;
+  const dirs = parts.slice(0, -1);
+  if (parts.some(part => part.startsWith('.')) || dirs.some(dir => /^(?:node_modules|__pycache__|tests|docs|source|incoming|reference|prototype|art-source)$/.test(dir))) return false;
+  if (/^(?:ARTWORK|CHARACTERS|.*-PROMPTS)\.json$/i.test(name)) return false;
+  // These games load finished images (and Food Court's art indexes) from directories
+  // otherwise reserved for authoring. Keep the exceptions confined to runtime paths.
+  if (dirs.some(dir => dir === 'art' || dir === 'tools')) {
+    return /^packs\/[a-z0-9-]+\/art\/(?:manifest\.js|(?:(?:backdrops|food|props|cast\/[a-z0-9-]+)\/)?[\w-]+\.webp)$/.test(rel)
+      || /^assets\/art\/[a-z0-9-]+\/[\w-]+\.webp$/.test(rel)
+      || /^stories\/[a-z0-9-]+\/art\/[\w-]+\.(?:jpg|webp)$/.test(rel)
+      || /^images\/tools\/[\w-]+-rig\.png$/.test(rel);
+  }
   if (/^package(?:-lock)?\.json$/.test(name) || rel === 'offline.json') return false;
   return rel === 'README.md' || /(?:^|[-_.])(?:LICENSE|COPYING|NOTICE|CREDITS)(?:\.(?:md|txt))?$/i.test(name) || extensions.has(path.extname(name).toLowerCase());
 }
@@ -28,10 +38,11 @@ const list = { schema: 1, version: crypto.createHash('sha256').update(JSON.strin
 const json = JSON.stringify(list, null, 1) + '\n';
 const target = process.argv[2];
 if (target === '--list') fs.writeFileSync(path.join(root, 'offline.json'), json);
-else if (target) {
-  const dest = path.resolve(target);
-  if (!dest.startsWith(root + path.sep) || files.some(rel => path.join(root, rel).startsWith(dest + path.sep))) throw Error('Give a new folder inside the repo, such as _site');
-  fs.rmSync(dest, { recursive: true, force: true });
+else if (target === '_site') {
+  if (!['index.html', 'sw.js'].every(rel => files.includes(rel))) throw Error('Missing tracked game entry point or offline worker.');
+  const dest = path.join(root, target);
+  // Pages uses a fresh checkout. Never delete or merge with existing output.
+  fs.mkdirSync(dest);
   for (const rel of files) { const out = path.join(dest, rel); fs.mkdirSync(path.dirname(out), { recursive: true }); fs.copyFileSync(path.join(root, rel), out); }
   fs.writeFileSync(path.join(dest, 'offline.json'), json);
   fs.writeFileSync(path.join(dest, '.nojekyll'), '');

@@ -204,7 +204,11 @@ Despite its name, `focusBackButton` requests return to the Hub. Verify a fresh s
 
 Companion installation, connection diagnostics, permissions and data management stay in the collapsed setup area, outside player scanning (`data-scan-exclude`). Keep work intact when a tool becomes unavailable. Offer a switch-accessible **Back to Hub** and put technical detail in setup. Test the extension absent, disconnected and connected. Use [Companion notes](docs/development/WEB-COMPANION.md) for installation and migration.
 
-The Companion player is a separate input surface. Verify remapped switches and activation timing against the **1.2.1 candidate**. Check that Hold for shortcuts enables backward scanning on the playback bar after three seconds. Select never repeats. The **1.2.0 preview** supports remapping and timing. The **1.1.0 preview** predates those changes. Check the installed version separately, since the Chrome Web Store listing and local downloads can differ. Check recovery with the older player before relying on a new assignment. Browser, operating system and remote provider prompts may need help. Keep local Hub access independent of any extension.
+The Companion player has its own scan. Test **Companion 1.2.1**, the current release. Check the installed version and distinguish a store installation from a manually loaded ZIP. Games and offline downloads do not require Companion.
+
+- In Step mode, remap Scan and Select and test both timings. With **When you press down** and **Hold for shortcuts** on, Scan advances immediately. Holding it for three seconds starts backward scanning. Release stops it. Select never repeats. With shortcuts off, verify one action per press.
+- Version 1.2.0 supports remapping and timing without this press-down shortcut. Earlier players use Space and Enter on release. Check the fallback warning and the route back to the Hub.
+- **Unlock browser** leaves switch control. Check the full warning, cancellation, confirmation and return via **Lock controls**. Follow the [Companion checks](docs/testing/SWITCH-ACCESS-TESTING.md#5-companion).
 
 ## 7. Game structure and leaving switch control
 
@@ -216,7 +220,11 @@ For a typical game’s Settings, offer speech and voice, local game options, Aut
 
 ### Handoffs
 
-Audit every entry and fallback to links, Credits, Help, editors, new windows, native apps, downloads, file or folder selection, open/save dialogs and permission prompts. Check indirect paths, retries and pointer actions. Preserve in-app learning and reference material wherever possible.
+Keep learning and reference material in the game. Audit links, Credits, Help, editors, new windows, native apps, downloads, file or folder selection, open/save dialogs and permission prompts. Follow indirect paths, retries and fallbacks.
+
+**Warn when a control in the switch scan can take the player outside switch control.** Check the control’s place in the scan, regardless of whether the player selects it by switch, touch, mouse or keyboard. Include alternate menus and shortcuts that invoke the same action. Scanned examples include Hub Exit and the player’s Unlock browser.
+
+Ordinary links and controls outside the scan open directly. Examples include the Hub footer, developer credit, foundation links and **Install, offline, Companion & data**. Verify that these controls stay outside Step and Auto Scan and open once without a switch warning. Keep native permission prompts, data deletion and overwrite confirmations intact. A return to a switch-controlled menu stays direct.
 
 1. Before leaving switch control, show and speak the **entire warning on opening**. Name the destination, the loss of switch scanning and possible need for help to return. For example, “Opening Course Creator will stop switch scanning. You may need someone to help you return to the game.”
 2. Suspend the underlying scan. Scan only the warning. Put **Cancel first**, followed by a separate action such as **Open Course Creator**. Ignore the opening press, release and repeat. Never time out into confirmation.
@@ -313,11 +321,11 @@ Record the app, mode, player, setting combination, expected result, actual resul
 - [ ] At aim and power, scan to Pause, scan past it, then deliberately select it. Check two full power cycles where time allows, including the one-second hold and a shot on the way down. With steps on, wait without input, then adjust both ways. Check both edges of the road and independent split drivers.
 - [ ] Scan to the code, interrupt and replay it, then enter it with switches alone. Test row return, Delete, Cancel, a typo, a missing button, a failed save, and restoration on a fresh compatible Hub. Verify both short and eight-character codes. Check menu speech and game data remain unchanged.
 - [ ] Check saved preferences after redraw, frame transfer, failure to save and process restart. Verify that cancellation cannot erase progress or cause an action.
-- [ ] Apply the [handoff checks](#handoffs) to every route, including alternate menus, bad imports and retries. Keep actual destinations intercepted during automated tests.
+- [ ] Classify every route, including alternate menus, bad imports and retries. Apply the [handoff checks](#handoffs) to scanned exits and test ordinary links separately. Keep actual destinations intercepted during automated tests.
 - [ ] Verify real speech, first-gesture audio, readable focus, touch and physical switch behavior on the intended setup. Have a player complete the full route independently before release.
 - [ ] Repeat the first-visit setup and code restore on a clean browser profile. Check browser storage blocked or cleared, a reload, a second tab, the Hub frame and standalone game URLs. Include an unavailable Companion and a player running a previous extension version.
 - [ ] Check mobile touch, portrait and landscape, short desktop windows, zoom, text contrast while highlighted, browser audio unlock, graphics fallback and shared speaker routing. Verify real hardware separately from virtual events.
-- [ ] Verify the release manifest, public paths and first launch offline. Test online-only content with no connection. Keep intercepted navigation, file operations and speech dispatch distinct from actually opening files, hearing audio or completing a provider flow.
+- [ ] Verify release manifests, public paths and first launch offline for every catalog game. Test the fallback for optional online features without a connection. Keep intercepted navigation, file operations and speech dispatch distinct from actually opening files, hearing audio or completing a provider flow.
 
 ## 11. Web release and offline access
 
@@ -325,7 +333,7 @@ Follow the [offline library guide](docs/development/OFFLINE-LIBRARY.md). Keep th
 
 For offline games, the Pages build creates `offline.json` from tracked files via `.github/publish.cjs`. Keep the shared worker import in `sw.js`. Check each newly added script in the published inventory. The Hub verifies revisions and sizes as it saves the library. Test a fresh download followed by first launch with networking disabled. Keep engines, fonts, art, sound and modules local with their licenses. External services can still require a connection.
 
-The catalog marks **Benny’s Fish Mystery**, **Switch Stories**, **Ben’s Food Court**, **NARBE Color Splash** and **NARBE A Maze In Stories** as online only. Keep the status visible. Do not promise offline access to those games or external providers.
+Every catalog game must launch and play offline after **Ready offline**. The download needs a valid inventory and a working service worker for each game. A missing inventory, corrupt file or failed registration must leave a clear recovery path. Verify **Resume download** and **Check for updates**. Test games without Companion and check that a failed online feature never blocks built-in play.
 
 ## 12. Browser compatibility and graphics
 

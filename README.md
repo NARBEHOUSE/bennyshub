@@ -8,7 +8,13 @@ Benny's Hub is a free collection of accessible games and everyday tools, most of
 
 Use the Hub online in your browser and choose a game or tool to get started.
 
-Install the Hub as an app to download its built-in games and tool files for offline use, or open **Install, offline, Companion & data → Download all games & tools**. Keep it open and connected until **Ready offline** appears; the full library needs about 500 MB. Interrupted downloads resume without downloading completed files again. Streaming, YouTube, live feeds and online AI still need internet; optional voices and AI models have separate downloads.
+## Install & play offline
+
+On your phone or computer, open **Install, offline, Companion & data** while connected. Choose **Install Benny’s Hub** if offered, or use the browser’s install or home screen option. Open the installed app to let the games download. You can also choose **Download for offline play** in your browser without installing.
+
+Keep the Hub open until you see **Ready offline**. If interrupted, reconnect and choose **Resume download**. Use **Check for updates** while online. Open the Hub on the same device and in the same browser profile to play offline. Clearing site data can remove the download.
+
+Games work without Companion. Streaming, YouTube, live feeds and online AI need internet. Optional voices and AI models have separate downloads.
 
 On the Games and Tools pages, **Sort** cycles through **A–Z**, **Recently used**, and **Most played / Most used**. The Hub saves each list's choice and ranks the full list before dividing it into pages. Counts are based on openings through the Hub on this device and begin with this feature; they are independent of analytics.
 
@@ -28,6 +34,8 @@ On a first visit choose **1 switch**, **2 switches** or **Enter a settings code*
 - **Settings → Settings code** reads your current code aloud. The code works offline on a compatible Hub. Existing codes use 2–8 letters or digits. With Hold for shortcuts on, AH comes before the code, adding two letters. Enter it with the scanning keyboard, type it or paste it. Review first. Cancel keeps the current settings. Apply may ask you to try the new buttons.
 - A code restores Switch buttons, Scanning and Display, including the Hub graphics choice. It leaves speech, voice files, saved games, personal data and individual game graphics overrides alone. Write down a new code when you change these preferences. There is no account or stored code list.
 
+When a choice in the scan takes you outside switch control, the Hub shows and reads a warning. Choose **Cancel** to go back. Ordinary footer links and the installation and data panel are outside the scan and open directly.
+
 See [the switch-access guide](ACCESSIBILITY.md) for gameplay and developer requirements.
 
 ## Optional browser Companion
@@ -36,7 +44,7 @@ For the Companion-enabled tools, install [Benny's Hub Companion from the Chrome 
 
 The Hub's **Install, offline, Companion & data** area includes Companion setup, connection checks, and data controls. Your streaming library and journal start empty so you can add your own content.
 
-Companion 1.2.1 adds optional press-down backward scanning to the remapped playback controls introduced in 1.2.0. Older versions use Space and Enter on release. See [Companion setup](https://narbehouse.github.io/bennyshub/extension-setup.html) for the test download. The Chrome Web Store release is managed separately.
+The current version is **Companion 1.2.1**. [Companion setup](https://narbehouse.github.io/bennyshub/extension-setup.html) explains store installation and the separate ZIP for manual testing. Check the installed version before streaming. Version 1.2.0 introduced remapped playback buttons and press or release timing. Version 1.2.1 adds backward scanning when you hold Scan for three seconds with press timing and **Hold for shortcuts** enabled. Earlier than 1.2.0, use Space and Enter on release.
 
 ## Where things live
 

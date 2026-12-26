@@ -1,14 +1,14 @@
 # Benny's Hub Companion — store copy
 
-Draft for the 1.2.1 update. Confirm the dashboard version before submission.
+Reference copy for Companion 1.2.1. Confirm the dashboard version before any future submission.
 
-The [Chrome Web Store listing is live](https://chromewebstore.google.com/detail/bennys-hub-companion/mgebpldbnicoldgheklaaocloplgmmkc). This copy supports future Chrome updates and a separate Microsoft Edge Add-ons submission; it does not establish Edge approval or approval of the pending update.
+The [Chrome Web Store listing is live](https://chromewebstore.google.com/detail/bennys-hub-companion/mgebpldbnicoldgheklaaocloplgmmkc). This copy supports future Chrome updates. Microsoft Edge Add-ons has a separate submission process.
 
 ## Shared fields
 
 - Name: Benny's Hub Companion
 - Publisher: NARBE LLC (must match the verified developer account)
-- Candidate version 1.2.1
+- Current version 1.2.1
 - Language: English (United States)
 - Website: https://narbehouse.github.io/bennyshub/
 - Privacy: https://narbehouse.github.io/bennyshub/companion-privacy.html
@@ -26,13 +26,13 @@ STREAMING CONTROLS
 Launch a video from the Hub to open a dedicated playback window with a compact, color-coded control row in its own area below the video. Controls include Play / Pause, Rewind 10 seconds, Fast forward 10 seconds, volume, mute, previous item, next item, fullscreen and Return to Hub. Return to Hub is always last in the scan order.
 
 SAVED APP DATA
-Journal entries and drafts save automatically inside Companion. Keyboard vocabulary and preferences, Streaming library and progress, and Day Hub weather preferences also stay in Companion storage when supported. Clearing Hub website data does not clear these extension records; normal updates preserve them. The accessible app interface stays familiar, with no file dialogs while writing. A caregiver can export and restore separate backups through Companion & data → My data. Removing Companion or its browser profile removes its stored data, so keep a separate backup. No Google account or cloud storage is required.
+Journal entries and drafts save automatically inside Companion. Keyboard vocabulary and preferences, Streaming library and progress, and Day Hub weather preferences also stay in Companion storage when supported. Clearing Hub website data does not clear these extension records; normal updates preserve them. The accessible app interface stays familiar, with no file dialogs while writing. A caregiver can export and restore separate backups through Install, offline, Companion & data → My data. Removing Companion or its browser profile removes its stored data, so keep a separate backup. No Google account or cloud storage is required.
 
 CONTINUE WATCHING
 For shows and YouTube playlists, the Hub saves the latest playback URL on your device and uses it when you choose Continue. The original library link stays intact. Episode tracking depends on the service updating its playback URL; the service controls resume time within a video. Plex uses its own watch progress.
 
 YOUR SCAN SETTINGS
-The bar follows the Hub's scan mode, scan speed, input sensitivity and voice settings. Scan Speed remains available with Auto Scan Off because it also sets the backward-scanning interval. It begins with no highlighted control and includes that blank step between loops. In Step mode, Space moves forward, holding Space for three seconds scans backward, and Enter selects a highlighted control. Auto scan follows the Hub's centralized parking, Space brake and speech-wait preferences. Parking off scans continuously; Park when chosen lets Enter at the blank step park the scan; Auto park stops after the chosen number of complete loops. Enter while parked resumes scanning at the first control without activating it. With Space brake on, tap Space to pause scanning, then tap again to resume, or hold for three seconds and release to resume.
+The bar follows the Hub’s switch assignments, button timing, scan speed, input sensitivity and voice. With the default controls in Step, Space moves forward, holding Space for three seconds scans backward and Enter selects. With When you press down, a press acts once immediately. Turn on Hold for shortcuts to scan backward after holding Scan for three seconds. Release to stop. Select never repeats. In Auto Scan, Select resumes a parked scan. With Scan Brake on, tap Scan to pause the highlight and tap again to resume.
 
 CHOOSE YOUR SOURCES
 Use the **Streaming and news** switch in Companion settings to grant access to all listed streaming services and news feeds together. Calendar connects separately. Player adapters are included for YouTube, Plex, Netflix, Disney+, Hulu, Prime Video, HBO Max, Paramount+ and Pluto TV, with Tubi support in preview. Optional Day Hub connections retrieve news and a Google Calendar iCal feed that you choose. Permissions can be removed at any time.
@@ -40,7 +40,7 @@ Use the **Streaming and news** switch in Companion settings to grant access to a
 GET STARTED
 1. Install the Companion in desktop Chrome or Microsoft Edge.
 2. Visit https://narbehouse.github.io/bennyshub/ and refresh the page if it was already open.
-3. Open Companion & data → Companion settings, then turn on Streaming and news. Companion setup has installation and connection help.
+3. Open Install, offline, Companion & data → Companion settings, then turn on Streaming and news. Companion setup has installation and connection help.
 4. Open Tools → Streaming. Add your own links or choose an optional starter collection through Streaming Settings → Open Editor. The public library starts empty; Quick add keeps existing entries and skips matching links.
 
 Help & shortcuts pauses playback and offers a spoken "I need help" message, direct access to the Hub keyboard or phrase board, and a shortcut to the Hub main menu. Returning to the video leaves it paused until you choose Play.

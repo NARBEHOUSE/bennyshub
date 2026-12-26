@@ -1,10 +1,10 @@
-# Companion installation and developer previews
+# Companion installation and manual testing
 
-Public users install [Benny's Hub Companion from the Chrome Web Store](https://chromewebstore.google.com/detail/bennys-hub-companion/mgebpldbnicoldgheklaaocloplgmmkc), then refresh the public Hub in the same browser profile. The setup page makes this the primary action and keeps connection checking and source selection available below it.
+The current release is **Companion 1.2.1**. Check the installed version on the browser’s Extensions page. Public users install [Benny's Hub Companion from the Chrome Web Store](https://chromewebstore.google.com/detail/bennys-hub-companion/mgebpldbnicoldgheklaaocloplgmmkc), then refresh the public Hub in the same browser profile. The setup page makes this the primary action and keeps connection checking and source selection available below it.
 
 Desktop Edge users can use that same Chrome listing through Edge's supported installation flow for extensions from other stores. This does not imply a separate Edge Add-ons approval or listing. Add an Edge Add-ons URL only when it is available.
 
-People moving from an unpacked preview should disable that copy before installing the store version so two copies do not compete. Keep the disabled copy while checking the new installation. Extension settings and source permissions may need to be entered again; saved Hub data remains in the same browser profile.
+Before switching installations, export Journal, Keyboard, Streaming and Day Hub in **Install, offline, Companion & data → My data**. Companion records are specific to each installation. Disable the unpacked copy before installing the store version so two copies do not compete. Restore exported records with the new installation connected. Keep the disabled copy while checking the new installation. Extension settings and source permissions may need to be entered again; saved Hub data remains in the same browser profile.
 
 The collapsed developer-testing section retains the generated production-origin ZIP and manual extraction, Load unpacked, reload, and removal instructions. It is for development and testing. That ZIP does not install itself, receive store updates, or connect to localhost. Use the workspace's development extension for localhost testing. Developer mode is not the public installation route.
 

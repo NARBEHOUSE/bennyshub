@@ -38,7 +38,7 @@
       ? 'Saved in Companion, with a working copy in this browser.'
       : snapshot.mode === 'pending'
         ? 'Saved on this device; Companion synchronization is pending. ' + (snapshot.error || 'Keep this browser data until the copy has saved in Companion.')
-        : 'Saved in website storage. Update to the latest Companion 1.0.8 package to keep a separate copy.';
+        : 'Saved in this browser. Export a backup before connecting or updating Companion.';
     appBusy(app, card.busy);
   }
 
@@ -136,7 +136,7 @@
     const hasWork = snapshot.entries.length > 0 || Boolean(snapshot.draft?.answer?.trim());
     journalStorage.textContent = snapshot.mode === 'companion'
       ? 'Entries and drafts save automatically in Companion. Journal preferences stay in this browser.'
-      : 'Saved in website storage. Update to the latest Companion 1.0.8 package for separate journal storage.';
+      : 'Saved in this browser. Export your journal before connecting or updating Companion.';
     journalReminder.textContent = !hasWork
       ? 'No journal entries or draft to back up yet.'
       : snapshot.exportRevision == null || snapshot.exportRevision < snapshot.revision

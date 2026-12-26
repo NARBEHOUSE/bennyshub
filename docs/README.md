@@ -8,7 +8,7 @@ Start here when developing, testing or publishing Benny’s Hub. Runtime pages s
 | --- | --- |
 | [Accessibility contract](../ACCESSIBILITY.md) | Authoritative switch, scanning, speech and navigation behavior. |
 | [Game developer guide](https://narbehouse.github.io/developer-guide.html) | Public overview and release checklist. |
-| [Web Companion setup and migration notes](development/WEB-COMPANION.md) | Local setup, architecture and migration context; dated release claims are historical. |
+| [Web Companion setup and migration notes](development/WEB-COMPANION.md) | Current installation, playback controls, version compatibility and migration guidance. |
 | [Graphics quality contract](development/GRAPHICS-QUALITY.md) | Hub inheritance, renderer integration and device acceptance. |
 | [Offline library and personal sorting](development/OFFLINE-LIBRARY.md) | Automatic PWA asset inventory, local dependencies, offline acceptance and stable catalog IDs. |
 | [Desktop graphics integration](development/GRAPHICS-DESKTOP-PARITY.md) | Native boundary and desktop/web differences. |

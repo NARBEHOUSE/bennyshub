@@ -8,24 +8,30 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const http = require('node:http');
 let hubURL, reachable = true;
-const mime = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg', '.mp4': 'video/mp4', '.woff2': 'font/woff2' };
+const {TYPES:mime,localFile}=require('./serve-local.cjs');
+const gamesByPath=new Map(require('../apps/games/games.json').games.map(g=>[g.path,g]));
+const publicGames=new Set();
+for(const base of gamesByPath.keys()){
+  const list=require(path.resolve(root,'../GAMES',base.slice(1),'offline.json'));
+  for(const item of list.assets)publicGames.add(base+decodeURIComponent(item.url));
+  publicGames.add(base+'offline.json');publicGames.add(base+'sw.js');
+}
 // Destroy actual origin requests as well as emulating offline: Chromium workers
 // can still reach localhost during context.setOffline(true) in some versions.
 const server = http.createServer(async (request, response) => {
   if (!reachable) { request.socket.destroy(); return; }
   try {
     const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
-    if (!pathname.startsWith('/bennyshub/') || pathname.includes('..')) throw Error('Not public');
-    let file = path.resolve(root, '.' + pathname.replace(/^\/bennyshub(?=\/|$)/,'')); // this repo is served at /bennyshub/
-    if ((await fs.stat(file)).isDirectory()) file = path.join(file, 'index.html');
-    const real = await fs.realpath(file);
-    if (!real.startsWith(path.join(root) + path.sep)) throw Error('Not public');
+    if (!pathname.startsWith('/bennyshub/')&&!publicGames.has(pathname)) throw Error('Not public');
+    const file=localFile(pathname);
+    if(!file||await fs.realpath(file)!==file)throw Error('Not public');
+    const real=file;
     const body = await fs.readFile(real);
     response.writeHead(200, { 'Content-Type': mime[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
     response.end(body);
   } catch { response.writeHead(404); response.end('Not found'); }
 });
-const output = path.join(root, 'artifacts/hub-offline');
+const output = process.env.HUB_OFFLINE_REPORT_DIR||path.join(root, 'artifacts/hub-offline');
 const cacheOnly = process.argv.includes('--cache-only');
 const focusIds = (process.argv.find(arg => arg.startsWith('--games=')) || '').slice(8).split(',').filter(Boolean);
 const report = { checks: [], games: [], tools: [], failures: [], installation: 'Synthetic appinstalled event smoke; browser installation UI not automated.' };
@@ -34,8 +40,11 @@ const pass = message => { report.checks.push(message); console.log('PASS ' + mes
 const save = () => fs.writeFile(path.join(output, cacheOnly ? 'final-cache-report.json' : focusIds.length ? 'focused-report.json' : 'report.json'), JSON.stringify(report, null, 2));
 async function contextForTest() {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await context.route('**/*',r=>new URL(r.request().url()).origin===new URL(hubURL).origin?r.continue():r.abort('blockedbyclient'));
   context.setDefaultTimeout(15000);
   await context.addInitScript(() => {
+    // Observe the Hub only. A sandboxed book preview cannot access serviceWorker.
+    if (window !== top) return;
     window.__offlineStates = [];
     navigator.serviceWorker?.addEventListener('message', event => {
       if (event.data?.type === 'HUB_OFFLINE_STATUS') window.__offlineStates.push(event.data);
@@ -56,7 +65,7 @@ async function openHub(context) {
   await fs.mkdir(output, { recursive: true });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   hubURL = 'http://127.0.0.1:' + server.address().port + '/bennyshub/';
-  browser = await chromium.launch({ executablePath: process.env.HUB_BROWSER_PATH || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  browser = await chromium.launch({ executablePath: process.env.HUB_BROWSER_PATH || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', headless: true, args: ['--disable-background-networking','--disable-sync','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1','--proxy-server=http://127.0.0.1:9','--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const installContext = await contextForTest();
   const installPage = await openHub(installContext);
   reachable = false;
@@ -64,14 +73,14 @@ async function openHub(context) {
   await installPage.evaluate(() => window.dispatchEvent(new Event('appinstalled')));
   await installPage.waitForFunction(() => window.__offlineStates.some(state => state.phase === 'paused'), null, { timeout: 60000 });
   assert.equal(await installPage.evaluate(() => localStorage.getItem('bennyHubOfflineRequested')), 'true');
-  assert.equal(await installPage.locator('#offline-download').textContent(), 'Resume offline download');
+  assert.equal(await installPage.locator('#offline-download').textContent(), 'Resume download');
   pass('Synthetic appinstalled event automatically requests the library and shows a resumable offline failure');
   await installContext.close();
   reachable = true;
 
   const context = await contextForTest();
   const page = await openHub(context);
-  assert.equal(await page.evaluate(async () => (await caches.keys()).includes('benny-offline-library-v1')), false);
+  assert.equal(await page.evaluate(async () => (await (await caches.open('benny-offline-library-v1')).keys()).length), 0);
   await page.locator('#hub-settings > summary').click();
   await page.locator('#offline-download').click();
   await page.waitForFunction(() => window.__offlineStates.some(state => state.phase === 'downloading' && state.completed > 5), null, { timeout: 60000 });
@@ -88,7 +97,9 @@ async function openHub(context) {
   await page.waitForFunction(() => window.__offlineStates.at(-1)?.phase === 'ready', null, { timeout: 600000 });
   const resumed = await page.evaluate(index => window.__offlineStates.slice(index).find(state => state.phase === 'downloading'), beforeResume);
   assert.ok(resumed.completed >= interrupted.completed);
-  const manifest = await page.evaluate(async () => (await (await fetch('./offline-manifest.json', { cache: 'no-store' })).json()));
+  await page.waitForFunction(()=>document.querySelector('#offline-settings').dataset.phase==='ready');
+  const manifest = await page.evaluate(async () => (await (await caches.open('benny-offline-meta-v1')).match(new URL('./offline-manifest.json',location.href))).json());
+  assert.deepEqual(manifest.games.slice().sort(),[...gamesByPath.keys()].map(k=>k.slice(1,-1)).sort());
   report.version = manifest.version; report.assetCount = manifest.assets.length; report.bytes = manifest.totalBytes;
   const inventory = await page.evaluate(async manifest => {
     const cache = await caches.open('benny-offline-library-v1'), missing = [];
@@ -109,7 +120,7 @@ async function openHub(context) {
   await context.setOffline(true);
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.__offlineStates.at(-1)?.phase === 'ready', null, { timeout: 60000 });
-  assert.match(await page.locator('#offline-status').textContent(), /Ready offline/);
+  await page.waitForFunction(()=>document.querySelector('#offline-settings').dataset.phase==='ready');
   await page.waitForFunction(() => appsData.games.length > 0);
   pass('Offline Hub reload preserves Ready offline and loads both catalogs');
   if (cacheOnly) {
@@ -123,10 +134,10 @@ async function openHub(context) {
   let current;
   appPage.on('pageerror', error => current?.errors.push(error.message));
   appPage.on('response', response => {
-    if (response.url().startsWith(hubURL) && response.status() >= 400) current?.missing.push({ url: response.url(), status: response.status() });
+    if (response.url().startsWith(new URL(hubURL).origin+'/') && response.status() >= 400) current?.missing.push({ url: response.url(), status: response.status() });
   });
   appPage.on('requestfailed', request => {
-    if (request.url().startsWith(hubURL) && !/ERR_ABORTED/.test(request.failure()?.errorText || '')) current?.missing.push({ url: request.url(), error: request.failure()?.errorText });
+    if (request.url().startsWith(new URL(hubURL).origin+'/') && !/ERR_ABORTED/.test(request.failure()?.errorText || '')) current?.missing.push({ url: request.url(), error: request.failure()?.errorText });
   });
   for (const app of [...games, ...tools].filter(app => !focusIds.length || focusIds.includes(app.id))) {
     current = { id: app.id, title: app.title, errors: [], missing: [] };
@@ -194,9 +205,9 @@ async function openHub(context) {
       const requiredFailures = [];
       for (const failure of current.missing) {
         const url = new URL(failure.url), relative = decodeURIComponent(url.pathname).replace(/^\//, '');
-        const optionalFolder = /\/apps\/games\/(NARBEANIMALFRIENDS|NARBEPETPALS)\/sounds\//.test(url.pathname);
+        const optionalFolder = /^\/(animal-friends|pet-pals)\/sounds\//.test(url.pathname);
         const shipped = manifest.assets.some(entry => new URL(entry.url, hubURL).pathname === url.pathname);
-        const exists = await fs.access(path.join(root, relative)).then(() => true, () => false);
+        const exists = !!localFile('/'+relative);
         if (optionalFolder && !shipped && !exists) current.optionalAudioProbes.push(failure.url);
         else requiredFailures.push(failure);
       }
