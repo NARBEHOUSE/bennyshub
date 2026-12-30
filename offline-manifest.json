@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "e86bab68cdfb6833c80924bdfbe7a18008d248add774bbf454d3d96982fb1bf7",
-  "totalBytes": 63082582,
+  "version": "c9218d9d9a65a61e6658474b696fd4c81da9d3b2e5404dcd5c4e2761d959e251",
+  "totalBytes": 63083046,
   "assets": [
     {
       "url": "./LICENSE",
@@ -1210,8 +1210,8 @@
     },
     {
       "url": "./shared/choice-scan-adapter.js",
-      "revision": "b3116d14faa7019e0349b8dae10ee31313c81179764edd41200b0e26bf7193f6",
-      "bytes": 13289
+      "revision": "d35ce2e096713a577466efee4c04bfaa18119cc95b95e1d1d51f3d1bbd03da76",
+      "bytes": 13753
     },
     {
       "url": "./shared/choice-scan.js",

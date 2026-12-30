@@ -57,7 +57,18 @@ test('the shared adapter (games) opens each new menu parked, keeps redraws and B
  adapter.sync({...menu},{fresh:true});assert.equal(adapter.getState().parked,false,'a fresh redraw of the same menu keeps scanning');
  adapter.sync({key:'settings',statusHost:host,items:h.items('s1','s2')});assert.equal(adapter.getState().parked,true,'another menu opens parked');
  adapter.select();adapter.sync(menu,{restoreId:'b'});assert.equal(adapter.getState().id,'b','Back restores its item and keeps scanning');
- adapter.sync(null);adapter.sync(menu);assert.equal(adapter.getState().parked,true,'a menu coming back after a suspension opens parked');
+ adapter.sync(null);await h.tick(1);adapter.sync(menu);assert.equal(adapter.getState().parked,true,'a menu coming back after a suspension opens parked');
  adapter.sync({...menu},{fresh:true});assert.equal(adapter.getState().parked,true,'a fresh redraw of a parked menu stays parked (an app that redraws at start-up)');
  assert.equal(h.spoken.includes('parked'),false,'"parked" is not spoken');
+});
+test('a game that draws its menu again when a setting changes keeps its place: it parks only after going all the way round',async()=>{
+ const h=hub(AUTO_PARK),host={};
+ const adapter=h.window.NarbeChoiceScanAdapter.create({holdThreshold:3000,statusHost:host});
+ const menu=()=>({key:'settings',statusHost:host,items:h.items('a','b','c')}),redraw=()=>{adapter.sync(null);adapter.sync(menu());};
+ adapter.sync(menu());adapter.select();adapter.step(1);assert.equal(adapter.getState().id,'b');
+ for(let i=0;i<3;i++){redraw();assert.equal(adapter.getState().parked,false,'choosing a value never parks');assert.equal(adapter.getState().id,'b','the same row stays highlighted');await h.tick(300);}
+ await h.tick(1000);assert.equal(adapter.getState().id,'c','and it goes on from there');
+ await h.tick(1000);assert.equal(adapter.getState().parked,true,'round the whole menu: now it parks');
+ redraw();assert.equal(adapter.getState().parked,true,'a redraw of a parked menu stays parked');
+ adapter.select();adapter.sync(null);adapter.sync({...menu(),key:'menu'});assert.equal(adapter.getState().parked,true,'another menu, given in the same turn, still opens parked');
 });
