@@ -3,7 +3,7 @@ function harness(extra={},globals={}){
  let now=100000,id=0;const timers=new Map(),subscribers=[],spoken=[],painted=[],badges=[];
  const prefs={autoScan:false,scanInterval:1000,parking:'off',loopsBeforeParking:1,spaceBrake:true,waitForSpeech:false};
  const manager={getSettings:()=>({...prefs}),subscribe:f=>subscribers.push(f),unsubscribe:f=>{const i=subscribers.indexOf(f);if(i>=0)subscribers.splice(i,1)},isParkingEnabled:()=>prefs.autoScan&&prefs.parking!=='off',shouldParkAfterLoop:n=>prefs.autoScan&&prefs.parking==='auto'&&n>=prefs.loopsBeforeParking};
- const context=vm.createContext({Date:class extends Date{static now(){return now}},Promise,console,setTimeout(f,ms){timers.set(++id,{f,at:now+ms});return id},clearTimeout:i=>timers.delete(i)});context.window=context;Object.assign(context,globals);
+ const context=vm.createContext({Date:class extends Date{static now(){return now}},Promise,console,setTimeout(f,ms){timers.set(++id,{f,at:now+Math.max(0,ms-(globals.timerEarlyMs||0))});return id},clearTimeout:i=>timers.delete(i)});context.window=context;Object.assign(context,globals);
  context.NarbePlatform={lifecycle:{onActivity:()=>()=>{}}};context.NarbeScanManager=manager;
  context.NarbeScanStatusBadge={create:({host})=>({update(value,details){badges.push({host,value,item:details.item})},destroy(){}})};
  context.NarbeVoiceManager={speak(text){let resolve;const ticket={finished:new Promise(r=>resolve=r),cancel(){resolve({started:true,reason:'cancelled'})}};spoken.push({text,ticket,end:()=>resolve({started:true,reason:'end'})});return ticket}};
@@ -241,4 +241,13 @@ test('park() parks only with Auto Scan and Parking on; Enter then resumes at the
  await h.tick(5000);assert.equal(h.adapter.getState().parked,true,'stays parked');
  h.adapter.select();assert.equal(h.adapter.getState().parked,false);assert.equal(h.adapter.getState().id,'a');assert.deepEqual(picked,[],'resuming selects nothing');
  h.adapter.sync(null);assert.equal(h.adapter.park(),false,'an inactive adapter does not park');
+});
+test('Auto Scan keeps moving when a timer fires a moment before Date.now() reaches its due time',async()=>{
+ // (timers keep their own clock: about 1 in 400 Node timers fire 1 ms early by Date.now(); the step was skipped and the
+ // clock never re-armed, so Auto Scan stopped dead on whatever it was on, seen in NARBE A Maze In Stories' reading test)
+ const h=harness({},{timerEarlyMs:1});h.update({autoScan:true});h.adapter.sync(h.root);
+ const seen=()=>h.painted.filter(p=>p.item).map(p=>p.item.id);
+ await h.tick(1500);assert.equal(seen().length,1,'the first step happens on time: '+seen());
+ // (four more seconds: four more steps, the blank stop at the end of each loop among them)
+ const before=h.painted.length;await h.tick(4000);assert.equal(h.painted.length-before,4,'and the scan goes on stepping: '+seen());
 });

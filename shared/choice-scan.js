@@ -60,10 +60,17 @@ window.NarbeChoiceScan = (function () {
     function readyToAdvance() { return eligible() && !waiting && Date.now() >= due; }
     function arm(delay) {
       due = Date.now() + Math.max(0, delay);
+      wake(Math.max(0, delay));
+    }
+    function wake(ms) {
       timer = setTimeout(() => {
         timer = null;
         if (readyToAdvance()) step(1);
-      }, Math.max(0, delay));
+        // Timers keep their own clock: one can fire a millisecond before Date.now() reaches `due`. Wait out the rest
+        // (the same `due`, plus a millisecond) instead of skipping the step, or the clock is never armed again and
+        // Auto Scan stops dead.
+        else if (eligible() && !waiting && Date.now() < due) wake(due - Date.now() + 1);
+      }, ms);
     }
     function schedule(ticket, began = Date.now()) {
       stopClock();

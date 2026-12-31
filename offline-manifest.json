@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "c9218d9d9a65a61e6658474b696fd4c81da9d3b2e5404dcd5c4e2761d959e251",
-  "totalBytes": 63083046,
+  "version": "c2f65efc4ae7d851cca896e8fbadfb06c0d2b576c772ba5d6b28dc92a676aa91",
+  "totalBytes": 63083522,
   "assets": [
     {
       "url": "./LICENSE",
@@ -840,8 +840,8 @@
     },
     {
       "url": "./extension-setup.html",
-      "revision": "01fa938ff95f13f95cd93eb86363176cee4552aea533ad7b164730f5cbae72d7",
-      "bytes": 9341
+      "revision": "f9a23cb8186f3442deb1bb262774326d5f1d13245f07d6d85702c7d80e833b51",
+      "bytes": 9415
     },
     {
       "url": "./images/BeaminBenny.png",
@@ -1215,8 +1215,8 @@
     },
     {
       "url": "./shared/choice-scan.js",
-      "revision": "642913fcb181a97aaaeee74183ab371e88d6825c7f13d554d279759367ec3baf",
-      "bytes": 17817
+      "revision": "b90fbe0bad07b9898d9bafec8eeedec983229c28ffd18f03beaa2f0535ea7e4b",
+      "bytes": 18219
     },
     {
       "url": "./shared/choose-lane.js",
