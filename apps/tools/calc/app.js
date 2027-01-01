@@ -1,5 +1,5 @@
 /* Calculator: a standard calculator for Benny's Hub, scanned with two switches
- * (or one, with Auto Scan) and usable with a mouse, touch or a keyboard.
+ * (or one, with Auto Scan) and usable with a mouse or touch.
  *
  * Top to bottom: the screen, five rows of four keys (C ⌫ % ÷ / 7 8 9 × /
  * 4 5 6 − / 1 2 3 + / ± 0 . =) and a row with Settings and Exit.
@@ -223,28 +223,9 @@
     return say;
   }
 
-  // A keyboard works too (for helpers and typists). Space and Enter stay the
-  // switch keys, so they never type.
-  const TYPED_KEYS = { '*': '*', x: '*', X: '*', '/': '/', '+': '+', '-': '-', '%': '%', '.': '.', ',': '.', '=': '=',
-    Backspace: 'del', Delete: 'clear', Escape: 'clear' };
-  function typedKey(e) {
-    if (inSettingsMode || e.ctrlKey || e.altKey || e.metaKey) return null;
-    if (e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter') return null;
-    if (/^[0-9]$/.test(e.key)) return e.key;
-    return TYPED_KEYS[e.key] || null;
-  }
-
   // ------------------------------------------------------------- scanning --
 
   document.addEventListener('keydown', (e) => {
-    const typed = typedKey(e);
-    if (typed) {
-      e.preventDefault();
-      if (e.repeat && typed !== 'del') return;
-      const k = ROWS.flat().find(entry => entry.id === typed);
-      if (k) runKey(k, { fromScan: false });
-      return;
-    }
     const space = e.code === 'Space', enter = e.code === 'Enter' || e.code === 'NumpadEnter';
     if (!space && !enter) return;
     // Cancel the browser's own action for every press, held repeats included:
@@ -342,6 +323,7 @@
     rowElements.forEach(row => row.classList.remove('row-highlighted'));
   }
   function drawChoice(item, state) {
+    if (document.activeElement?.matches?.('button')) document.activeElement.blur();
     clearAllHighlights(); settingsItems.forEach(element => element.classList.remove('highlighted')); rowOutline.hide();
     document.body.dataset.scanIndex = state.index; document.body.dataset.scanDepth = state.depth;
     document.body.dataset.scanSelected = state.id || ''; document.body.dataset.scanState = state.parked ? 'parked' : state.braked ? 'paused' : 'running';

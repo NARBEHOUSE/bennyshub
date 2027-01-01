@@ -257,26 +257,11 @@ class NARBEApp {
     }
 
     handleExit() {
-        console.log("Exit button pressed");
         window.speechManager.speak('exit');
-
-        try {
-            // First try to message the parent window to focus the back button (like keyboard app)
-            if (window.parent && window.parent !== window) {
-                window.parent.postMessage({ action: 'focusBackButton' }, '*');
-            } else {
-                // Fallback for standalone usage - try to go back in history
-                if (window.history.length > 1) {
-                    window.history.back();
-                } else {
-                    // Final fallback - show exit message
-                    this.showExitMessage();
-                }
-            }
-        } catch (err) {
-            console.error('Failed to exit properly:', err);
-            // Fallback to showing exit message
-            this.showExitMessage();
+        if (window.parent !== window) {
+            window.parent.postMessage({ action: 'focusBackButton' }, location.origin);
+        } else {
+            location.replace('../../../index.html');
         }
     }
 
@@ -725,11 +710,6 @@ class NARBEApp {
         window.scanningManager?.announcePredictions();
     }
 
-    showExitMessage() {
-        // For web version, just show an alert
-        // In the original, this would launch another application
-        alert('NARBE Scan Keyboard\n\nTo exit, simply close this browser tab or window.');
-    }
 }
 
 // Settings Manager

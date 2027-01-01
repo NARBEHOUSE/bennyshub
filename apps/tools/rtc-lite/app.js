@@ -139,16 +139,17 @@
       if (disposed || handoff) { complete(false); return; }
       cancelInput();
       document.activeElement?.blur?.();
-      handoff = {previous:screen, complete};
+      handoff = {previous:screen, complete, returnId:choice.getState()?.id};
       byId(screen+'Screen').hidden = true;
       screen = 'handoff';
       byId('handoffMessage').textContent = message + ' Choose Cancel to stay here or ' + action + ' to continue.';
       byId('handoffConfirm').textContent = action;
       byId('handoffScreen').hidden = false;
+      byId('handoffScreen').setAttribute('data-switch-handoff', '');
       choice.sync(rootContext(), {fresh:true});
-      if (voice.getSettings().ttsEnabled) {
+      {
         const text = 'Warning. ' + byId('handoffMessage').textContent;
-        handoff.ticket = voice.speak(text);
+        handoff.ticket = window.NarbePlatform.speech.speakWarning(text);
         handoff.release = NarbeChoiceScanAdapter.holdForSpeech(handoff.ticket, text);
       }
     }
@@ -161,8 +162,9 @@
       cancelInput();
       screen = saved.previous;
       byId('handoffScreen').hidden = true;
+      byId('handoffScreen').removeAttribute('data-switch-handoff');
       byId(screen+'Screen').hidden = false;
-      choice.sync(rootContext(), {fresh:true});
+      choice.sync(rootContext(), {fresh:true, restoreId:saved.returnId});
       commitPending();
       if (!accepted) choice.announce('Cancelled. Back to RTC Lite.');
       saved.complete(accepted);
@@ -617,7 +619,7 @@
         case 'clearMemory':cancelRequests();memory.clear();shown=[];shownSteers=[];lastRoomId=0;messageDraft=typed='';showLastHeard();renderBoard(defaults);
           await speech.stop();if(prefs.listening)void startListening();operation('memory','Conversation cleared.');choice.announce('Conversation cleared.');return;
         case 'openHelp':
-          showHandoff('The NARBE website opens in a new tab. Hub switch scanning stops there. You may need help to return to RTC Lite.', 'Open Website', accepted => {
+          showHandoff('The NARBE Foundation website opens in a new tab. Hub switch scanning stops there. You may need help to return to RTC Lite.', 'Open Website', accepted => {
             if(accepted)window.open('https://narbefoundation.org','_blank','noopener,noreferrer');
           });
           return;
@@ -628,13 +630,14 @@
 
     choice = window.NarbeChoiceScanAdapter.create({
       holdThreshold:HOLD_MS, stateHost:document.body,
-      speak:text => silentRestore ? null : voice.speak(text),
+      speak:text => silentRestore || (handoff && NarbeChoiceScanAdapter.speechHeld()) ? null : voice.speak(text),
       onSelect(item, state, context) {
         if (context.kind === 'rows' && item.id === 'keyboardMessageRow') finishTyping();
         else if (context.kind === 'rows') enterRow(item.id);
         else activate(item.element);
       },
       onHighlight(item, state, context) {
+        if (document.activeElement?.matches?.('button')) document.activeElement.blur();
         clearHighlights();
         item?.element.classList.add(context.kind === 'rows' ? 'row-highlight' : 'scan-highlight');
         item?.element.scrollIntoView({ block:'nearest', inline:'nearest' });

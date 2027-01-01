@@ -72,7 +72,7 @@ async function checkNative(page) {
   }
   await page.locator('.mini-footer-links a').first().focus();
   await tap(page, 'Enter');
-  assert.equal(await page.evaluate(() => calls.links.length), 6);
+  assert.equal(await page.evaluate(() => calls.links.length), 5, 'Select must not activate a pointer-only link');
   await page.locator('#mini-footer .mini-footer-bar').click();
   await page.locator('#hub-settings > summary').click();
   assert.equal(await page.evaluate(() => getFocusables().length), 0);
@@ -91,13 +91,13 @@ async function checkNative(page) {
   await page.locator('#extension-settings').click();
   assert.equal(await page.evaluate(() => calls.settings), 1);
   await page.locator('#extension-setup').click();
-  await page.locator('#personal-data').focus();
+  await page.locator('#personal-data').click();
   await tap(page, 'Enter');
   assert.deepEqual(await page.evaluate(() => calls.opens), [
     ['extension-setup.html', '_blank', 'noopener'], ['data-settings.html', '_blank', 'noopener']
   ]);
   await expect(page.locator('#exit-modal')).toBeHidden();
-  await page.locator('#hub-settings > summary').click();
+  await expect(page.locator('#hub-settings')).not.toHaveAttribute('open', '');
   await page.waitForFunction(() => hubMenuOwnsScan());
   console.log('PASS ordinary links, tutorial, disconnected and connected setup controls');
 }
@@ -223,6 +223,8 @@ async function checkGate(page) {
   await page.locator('#gate-setup').click();
   assert.deepEqual(await page.evaluate(() => calls.opens), [[hub + 'extension-setup.html', '_blank', 'noopener,noreferrer']]);
   await tap(page, 'Escape');
+  await expect(gate).toHaveAttribute('data-scan-suspended', 'true');
+  await tap(page, 'Space');
   await expect(gate).toHaveAttribute('data-scan-suspended', 'false');
   await expect(page.locator('#gate-back')).toBeVisible();
   console.log('PASS Companion gate opens setup directly and resumes scanning after disclosure closes');

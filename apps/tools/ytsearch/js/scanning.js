@@ -7,6 +7,13 @@ class ScanningManager {
   this.scanner=NarbeChoiceScanAdapter.create({holdThreshold:2500,statusHost:this.statusHost,stateHost:document.body,speak:text=>NarbeVoiceManager.speakProcessed(text),onHighlight:(item,state,context)=>this.paint(item,state,context),onSelect:item=>this.choose(item)});
   this.updateSettingsFromManager();this.updateRows();
   NarbeScanManager.subscribe(next=>{const changed=this.autoScanEnabled!==next.autoScan;this.updateSettingsFromManager();if(changed&&this.pressed&&!this.pressed.braking){clearTimeout(this.holdTimer);clearInterval(this.repeatTimer);this.pressed.back=true;}if(window.settingsManager){settingsManager.settings.autoScan=next.autoScan;settingsManager.settings.scanSpeed=next.scanInterval/1000+'s';settingsManager.updateSettingsDisplay();}this.updateRows();});
+  // Return switch ownership to the tool after a click in the embedded player.
+  const feed=document.getElementById('shorts-feed');
+  function recoverMediaFocus(){
+   if(document.activeElement?.tagName==='IFRAME' && feed?.contains(document.activeElement))feed.focus({preventScroll:true});
+  }
+  window.addEventListener('blur',()=>setTimeout(recoverMediaFocus,0));
+  window.addEventListener('focus',recoverMediaFocus);
   window.addEventListener('keydown',e=>this.input(e));window.addEventListener('keyup',e=>this.input(e));
   window.addEventListener('blur',()=>this.cancelInput());document.addEventListener('narbe-input-cancelled',()=>this.cancelInput());document.addEventListener('visibilitychange',()=>{if(document.hidden)this.cancelInput();});
  }
@@ -30,11 +37,13 @@ class ScanningManager {
  }
  announcePredictions(){const state=this.scanner.getState();if(this.scanner.context?.key==='rows'&&!state?.suspended&&state?.id==='row:predRow')this.scanner.announce();}
  updateRows(fresh=false){this.getAllRows();if(document.getElementById('startup-error')?.open){this.scanner.sync(null);return;}this.scanner.sync(this.context(fresh),{fresh});}
- paint(item,state,context){this.clearKeyHighlights();this.clearRowHighlights();document.querySelectorAll('.settings-item.focused').forEach(el=>el.classList.remove('focused'));this.currentRowIndex=this.currentKeyIndex=this.overlayIndex=-1;this.mode=state.depth?'KEYS':'ROWS';if(window.settingsManager)settingsManager.currentIndex=-1;
+ paint(item,state,context){
+  if (document.activeElement?.matches?.('button')) document.activeElement.blur();
+  this.clearKeyHighlights();this.clearRowHighlights();document.querySelectorAll('.settings-item.focused').forEach(el=>el.classList.remove('focused'));this.currentRowIndex=this.currentKeyIndex=this.overlayIndex=-1;this.mode=state.depth?'KEYS':'ROWS';if(window.settingsManager)settingsManager.currentIndex=-1;
   if(item&&!state.suspended){item.element.classList.add('focused');if(item.kind==='row')this.currentRowIndex=this.rows.indexOf(item.element);else if(context.key.startsWith('keys:')){this.currentRowIndex=this.rows.findIndex(row=>row.dataset.rowId===context.key.slice(5));this.currentKeyIndex=state.index;}else{this.overlayIndex=state.index;if(context.key==='settingsMenu')settingsManager.currentIndex=state.index;}item.element.scrollIntoView({block:'nearest',inline:'nearest'});}this.updateStatus();
  }
  choose(item){if(item.kind==='row'){if(item.element.dataset.rowId==='row_text'){NarbeVoiceManager.speakProcessed(document.getElementById('text-input').value||'Empty');return;}this.scanner.enterGroup({key:'keys:'+item.element.dataset.rowId,items:this.rowItems(item.element),statusHost:this.statusHost},{wrap:true,backStop:true});}else{const key=this.scanner.context.key;item.element.click();if(key.startsWith('keys:')&&this.scanner.context.key===key)this.scanner.back({restore:true});this.updateRows();}}
- input(e){if(e.defaultPrevented||!['Space','Enter','NumpadEnter'].includes(e.code)||e.target.closest?.('textarea,[contenteditable="true"],input:not([readonly])'))return;e.preventDefault();if(e.repeat||!this.scanner.active)return;
+ input(e){if(!['Space','Enter','NumpadEnter'].includes(e.code)||e.target.closest?.('textarea,[contenteditable="true"],input:not([readonly])'))return;e.preventDefault();if(e.repeat||!this.scanner.active)return;
   if(e.type==='keydown'){if(this.pressed)return;this.pressed={code:e.code,back:false,braking:e.code==='Space'&&this.scanner.brakePress()};this.spaceDown=e.code==='Space';this.enterDown=!this.spaceDown;if(this.pressed.braking)return;this.scanner.setInputHeld(true);
    if(e.code==='Space')this.holdTimer=setTimeout(()=>{if(!this.pressed)return;this.pressed.back=true;this.scanner.step(-1);this.repeatTimer=setInterval(()=>this.scanner.step(-1),NarbeScanManager.getScanInterval());},2500);
    else if(!this.overlayOpen)this.holdTimer=setTimeout(()=>{if(!this.pressed)return;this.pressed.back=true;if(this.scanner.getState().depth)this.scanner.back({restore:true});else this.scanner.align('row:predRow');this.scanner.setInputHeld(true);},3000);

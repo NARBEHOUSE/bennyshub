@@ -1,4 +1,4 @@
-:focus-visible { outline: 4px solid #c45300; outline-offset: 3px; }
+:focus-visible:not(button) { outline: 4px solid #c45300; outline-offset: 3px; }
 body { overflow: auto; }
 .app-container { height: 100dvh; min-height: 360px; }
 .main-grid { min-height: 0; overflow: auto; align-content: start; grid-auto-rows: minmax(100px,auto); }

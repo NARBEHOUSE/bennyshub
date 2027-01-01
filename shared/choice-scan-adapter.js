@@ -87,7 +87,10 @@ window.NarbeChoiceScanAdapter = (function () {
     applySpeechHold();
     const finished = ticket?.finished;
     if (finished && typeof finished.then === 'function') {
-      speechHold.timer = setTimeout(release, SPEECH_HOLD_MAX);
+      // A long-form voice ticket already has a length- and rate-aware watchdog.
+      // Give it time to finish before an automatic choice label replaces it.
+      const deadline = Number.isFinite(ticket.timeoutMs) ? Math.max(SPEECH_HOLD_MAX, ticket.timeoutMs) : SPEECH_HOLD_MAX;
+      speechHold.timer = setTimeout(release, deadline);
       finished.then(release, release);
     } else {
       // No completion to wait on: allow for the words (about 2.6 per second) plus start-up.

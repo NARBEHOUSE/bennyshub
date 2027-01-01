@@ -260,6 +260,19 @@ window.NarbePlatform = (function () {
         window.speechSynthesis?.addEventListener('voiceschanged', callback);
         return () => window.speechSynthesis?.removeEventListener('voiceschanged', callback);
       },
+      // The shared manager releases ordinary scan labels after at most ten
+      // seconds. Safety warnings must finish even at slow speech rates.
+      speakWarning(text) {
+        const manager = window.NarbeVoiceManager;
+        const ticket = manager.speak(text, {force:true});
+        const native = currentSpeech;
+        if (!native) return ticket;
+        const rate = Math.max(0.1, manager.getSettings().rate || 1);
+        const timeoutMs = Math.ceil(String(text).length * 1000 / (8 * rate)) + 5000;
+        const timer = setTimeout(() => native.cancel(), timeoutMs);
+        const finished = native.finished.finally(() => clearTimeout(timer));
+        return {...ticket, finished, timeoutMs};
+      },
       speak, cancel: cancelSpeech
     }
   };

@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en" data-extension-tool="dayhub">
+<html data-switch-only lang="en" data-extension-tool="dayhub">
 <head>
   <script src="../../../shared/switch-input.js?v=20261225"></script>
-  <script src="../../../shared/switch-runtime.js?v=20261225"></script>
+  <script src="../../../shared/switch-runtime.js?v=20270101a"></script>
   <script src="../../../shared/aim-pause.js?v=20261225"></script>
   <script src="../../../shared/shot.js?v=20261225"></script>
   <script src="../../../shared/usage-analytics.js" defer></script>
@@ -11,12 +11,12 @@
   <title>Day Hub</title>
   <link rel="icon" type="image/png" sizes="32x32" href="../../../images/favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="../../../images/favicon-16.png">
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=20270101a" />
   <script src="../../../shared/extension-client.js?v=20261225"></script>
-<script src="../../../shared/tool-gate.js?v=20261226"></script>
+<script src="../../../shared/tool-gate.js?v=20270101a"></script>
 <script src="../../../shared/web-data.js"></script>
   <script src="../../../shared/ios-audio-fix.js"></script>
-  <script src="../../../shared/platform.js"></script>
+  <script src="../../../shared/platform.js?v=20270101a"></script>
   <script src="../../../shared/scan-status-badge.js"></script>
   <script src="../../../shared/choice-scan.js?v=20261225"></script>
   <link rel="stylesheet" href="../../../shared/scan-status-badge.css">
@@ -32,7 +32,7 @@
         <h1 class="title">Day Hub</h1>
         <p class="weather-loc" id="weatherLocationLine" aria-live="polite">Weather: choose a location in Settings</p>
       </div>
-      <button type="button" class="btn-settings-only" id="btnSettings" tabindex="-1" title="Settings — click only, not on switch scan">
+      <button type="button" class="btn-settings-only scan-target" id="btnSettings" tabindex="-1">
         Settings
       </button>
     </header>
@@ -93,7 +93,8 @@
   <div class="settings-overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" aria-hidden="true">
     <div class="settings-card">
       <h2 id="settingsTitle">Settings</h2>
-      <p class="settings-note">Mouse or touch only — these controls are not in the switch scan list.</p>
+      <p class="settings-note">Scan the buttons or choose Close settings to return. For direct typing, tap a field. Tap outside the field to resume scanning.</p>
+      <button type="button" class="btn-close-settings" id="settingsCloseBtn">Close settings</button>
 
       <section class="settings-section">
         <h3 class="settings-heading">Weather location</h3>
@@ -137,11 +138,10 @@
         <p class="settings-msg" id="settingsCalendarMsg" role="status"></p>
       </section>
 
-      <button type="button" class="btn-close-settings" id="settingsCloseBtn">Close settings</button>
     </div>
   </div>
 
   <script src="day-services.js"></script>
-<script src="app.js?v=20261225"></script>
+<script src="app.js?v=20270101a"></script>
 </body>
 </html>

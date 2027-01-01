@@ -74,15 +74,6 @@ html, body {
   background: rgba(255, 255, 255, 0.12);
 }
 
-.btn-settings-only:focus {
-  outline: none;
-  box-shadow: var(--ring);
-}
-
-.btn-settings-only:focus:not(:focus-visible) {
-  box-shadow: none;
-}
-
 .scan-hint {
   margin: 0 0 18px;
   font-size: 13px;
@@ -124,7 +115,7 @@ html, body {
   transition: box-shadow 0.1s ease;
 }
 
-.btn.highlighted {
+button.highlighted {
   box-shadow: var(--ring);
   border-color: rgba(91, 176, 255, 0.6);
 }
@@ -272,6 +263,8 @@ html, body {
   overflow-y: auto;
 }
 
+#setupWarning { z-index: 1001; }
+
 .settings-overlay.open {
   display: flex;
 }
@@ -401,6 +394,7 @@ html, body {
 }
 
 .btn-close-settings {
+  margin-bottom: 20px;
   width: 100%;
   margin-top: 8px;
   appearance: none;
@@ -416,3 +410,10 @@ html, body {
 
 /* Keep the paused dashes over the highlighted fill, with visible contrast. */
 body [data-narbe-scan-paused] { outline-offset: -6px; }
+
+button:focus:not(.highlighted) { outline: none; }
+.settings-card button { min-height: 48px; }
+.settings-card button.highlighted, .btn-settings-only.highlighted {
+  outline: 4px solid #ffdb56;
+  outline-offset: 3px;
+}

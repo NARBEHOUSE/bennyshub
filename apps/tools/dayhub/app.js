@@ -67,7 +67,6 @@
   let lastWeatherJson = null;
   let weatherPrefs = loadWeatherPrefs();
   let scanItems = [];
-  let scanIndex = -1;
   let spacebarPressed = false;
   let spacebarPressTime = null;
   let backwardScanningOccurred = false;
@@ -202,8 +201,8 @@
   });
 
   function gateOpen() { return !!document.querySelector('#companion-required')?.open; }
-  function startAutoScan() { choiceScan?.setSuspended(isSettingsOpen() || gateOpen()); }
-  function stopAutoScan() { choiceScan?.setSuspended(true); }
+  const settingsOverlay = document.getElementById('settingsOverlay');
+  const typing = () => isSettingsOpen() && document.activeElement?.matches('input,textarea');
 
   function rebuildScanItems() {
     scanItems = [
@@ -212,6 +211,7 @@
       document.getElementById('btnWeekWeather'),
       document.getElementById('btnCalendar'),
       document.getElementById('btnNews'),
+      document.getElementById('btnSettings'),
       document.getElementById('btnExit')
     ].filter(Boolean);
     choiceScan?.setItems(scanItems);
@@ -221,28 +221,9 @@
     document.querySelectorAll('.highlighted').forEach((el) => el.classList.remove('highlighted'));
   }
 
-  function highlightCurrent() {
-    clearHighlights();
-    if (scanIndex >= 0 && scanItems[scanIndex]) {
-      scanItems[scanIndex].classList.add('highlighted');
-      scanItems[scanIndex].focus({ preventScroll: true });
-    }
-  }
-
-  function speakScanPrompt(el) {
-    if (!el) return;
-    const label = el.getAttribute('data-scan-label');
-    if (label) {
-      speak(label);
-      return;
-    }
-    const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
-    if (t) speak(t);
-  }
-
-  function handleScanForward() { if (!isSettingsOpen()) choiceScan?.step(1); }
-  function handleScanBack() { if (!isSettingsOpen()) choiceScan?.step(-1); }
-  function handleSelect() { if (!isSettingsOpen()) choiceScan?.select(); }
+  function handleScanForward() { choiceScan?.step(1); }
+  function handleScanBack() { choiceScan?.step(-1); }
+  function handleSelect() { choiceScan?.select(); }
 
   function exitHub() {
     speak('Back to hub');
@@ -539,25 +520,30 @@
 
   function openSettings() {
     resetSwitchInput();
-    stopAutoScan();
-    const overlay = document.getElementById('settingsOverlay');
-    overlay.classList.add('open');
-    overlay.setAttribute('aria-hidden', 'false');
+    document.getElementById('app').inert = true;
+    settingsOverlay.classList.add('open');
+    settingsOverlay.setAttribute('aria-hidden', 'false');
+    settingsOverlay.querySelector('.settings-note').after(statusHost);
+    settingsOverlay.scrollTop = 0;
     populateSettingsWeatherFields();
     populateCalendarFields();
     setWeatherMsg('');
     setCalendarMsg('');
-    clearHighlights();
-    scanIndex = -1;
+    // Only the buttons enter the scan. A private calendar address must never
+    // become a label or take over focus through a switch selection.
+    choiceScan.open([...settingsOverlay.querySelectorAll('button:not(:disabled)')]);
   }
 
   function closeSettings() {
-    const overlay = document.getElementById('settingsOverlay');
-    overlay.classList.remove('open');
-    overlay.setAttribute('aria-hidden', 'true');
+    resetSwitchInput();
+    settingsOverlay.classList.remove('open');
+    settingsOverlay.setAttribute('aria-hidden', 'true');
+    const app = document.getElementById('app');
+    app.inert = false;
+    app.append(statusHost);
     setWeatherMsg('');
     setCalendarMsg('');
-    choiceScan.open(scanItems);
+    choiceScan.open(scanItems, {restoreId:'btnSettings', startParked:false});
     choiceScan.setSuspended(gateOpen());
   }
 
@@ -567,7 +553,7 @@
     // Block held-key repeats too: a button tapped with mouse or touch keeps focus, and
     // each unblocked Enter repeat would make the browser press that button again.
     if (e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter') e.preventDefault();
-    if (e.repeat || isSettingsOpen()) return;
+    if (e.repeat || gateOpen()) return;
 
     if (e.code === 'Space') {
       startScanning();
@@ -577,15 +563,6 @@
   });
 
   document.addEventListener('keyup', (e) => {
-    if (isSettingsOpen()) {
-      const tag = document.activeElement && document.activeElement.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-      if (e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter') {
-        e.preventDefault();
-      }
-      return;
-    }
-
     const tag = document.activeElement && document.activeElement.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
 
@@ -603,12 +580,20 @@
     backwardTimeout = backwardScanInterval = null;
     spacebarPressed = returnPressed = spaceBraking = backwardScanningOccurred = false;
     spacebarPressTime = returnPressTime = null;
-    choiceScan?.setInputHeld(false);
+    choiceScan?.setInputHeld(!!setupWarning?.reading);
   }
   document.addEventListener('narbe-input-cancelled', resetSwitchInput);
   window.addEventListener('blur', resetSwitchInput);
   document.addEventListener('narbe-tool-gate-change', () => {
-    resetSwitchInput(); choiceScan?.setSuspended(gateOpen() || isSettingsOpen());
+    resetSwitchInput(); choiceScan?.setSuspended(gateOpen() || typing());
+  });
+  settingsOverlay.addEventListener('focusin', event => {
+    if (!event.target.matches('input,textarea')) return;
+    resetSwitchInput();
+    choiceScan.setSuspended(true);
+  });
+  settingsOverlay.addEventListener('focusout', event => {
+    if (event.target.matches('input,textarea')) queueMicrotask(() => choiceScan.setSuspended(gateOpen() || typing()));
   });
   function startScanning() {
     if (spacebarPressed) return;
@@ -627,7 +612,7 @@
     spacebarPressed = false; clearTimeout(backwardTimeout); clearInterval(backwardScanInterval);
     backwardTimeout = backwardScanInterval = null;
     if (spaceBraking) { spaceBraking = false; choiceScan.brakeRelease(); }
-    else { if (!backwardScanningOccurred) handleScanForward(); choiceScan.setInputHeld(false); }
+    else { if (!backwardScanningOccurred) handleScanForward(); choiceScan.setInputHeld(!!setupWarning?.reading); }
     backwardScanningOccurred = false; spacebarPressTime = null;
   }
   function startSelecting() {
@@ -636,37 +621,39 @@
   }
   function stopSelecting() {
     if (!returnPressed) return;
-    returnPressed = false; handleSelect(); choiceScan.setInputHeld(false);
+    returnPressed = false; handleSelect(); choiceScan.setInputHeld(!!setupWarning?.reading);
   }
 
-  // Keep pointer-only setup out of the daily scan loop. Both setup and the
-  // Companion options page need a separate, switch-accessible confirmation.
+  // Only opening Companion settings leaves the Hub scan loop.
   const warningPanel = document.getElementById('setupWarning');
   const cancelSetup = document.getElementById('setupCancel');
   const proceedSetup = document.getElementById('setupProceed');
-  function warnSetup(companion) {
+  function warnSetup() {
     if (setupWarning || gateOpen()) return;
     resetSwitchInput();
-    setupWarning = {companion};
-    const destination = companion ? 'Companion settings open in another tab.' : 'Day Hub settings require a mouse or touch.';
-    proceedSetup.textContent = companion ? 'Open Companion' : 'Open Settings';
+    setupWarning = {reading:true};
+    const destination = 'Companion settings open in another tab.';
+    proceedSetup.textContent = 'Open Companion';
     const message = destination + ' Hub switch scanning stops there. You may need help to return to Day Hub. Choose Cancel to stay here or ' + proceedSetup.textContent + ' to continue.';
     document.getElementById('setupMessage').textContent = message;
     document.activeElement?.blur();
     document.getElementById('app').inert = true;
     document.getElementById('settingsOverlay').inert = true;
     warningPanel.classList.add('open');
+    warningPanel.setAttribute('data-switch-handoff', '');
     warningPanel.querySelector('.settings-card').append(statusHost);
     choiceScan.setSuspended(false);
     choiceScan.open([cancelSetup, proceedSetup]);
-    if (NarbeVoiceManager.getSettings().ttsEnabled) {
-      setupWarning.ticket = NarbeVoiceManager.speak('Warning. ' + message);
+    {
+      setupWarning.ticket = window.NarbePlatform.speech.speakWarning('Warning. ' + message);
       choiceScan.setInputHeld(true);
       const saved = setupWarning;
       const release = () => {
-        if (setupWarning === saved && !spacebarPressed && !returnPressed) choiceScan.setInputHeld(false);
+        if (setupWarning !== saved) return;
+        saved.reading = false;
+        if (!spacebarPressed && !returnPressed) choiceScan.setInputHeld(false);
       };
-      saved.timer = setTimeout(release, 12000);
+      saved.timer = setTimeout(release, Math.max(12000, saved.ticket?.timeoutMs || 0));
       saved.ticket?.finished?.then(release, release);
     }
   }
@@ -677,15 +664,14 @@
     clearTimeout(saved.timer);
     saved.ticket?.cancel?.();
     resetSwitchInput();
-    document.getElementById('app').inert = false;
-    document.getElementById('settingsOverlay').inert = false;
+    settingsOverlay.inert = false;
     warningPanel.classList.remove('open');
-    document.getElementById('app').append(statusHost);
-    choiceScan.open(scanItems);
-    choiceScan.setSuspended(gateOpen() || isSettingsOpen());
+    warningPanel.removeAttribute('data-switch-handoff');
+    settingsOverlay.querySelector('.settings-note').after(statusHost);
+    choiceScan.open([...settingsOverlay.querySelectorAll('button:not(:disabled)')], {restoreId:'settingsSaveCalendarBtn', startParked:false});
+    choiceScan.setSuspended(gateOpen());
     if (!accepted) { speak('Cancelled.'); return; }
-    if (saved.companion) openCompanionSettings();
-    else openSettings();
+    openCompanionSettings();
   }
   cancelSetup.addEventListener('click', () => finishSetup(false));
   proceedSetup.addEventListener('click', () => finishSetup(true));
@@ -694,12 +680,9 @@
     if (setupWarning) {
       event.preventDefault();
       if (!event.repeat) finishSetup(false);
-    } else if (isSettingsOpen() && (event.key !== 'Backspace' || !event.target.matches('input,textarea'))) {
-      event.preventDefault();
-      if (!event.repeat) closeSettings();
     }
   });
-  document.getElementById('btnSettings').addEventListener('click', () => warnSetup(false));
+  document.getElementById('btnSettings').addEventListener('click', openSettings);
   document.getElementById('settingsCloseBtn').addEventListener('click', () => closeSettings());
   document.getElementById('settingsOverlay').addEventListener('click', (e) => {
     if (e.target.id === 'settingsOverlay') closeSettings();
@@ -755,7 +738,7 @@
   });
 
   // Calendar settings handlers
-  document.getElementById('settingsSaveCalendarBtn').addEventListener('click', () => warnSetup(true));
+  document.getElementById('settingsSaveCalendarBtn').addEventListener('click', warnSetup);
   async function openCompanionSettings() {
     try { await BennyExtension.request('OPEN_OPTIONS'); }
     catch (error) { setCalendarMsg(error.message, true); }
@@ -795,19 +778,20 @@
   statusHost.setAttribute('aria-label', 'Scan status'); document.getElementById('app').append(statusHost);
   choiceScan = NarbeScanManager.createChoiceScan({
     choice: true, holdThreshold: BACKWARD_MS, items: scanItems, statusHost,
+    speak: text => setupWarning?.reading ? null : NarbeVoiceManager.speak(text),
     getId: item => item.id,
     getLabel: item => item.getAttribute('data-scan-label') || item.textContent.replace(/\s+/g, ' ').trim(),
     getLabelElement: item => item.querySelector('.btn-kicker, .btn-label') || item,
     onHighlight(item, state) {
-      scanIndex = state.index; clearHighlights();
+      clearHighlights();
+      if (document.activeElement?.matches?.('button')) document.activeElement.blur();
       const app = document.getElementById('app');
       app.dataset.scanIndex = state.index; app.dataset.scanSelected = state.id || '';
       app.dataset.scanState = state.parked ? 'parked' : state.braked ? 'paused' : 'running';
-      if (item && !state.suspended) { item.classList.add('highlighted'); item.focus({preventScroll: true}); item.scrollIntoView({block:'nearest',inline:'nearest'}); }
-      else if (document.activeElement?.classList.contains('scan-target')) document.activeElement.blur();
+      if (item && !state.suspended) { item.classList.add('highlighted'); item.scrollIntoView({block:'nearest',inline:'nearest'}); }
     },
     onSelect: item => item.click()
   });
-  choiceScan.setSuspended(gateOpen() || isSettingsOpen());
+  choiceScan.setSuspended(gateOpen() || typing());
   refreshWeatherSilent();
 })();

@@ -53,7 +53,7 @@ window.NarbeHubRows = (function () {
       else if (item.members) enter(scanner,item);
       else item.click();
     }
-    // A pointer or Tab can go straight to a cell, including one in a
+    // A pointer can go straight to a cell, including one in a
     // different row. The next switch then continues in that same row.
     function align(scanner,button) {
       const row = parent(button);

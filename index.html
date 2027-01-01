@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-switch-only>
 <head>
   <script src="shared/switch-input.js?v=20261225c"></script>
-  <script src="shared/switch-runtime.js?v=20261225c"></script>
+  <script src="shared/switch-runtime.js?v=20270101a"></script>
   <script src="shared/aim-pause.js?v=20261225"></script>
   <script src="shared/shot.js?v=20261225c"></script>
   <!-- Google Analytics: shared visitor, launch and foreground-time tracking. -->
@@ -1116,7 +1116,7 @@
         <div class="grid" role="group" aria-label="Tools list" id="tools-grid">
           <!-- Tools will be populated by JavaScript -->
         </div>
-        <p class="footer-note">Press <span class="kbd">spacebar</span> to move focus. Press <span class="kbd">return</span> to open a tool. Use the Back button to return here.</p>
+        <p class="footer-note">Use <span class="kbd">Scan</span> to move and <span class="kbd">Select</span> to open a tool.</p>
       </section>
 
       <!-- GAMES SCREEN -->
@@ -1138,7 +1138,7 @@
         <div class="grid" role="group" aria-label="Games list" id="games-grid">
           <!-- Games will be populated by JavaScript -->
         </div>
-        <p class="footer-note">Press <span class="kbd">spacebar</span> to move focus. Press <span class="kbd">return</span> to launch the game. Use the Back button to return here.</p>
+        <p class="footer-note">Use <span class="kbd">Scan</span> to move and <span class="kbd">Select</span> to launch a game.</p>
       </section>
 
       <!-- GENRE FILTER SCREEN -->
@@ -1155,7 +1155,7 @@
         <div class="grid" role="group" aria-label="Genre filter options" id="genre-grid">
           <!-- Genre options will be populated by JavaScript -->
         </div>
-        <p class="footer-note">Press <span class="kbd">spacebar</span> to move focus. Press <span class="kbd">return</span> to select a genre filter.</p>
+        <p class="footer-note">Use <span class="kbd">Scan</span> to move and <span class="kbd">Select</span> to choose a genre.</p>
       </section>
 
       <!-- SETTINGS SCREEN -->
@@ -1431,7 +1431,7 @@
   </div>
 
   <!-- Include shared voice manager -->
-  <script src="shared/platform.js?v=20261225"></script>
+  <script src="shared/platform.js?v=20270101a"></script>
   <script src="shared/hub-library.js"></script>
   <script src="shared/graphics-quality.js"></script>
   <script src="shared/scan-status-badge.js"></script>
@@ -1449,8 +1449,8 @@
   <script src="shared/scan-settings.js?v=20261225"></script>
   <script src="shared/switch-settings.js?v=20261225c"></script>
   <script src="shared/settings-code.js?v=20261225c"></script>
-  <script src="shared/settings-code-panel.js?v=20261225c"></script>
-  <script src="shared/hub-rows.js?v=20261225"></script>
+  <script src="shared/settings-code-panel.js?v=20270101a"></script>
+  <script src="shared/hub-rows.js?v=20270101a"></script>
 
   <script>
     /**
@@ -1641,7 +1641,8 @@
       if (companionTutorialVideo.firstElementChild) return;
       const player = document.createElement('iframe');
       player.title = 'Benny’s Hub Companion setup tutorial';
-      player.src = 'https://www.youtube-nocookie.com/embed/6MFJWrkgSM4?rel=0';
+      player.src = 'https://www.youtube-nocookie.com/embed/6MFJWrkgSM4?rel=0&disablekb=1';
+      player.tabIndex = -1;
       player.allow = 'accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen';
       player.allowFullscreen = true;
       player.referrerPolicy = 'strict-origin-when-cross-origin';
@@ -2551,15 +2552,15 @@
     }
     function updateSettingsHint() {
       const prefs = NarbeScanManager.getSettings();
-      const scan = window.NarbeSwitchInput?.label?.('scan') || 'Spacebar';
-      const select = window.NarbeSwitchInput?.label?.('select') || 'Return';
+      const scan = window.NarbeSwitchInput?.label?.('scan') || 'Scan';
+      const select = window.NarbeSwitchInput?.label?.('select') || 'Select';
       const move = prefs.autoScan ? 'Wait for the highlight.' : 'Use ' + scan + ' to move.';
       const choose = settingsSection ? ' to choose.' : ' to open a section.';
       const brake = prefs.autoScan && prefs.spaceBrake ? ' Use ' + scan + ' to pause or resume.' : '';
       settingsScreen.querySelector('.footer-note').textContent = move + ' Use ' + select + choose + brake;
     }
     function announceSettingsPanel() {
-      const select = window.NarbeSwitchInput?.label?.('select') || 'Return';
+      const select = window.NarbeSwitchInput?.label?.('select') || 'Select';
       const title = settingsHeading.textContent + '.';
       const message = settingsScanner.getState().parked
         ? title + ' Parked. Press ' + select + ' to start scanning.' : title;
@@ -2717,7 +2718,7 @@
         statusHost: document.getElementById('settings-scan-status'),
         speak: text => {
           const reading = codeUI?.reading(text);
-          const ticket = window.NarbeVoiceManager.speak(text, {force:forceWarning, longForm:forceWarning || !!reading});
+          const ticket = forceWarning ? NarbePlatform.speech.speakWarning(text) : window.NarbeVoiceManager.speak(text);
           if (reading && !forceWarning) holdSettingsSpeech(ticket);
           return ticket;
         },
@@ -2837,21 +2838,12 @@
     window.addEventListener('keydown', event => {
       if (!settingsOwnsScan() || event.isComposing) return;
       const dialog = settingsScreen.querySelector('.modal-overlay:not([hidden])');
-      if (dialog && event.key === 'Tab') {
-        const items = Array.from(dialog.querySelectorAll('button, textarea')).filter(el => !el.disabled && !el.closest('[hidden]'));
-        const current = items.indexOf(document.activeElement);
-        event.preventDefault();
-        if(items.length) items[current < 0 ? 0 : (current + (event.shiftKey ? -1 : 1) + items.length) % items.length].focus();
-        return;
-      }
-      if (!['Escape','BrowserBack','Backspace'].includes(event.key) ||
+      if (!dialog || !['Escape','BrowserBack','Backspace'].includes(event.key) ||
           event.key === 'Backspace' && event.target?.closest?.('textarea,input,[contenteditable=true]')) return;
       event.preventDefault();
       event.stopImmediatePropagation();
       if (event.repeat) return;
-      if (dialog) cancelSettingsDialog(dialog);
-      else if (settingsSection) leaveSettingsPanel(event.key);
-      else showScreen('home');
+      cancelSettingsDialog(dialog);
     }, true);
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') clearSettingsInput();
@@ -3037,8 +3029,8 @@
       return window.NarbeVoiceManager.speak(text);
     }
     function announceFreshHubMenu(text) {
-      const scan = window.NarbeSwitchInput?.label?.('scan') || 'spacebar';
-      const select = window.NarbeSwitchInput?.label?.('select') || 'Enter';
+      const scan = window.NarbeSwitchInput?.label?.('scan') || 'Scan';
+      const select = window.NarbeSwitchInput?.label?.('select') || 'Select';
       const parkingLabel = window.NarbeScanManager.isParkingEnabled();
       // With Parking on, menus open parked (scan-manager.js): say so, and how to start.
       const parked = parkingLabel && hubMenuOwnsScan() && !!hubMenuScanner?.getState().parked;
@@ -3052,7 +3044,7 @@
       if (scanner.getState().id !== menuId(button)) {
         if (hubRows) {
           // A release belongs to the item where the press began. Moving
-          // focus using Tab or the pointer must not activate a new target.
+          // focus using the pointer must not activate a new target.
           clearHubMenuInput();
           aligningHubPointer=true;
           try { hubRows.align(scanner,button); } finally { aligningHubPointer=false; }
@@ -3063,12 +3055,6 @@
     document.addEventListener('click', event=>{const button=event.target.closest('button');if(button)alignHubMenuFocus(button);},true);
     document.addEventListener('focusin', event=>{if(event.target.matches('button'))alignHubMenuFocus(event.target);});
     document.getElementById('hub-settings').addEventListener('toggle',()=>syncHubMenuOwnership());
-    window.addEventListener('keydown',event=>{
-      if (!hubRows || !hubMenuOwnsScan() || !hubMenuScanner.getState().depth ||
-          !['Escape','BrowserBack','Backspace'].includes(event.code)) return;
-      event.preventDefault();event.stopImmediatePropagation();
-      if (!event.repeat) { clearHubMenuInput();hubMenuScanner.back(); }
-    },true);
     window.addEventListener('blur',clearHubMenuInput);
     document.addEventListener('visibilitychange',()=>{if(document.hidden)clearHubMenuInput();});
     document.addEventListener('narbe-input-cancelled',()=>{clearHubMenuInput();if(hubMenuScanner){hubMenuScanner.setSuspended(true);hubMenuSuspended=true;syncHubMenuOwnership();}});
@@ -3120,14 +3106,12 @@
         home:()=>showScreen('home'), refreshScan:refreshSettingsScan, announce:announceSetting,
         onLabels(prefs) {
           const scan = input.label('scan'), select = input.label('select');
-          for (const footer of document.querySelectorAll('.footer-note')) {
-            const names = footer.querySelectorAll('.kbd');
-            if (names.length === 2) { names[0].textContent = scan; names[1].textContent = select; }
-          }
           const {autoScan, rowScanning, spaceBrake} = manager.getSettings();
+          const move = autoScan ? 'Wait for the highlight.' + (spaceBrake ? ' Use ' + scan + ' to pause or resume.' : '')
+            : 'Use ' + scan + ' to move.';
+          document.querySelector('#screen-genre-filter .footer-note').textContent =
+            move + ' Use ' + select + ' to choose a genre.';
           for (const footer of document.querySelectorAll('#screen-games .footer-note, #screen-tools .footer-note')) {
-            const move = autoScan ? 'Wait for the highlight.' + (spaceBrake ? ' Use ' + scan + ' to pause or resume.' : '')
-              : 'Use ' + scan + ' to move.';
             footer.textContent = move + ' Use ' + select + (rowScanning
               ? ' to choose a row, then an item. Choose Back to rows to leave a row. Next Page is a separate choice.'
               : ' to choose the highlighted item.');
@@ -3184,6 +3168,7 @@
       if (exitConfirmOpen()) return;
       resetExitDialog();
       clearHubMenuInput();
+      exitModal.setAttribute('data-switch-handoff','');
       exitModal.classList.remove('hidden');
       syncSettingsOwnership();
       syncHubMenuOwnership({fresh:true});
@@ -3191,7 +3176,7 @@
       scanner.open(menuItems(), {restoreId:'exit-cancel',startParked:false});
       exitSpeaking = true;
       scanner.setInputHeld(true);
-      const ticket = NarbeVoiceManager.speak(exitText.textContent, {force:true, longForm:true});
+      const ticket = NarbePlatform.speech.speakWarning(exitText.textContent);
       Promise.resolve(ticket?.finished).then(() => {
         if (hubMenuScanner !== scanner) return;
         exitSpeaking = false;
@@ -3202,6 +3187,7 @@
       if (!exitConfirmOpen()) return;
       NarbeVoiceManager.cancel?.();
       exitSpeaking = false;
+      exitModal.removeAttribute('data-switch-handoff');
       exitModal.classList.add('hidden');
       resetExitDialog();
       resetMenuFocus();
@@ -3227,10 +3213,6 @@
     document.addEventListener('keydown', event => {
       if (!exitConfirmOpen()) return;
       if (['Escape','Backspace','BrowserBack'].includes(event.key)) { event.preventDefault(); closeExitConfirm(); }
-      if (event.key === 'Tab') {
-        event.preventDefault();
-        (document.activeElement === exitCancelBtn && !exitConfirmBtn.hidden ? exitConfirmBtn : exitCancelBtn).focus();
-      }
     });
 
     // Fixed destinations from the Companion; no paths or executable data accepted.

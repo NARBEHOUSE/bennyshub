@@ -36,6 +36,7 @@
       return NarbeVoiceManager.speak(enabled?text:'');
     },
     onHighlight(item,scan,context){
+      if (document.activeElement?.matches?.('button')) document.activeElement.blur();
       clearScanHighlight();state.modalButtons.forEach(btn=>btn.classList.remove('modal-highlight'));
       el.mainGrid.querySelectorAll('.group-active,.group-dim').forEach(n=>n.classList.remove('group-active','group-dim'));
       state.currentRow=state.scanIndex=state.modalScanIndex=-1;state.scanMode='row';
@@ -108,7 +109,7 @@
   }
   function resetInput(){clearTimeout(holdTimer);clearInterval(repeatTimer);pressed=null;scanner.cancelInput();}
   function input(event){
-    if(!['Space','Enter','NumpadEnter'].includes(event.code)||event.target.closest?.('.header-right,input,textarea,[contenteditable="true"]'))return;
+    if(!['Space','Enter','NumpadEnter'].includes(event.code)||event.target.closest?.('input,textarea,[contenteditable="true"]'))return;
     event.preventDefault();if(event.repeat)return;
     if(state.ttsBlockInput&&!state.modalActive){resetInput();scanner.sync(null);return;}
     if(event.type==='keydown'){

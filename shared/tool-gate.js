@@ -34,13 +34,6 @@
       retry.onclick=async()=>{dialog.querySelector('#gate-status').textContent='Checking…';await BennyExtension.check();if(!BennyExtension.supports(capability))dialog.querySelector('#gate-status').textContent='Not connected. Enable the extension and reload this page.';};
       back.onclick=()=>{if(parent!==window)parent.postMessage({action:'focusBackButton'},location.origin);else location.href='../../../index.html';};
       dialog.addEventListener('cancel',e=>e.preventDefault());
-      dialog.addEventListener('keydown',event=>{
-        if(!['Escape','BrowserBack','Backspace'].includes(event.key))return;
-        event.preventDefault();
-        if(event.repeat)return;
-        if(dialog.querySelector('details').open){dialog.querySelector('details').open=false;dialog.focus();}
-        else back.click();
-      });
       dialog.querySelector('details').addEventListener('toggle',sync);
       document.body.append(dialog);
       createScanner();
@@ -55,7 +48,7 @@
     if(!dialog?.open||!scanner)return;
     if(!['Space','Enter','NumpadEnter'].includes(e.code))return;
     // Details belongs to native pointer/typing controls; block only the app behind it.
-    e.stopImmediatePropagation();if(e.target?.closest('details')||!owns())return;
+    e.stopImmediatePropagation();if(!owns())return;
     e.preventDefault();
     if(e.type==='keydown'){
       if(e.repeat||pressed)return;

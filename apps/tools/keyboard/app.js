@@ -436,6 +436,7 @@
     choiceScan.setItems(inExitConfirm ? exitChoices() : inSettingsMode ? settingsChoices() : choiceScan.getState().depth ? childChoices(currentRowIndex) : rowChoices());
   }
   function drawChoice(item, state) {
+    if (document.activeElement?.matches?.('button')) document.activeElement.blur();
     clearAllHighlights(); settingsItems.forEach(element => element.classList.remove('highlighted')); rowOutline.hide();
     exitButtons.forEach(element => element.classList.remove('highlighted'));
     document.body.dataset.scanIndex = state.index; document.body.dataset.scanDepth = state.depth;
@@ -863,8 +864,8 @@
 
   function updateSwitchInstructions() {
     const scan = NarbeScanManager.getSettings();
-    const scanKey = window.NarbeSwitchInput?.label?.('scan') || 'Spacebar';
-    const selectKey = window.NarbeSwitchInput?.label?.('select') || 'Return';
+    const scanKey = window.NarbeSwitchInput?.label?.('scan') || 'Scan';
+    const selectKey = window.NarbeSwitchInput?.label?.('select') || 'Select';
     const pressHold = scan.selectionActivation === 'press' && scan.pressHoldShortcuts;
     const tap = scan.selectionActivation === 'press' || scan.longPressShortcuts === false;
     const brake = scan.autoScan && scan.spaceBrake;

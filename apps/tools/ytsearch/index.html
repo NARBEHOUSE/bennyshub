@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html data-switch-only lang="en">
 <head>
   <script src="../../../shared/switch-input.js?v=20261225"></script>
-  <script src="../../../shared/switch-runtime.js?v=20261225"></script>
+  <script src="../../../shared/switch-runtime.js?v=20270101a"></script>
   <script src="../../../shared/aim-pause.js?v=20261225"></script>
   <script src="../../../shared/shot.js?v=20261225"></script>
   <script src="../../../shared/usage-analytics.js" defer></script>
@@ -305,7 +305,7 @@
         </div>
 
         <!-- YouTube Feed Overlay -->
-        <div id="shorts-feed" class="slideshow-overlay hidden">
+        <div id="shorts-feed" tabindex="-1" class="slideshow-overlay hidden">
             <div class="slideshow-container">
                 <div class="slideshow-content">
                     <!-- Let YouTube API create and manage the iframe -->
@@ -325,13 +325,13 @@
     </div>
 
     <!-- Load shared voice manager first -->
-    <script src="../../../shared/platform.js"></script>
+    <script src="../../../shared/platform.js?v=20270101a"></script>
     <script src="../../../shared/scan-status-badge.js"></script>
     <script src="../../../shared/choice-scan.js?v=20261225"></script>
-    <script src="../../../shared/choice-scan-adapter.js?v=20261225"></script>
+    <script src="../../../shared/choice-scan-adapter.js?v=20270101a"></script>
     <link rel="stylesheet" href="../../../shared/scan-status-badge.css">
     <script src="../../../shared/voice-manager.js?v=20261225"></script>
     <script src="../../../shared/scan-manager.js?v=20261225"></script>
-    <script src="js/startup.js?v=20261225"></script>
+    <script src="js/startup.js?v=20270101a"></script>
 </body>
 </html>

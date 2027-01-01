@@ -30,7 +30,7 @@
   async function start(){
     if(starting)return;starting=true;
     try{
-      for(const name of ['speech','predictions','search','history','scanning','app'])await load('js/'+name+'.js?v=20261225');
+      for(const name of ['speech','predictions','search','history','scanning','app'])await load('js/'+name+'.js?v=20270101a');
       await Promise.all([load('https://www.youtube.com/iframe_api'),load('https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=bennyTurnstileReady')]);
       window.removeEventListener('keydown',down,true);window.removeEventListener('keyup',up,true);
     }catch(error){document.getElementById('startup-error-message').textContent=error.message;window.scanningManager?.stopAutoScan();window.settingsManager?.stopAutoScan();

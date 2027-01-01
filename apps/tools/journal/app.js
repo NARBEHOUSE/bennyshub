@@ -442,6 +442,7 @@
   function paintChoice(item,state,context) {
     clearAllHighlights(); scanIndex=state.index;
     if(context.key.startsWith('calendar'))$('#calendarScanHint').textContent=calendarHint(context.key!=='calendar');
+    if (document.activeElement?.matches?.('button')) document.activeElement.blur();
     if(state.suspended||!item)return;
     if(item.kind==='keyboard-row') {
       keyboardInRowMode=true;keyboardRowIndex=item.row;

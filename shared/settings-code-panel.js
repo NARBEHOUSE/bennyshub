@@ -272,6 +272,14 @@ window.NarbeSettingsCodePanel = (function () {
         }
         return true;
       }
+      // Text entry belongs to the explicit code-entry screen. Let mapped
+      // switches scan its letter rows, even when bound to a letter or digit.
+      if (visible() && phase === 'entry' && !event.isComposing && !event.altKey && !event.metaKey &&
+          !event.ctrlKey && !input.resolve(code, manager.getSwitchPreferences()) &&
+          /^(Key[A-Z]|(?:Digit|Numpad)[0-9])$/.test(code) && /^[a-zA-Z0-9]$/.test(event.key)) {
+        if (event.type === 'keydown' && !event.repeat) type(event.key);
+        return true;
+      }
       if (!busy() || !visible()) return previousHandle(event);
       if (event.type !== 'keydown' || event.repeat || held.has(code)) return true;
       held.add(code);
@@ -341,14 +349,6 @@ window.NarbeSettingsCodePanel = (function () {
     }
     makeKey(byId('code-actions'), 'delete', () => type(deleteKey));
     makeKey(byId('code-actions'), 'review', preview);
-    window.addEventListener('keydown', event => {
-      if (!visible() || phase !== 'entry' || event.isComposing || event.altKey || event.metaKey ||
-          event.ctrlKey || input.resolve(event.code, manager.getSwitchPreferences())) return;
-      if (!/^(Key[A-Z]|(?:Digit|Numpad)[0-9])$/.test(event.code) || !/^[a-zA-Z0-9]$/.test(event.key)) return;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      if (!event.repeat) type(event.key);
-    }, true);
     window.addEventListener('paste', event => {
       if (!visible() || phase !== 'entry') return;
       event.preventDefault();

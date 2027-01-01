@@ -102,8 +102,9 @@ function initStreamingChoices(){
   choiceStatus=document.createElement('div');choiceStatus.id='streaming-scan-status';
   scanAutoMode=NarbeScanManager.getSettings().autoScan;
   choiceScan=NarbeChoiceScanAdapter.create({holdThreshold:HOLD_THRESHOLD,statusHost:choiceStatus,stateHost:document.body,
-    speak:text=>NarbeVoiceManager.speak(text),
+    speak:text=>streamWarning && NarbeChoiceScanAdapter.speechHeld() ? null : NarbeVoiceManager.speak(text),
     onHighlight(item,state){
+      if (document.activeElement?.matches?.('button')) document.activeElement.blur();
       clearHighlights();window.keyboardController?.clearHighlights();
       mainIndex=settingsIndex=genreIndex=itemIndex=modalIndex=seasonIndex=episodeIndex=pauseIndex=editorModalIndex=null;
       if(!item||state.suspended)return;
@@ -1718,7 +1719,7 @@ function handleGlobalBack() {
 // Note: scan-manager.js handles global cooldown for Space/Enter
 function setupInputListeners() {
     for(const type of ['keydown','keyup'])document.addEventListener(type,e=>{
-        if(e.defaultPrevented||companionGateOpen()||!choiceScan?.active||!['Space','Enter','NumpadEnter'].includes(e.code))return;
+        if(companionGateOpen()||!choiceScan?.active||!['Space','Enter','NumpadEnter'].includes(e.code))return;
         if(e.target?.closest('textarea,[contenteditable="true"],input:not([readonly])'))return;
         e.preventDefault();if(e.repeat)return;
         if(type==='keydown'){
@@ -1978,7 +1979,7 @@ function showStreamingWarning(action, description, launch) {
     clearTimeout(pendingSpeechTimeout);
     pendingSpeechTimeout = null;
     const background = [...document.querySelectorAll('.screen-view:not([inert]), #item-modal:not([inert])')];
-    streamWarning = {launch, returnFocus: document.activeElement, previous:currentState, background};
+    streamWarning = {launch, returnId:choiceScan?.getState()?.id, previous:currentState, background};
     const modal = document.getElementById('editor-modal');
     const message = description + ' Choose Cancel to stay here or ' + action + ' to continue.';
     document.getElementById('editor-warning').textContent = message;
@@ -1988,10 +1989,10 @@ function showStreamingWarning(action, description, launch) {
     for (const el of background) el.inert = true;
     currentState = 'editor_confirm';
     resetMenuFocus();
-    modal.querySelector('[role="dialog"]').focus({preventScroll:true});
-    if (NarbeVoiceManager.getSettings().ttsEnabled) {
+    modal.setAttribute('data-switch-handoff', '');
+    {
         const text = 'Warning. ' + message;
-        streamWarning.ticket = NarbeVoiceManager.speak(text);
+        streamWarning.ticket = window.NarbePlatform.speech.speakWarning(text);
         streamWarning.release = NarbeChoiceScanAdapter.holdForSpeech(streamWarning.ticket, text);
     }
 }
@@ -2004,10 +2005,11 @@ function closeStreamingWarning(announce = true) {
     saved.ticket?.cancel?.();
     cancelChoiceInput();
     document.getElementById('editor-modal').classList.add('hidden');
+    document.getElementById('editor-modal').removeAttribute('data-switch-handoff');
     for (const el of saved.background) el.inert = false;
     currentState = saved.previous;
     resetMenuFocus();
-    saved.returnFocus?.focus({preventScroll:true});
+    if (saved.returnId) choiceScan?.align(saved.returnId);
     if (announce) speak('Cancelled. Back to Streaming.');
 }
 
@@ -2045,7 +2047,7 @@ function openClearConfirmation(kind) {
         ? 'This removes saved resume links for all shows and movies. Your library and Recently Watched list will stay. This cannot be undone.'
         : watchHistory ? 'This empties Recently Watched and removes its saved resume links. Your library will stay. This cannot be undone.'
         : 'This removes all saved searches. This cannot be undone.';
-    clearConfirmation = {kind, returnFocus: document.activeElement};
+    clearConfirmation = {kind, returnId:choiceScan?.getState()?.id};
     document.getElementById('clear-data-title').textContent = title;
     document.getElementById('clear-data-description').textContent = description;
     const action = progress ? 'Clear all progress' : watchHistory ? 'Clear watch history' : 'Clear search history';
@@ -2055,19 +2057,18 @@ function openClearConfirmation(kind) {
     cancelChoiceInput();
     currentState = STATE.CLEAR_CONFIRM;
     resetMenuFocus();
-    document.querySelector('#clear-data-modal [role="dialog"]').focus({preventScroll:true});
     speak(title + ' ' + description + ' Cancel, or ' + action.toLowerCase() + '.');
 }
 function closeClearConfirmation(announce = true) {
     if (!clearConfirmation) return;
-    const {returnFocus} = clearConfirmation;
+    const {returnId} = clearConfirmation;
     clearConfirmation = null;
     cancelChoiceInput();
     document.getElementById('clear-data-modal').classList.add('hidden');
     document.getElementById('settings-menu').inert = false;
     currentState = STATE.SETTINGS;
     resetMenuFocus();
-    returnFocus?.focus({preventScroll:true});
+    if (returnId) choiceScan?.align(returnId);
     if (announce) speak('Cancelled.');
 }
 async function confirmClearData() {
@@ -2101,23 +2102,11 @@ function clearSearchHistory() { openClearConfirmation('history'); }
 function clearAllProgress() { openClearConfirmation('progress'); }
 function clearWatchHistory() { openClearConfirmation('watch-history'); }
 
-// Ordinary keyboard navigation stays inside the same dialog as switch scanning.
+// Back can always cancel a handoff before it leaves the Hub.
 document.addEventListener('keydown', event => {
-    const editor = currentState === 'editor_confirm';
-    if (!editor && currentState !== STATE.CLEAR_CONFIRM) return;
-    if (['Escape', 'BrowserBack', 'Backspace'].includes(event.key)) {
-        event.preventDefault();
-        if (!event.repeat) editor ? closeStreamingWarning() : closeClearConfirmation();
-    }
-    else if (event.key === 'Tab') {
-        event.preventDefault();
-        const buttons = [...document.querySelectorAll(editor ? '#editor-modal button' : '#clear-data-modal button')];
-        const current = buttons.indexOf(document.activeElement);
-        const next = current < 0 ? (event.shiftKey ? buttons.length - 1 : 0)
-            : (current + (event.shiftKey ? -1 : 1) + buttons.length) % buttons.length;
-        buttons[next].focus();
-        choiceScan?.align(buttons[next].id);
-    }
+    if (!streamWarning || !['Escape', 'BrowserBack', 'Backspace'].includes(event.key)) return;
+    event.preventDefault();
+    if (!event.repeat) closeStreamingWarning();
 });
 
 let keyboardEnterTimer = null;

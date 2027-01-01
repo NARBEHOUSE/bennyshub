@@ -18,6 +18,8 @@ Benny's Hub began with caregivers building for Ben, who has TUBB4A-related Leuko
 
 ## 2. Switches and activation
 
+**Switch input is exclusive.** For the web launcher, games, tools, menus, dialogs, nested frames and standalone player pages, load the shared switch runtime first and mark the root `<html data-switch-only>`. Only the Hub Scan Manager’s current Scan and Select assignments drive the player interface. Default to Spacebar and Return (including number-pad Enter), then retire the original bindings when changed. Show the assigned names or say Scan and Select. Do not add Tab or Shift+Tab navigation, arrow controls, hotkeys, gamepad polling, native button activation or a second keyboard path. Preserve direct mouse and touch. Text entry in an intentionally focused editor and the Hub binding capture are scoped exceptions. Back or Escape can cancel a warning about leaving switch control. Always offer a scanned Cancel and a switch route back. Keep browser and OS commands with the host.
+
 **Scan** moves through choices. **Select** chooses one. The defaults are Spacebar and Return. Return and number-pad Enter form one assignment. Use the current physical button names in prompts. Older code may still say Space or Enter for these logical roles.
 
 The web Hub accepts supported keyboard events by `KeyboardEvent.code`. These include letters, digits, Space, Return and selected punctuation and number-pad keys in `shared/switch-input.js`. An external switch that sends a supported keystroke can use that route. Test the device's actual output. Dedicated switch events, mouse buttons as switch bindings and gamepads have no general binding path here. Direct mouse or touch actions remain available. Preserve native typing and composition in editable fields.
@@ -114,7 +116,7 @@ Load these shared scripts once, **before** switch listeners in a game, tool or n
 
 ```html
 <script src="/bennyshub/shared/switch-input.js?v=20261225"></script>
-<script src="/bennyshub/shared/switch-runtime.js?v=20261225"></script>
+<script src="/bennyshub/shared/switch-runtime.js?v=20270101a"></script>
 <script src="/bennyshub/shared/aim-pause.js?v=20261225"></script>
 <script src="/bennyshub/shared/shot.js?v=20261225"></script>
 ```
@@ -147,7 +149,7 @@ Home offers Tools, Games, Settings and Exit. Exit requires confirmation. **Home 
 
 Show six choices after Back to main menu. **Switch buttons** contains assignments, timing, sensitivity and holding a button. **Scanning** contains Auto Scan, catalog layout, speed, parking, brake and speech wait. **Display** contains size, colors, highlight style and graphics. **Menu speech** and **Communication speaker** separate spoken navigation from messages and Help. **Settings code** shows a portable code for the first three sections.
 
-Only the visible section's enabled controls participate. Open a section blank or parked according to the saved mode. Back to Settings is its first scan stop. Back and Escape restore the section card. A dialog owns scanning until it closes, then restores the initiating control. Keep setup and confirmation dialogs visible regardless of which section opened them. Cancel an unfinished press if focus moves away.
+Only the visible section's enabled controls participate. Open a section blank or parked according to the saved mode. Back to Settings is its first scan stop. The scanned Back choice restores the section card. A dialog owns scanning until it closes, then restores the initiating control. Keep setup and confirmation dialogs visible regardless of which section opened them. Cancel an unfinished press if focus moves away.
 
 ### Settings code
 
@@ -166,8 +168,8 @@ One code restores **Switch buttons**, **Scanning** and **Display** together. Thi
 1. **Next Page** is a single direct stop on every page of a multi-page list. Select advances and announces the new page number. The last page loops to page 1. Keep the stop selected so another press can advance again. This loop also applies to Cell scanning. Skip Next for a single page or no results. Never repeat it inside Page controls.
 2. **Page controls** groups Back to main menu, Filter, Reset, Sort and Previous when available. Select enters the group at its first control.
 3. Highlight each visible row in order. Speak just the titles from left to right. Follow the rendered grid at three, two or one columns and skip empty slots. Even a single card in a partial row gets a row cue.
-4. Select a row to focus its first cell. Scan within it, select an app, or choose **Back to rows** after the last cell. Back restores the same parent row. Escape also backs out. Distinguish Back to rows from the control that leaves the catalog.
-5. Direct pointer or Tab focus can enter a cell. Continue scanning in its row. Rebuild after a page, filter, sort or layout change. Update speech if titles change at the same row number. Keep the selected cell by ID when possible. Never send a pending release to a replacement item.
+4. Select a row to focus its first cell. Scan within it, select an app, or choose **Back to rows** after the last cell. Back restores the same parent row. Distinguish Back to rows from the control that leaves the catalog.
+5. Direct mouse or touch selection can enter a cell. Continue scanning in its row. Rebuild after a page, filter, sort or layout change. Update speech if titles change at the same row number. Keep the selected cell by ID when possible. Never send a pending release to a replacement item.
 
 `index.html` owns the menu scanner. `hub-rows.js` groups the existing choices. Use the same clock, speech, brake and parking policy for both layouts.
 
@@ -222,9 +224,9 @@ For a typical game’s Settings, offer speech and voice, local game options, Aut
 
 Keep learning and reference material in the game. Audit links, Credits, Help, editors, new windows, native apps, downloads, file or folder selection, open/save dialogs and permission prompts. Follow indirect paths, retries and fallbacks.
 
-**Warn when a control in the switch scan can take the player outside switch control.** Check the control’s place in the scan, regardless of whether the player selects it by switch, touch, mouse or keyboard. Include alternate menus and shortcuts that invoke the same action. Scanned examples include Hub Exit and the player’s Unlock browser.
+**Warn on every game handoff and whenever a scanned Hub or tool control takes the player outside switch control.** Check the control’s place in the scan, regardless of whether the player selects it by switch, touch, mouse or keyboard. Include alternate menus and shortcuts that invoke the same action. Scanned examples include Hub Exit and the player’s Unlock browser.
 
-Ordinary links and controls outside the scan open directly. Examples include the Hub footer, developer credit, foundation links and **Install, offline, Companion & data**. Verify that these controls stay outside Step and Auto Scan and open once without a switch warning. Keep native permission prompts, data deletion and overwrite confirmations intact. A return to a switch-controlled menu stays direct.
+The web launcher’s ordinary helper links and controls outside the scan open directly. This exception does not apply to game links. Examples include the Hub footer, developer credit, foundation links and **Install, offline, Companion & data**. Verify that these controls stay outside Step and Auto Scan and open once without a switch warning. Keep native permission prompts, data deletion and overwrite confirmations intact. A return to a switch-controlled menu stays direct.
 
 1. Before leaving switch control, show and speak the **entire warning on opening**. Name the destination, the loss of switch scanning and possible need for help to return. For example, “Opening Course Creator will stop switch scanning. You may need someone to help you return to the game.”
 2. Suspend the underlying scan. Scan only the warning. Put **Cancel first**, followed by a separate action such as **Open Course Creator**. Ignore the opening press, release and repeat. Never time out into confirmation.
@@ -310,6 +312,10 @@ Once the vehicle reaches either outside lane, three **additional** outward taps 
 - Speak the meaning of a change, including how to play with the selected mode. Prefer a short label for repeated steps. Keep warning messages complete. A sustained press while a spoken prompt changes must never choose the next action.
 
 ## 10. Shipping checklist
+
+Check Step, Auto Scan with Select alone and remapped switches in the launcher and every playable entry, both framed and standalone. Test Tab, Shift+Tab, arrows, old bindings and unrelated letters on a focused button. They must never move the scan or activate anything. Repeat in nested rows, menus, Pause, Settings and dialogs. Confirm text entry stays local and switching resumes on return. Test short taps, holds, recovery without holding and Exit.
+
+Run `npm run test:switch-only` with the sibling game checkouts present. Use `-- --sources --nested` for the source audit, `-- --standalone --nested` for direct entries and `-- --handoffs` for intercepted destinations. Also run `node scripts/check-hub-switch-exits.cjs`. A browser test cannot verify an actual switch or a player’s ability to recover.
 
 Record the app, mode, player, setting combination, expected result, actual result, device and remaining limits. Treat a simulated test, an intercepted action and a player completing a task as distinct evidence.
 

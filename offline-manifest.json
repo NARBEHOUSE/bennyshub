@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "c2f65efc4ae7d851cca896e8fbadfb06c0d2b576c772ba5d6b28dc92a676aa91",
-  "totalBytes": 63083522,
+  "version": "8f6d37fa7fa16d631cb47ceb9b3dc3bbacaf34bedded6a19bccc3dcfeb7b6179",
+  "totalBytes": 63082689,
   "assets": [
     {
       "url": "./LICENSE",
@@ -260,8 +260,8 @@
     },
     {
       "url": "./apps/tools/calc/app.js",
-      "revision": "14fd8b3f527803ddadd12aad0098a67ee0fc8140452748e5a25909a7c64777f8",
-      "bytes": 27356
+      "revision": "bc6aeb3c06fc33d4532d10e5e5d9e275213343de9dfad3538f6e3de10a8d57d1",
+      "bytes": 26589
     },
     {
       "url": "./apps/tools/calc/calc-engine.js",
@@ -270,8 +270,8 @@
     },
     {
       "url": "./apps/tools/calc/index.html",
-      "revision": "d1b61c253dc9101f495235c646c30699f7d20b7c566c03b11e04d157324dfd03",
-      "bytes": 5182
+      "revision": "ba3c77234314ffbb6a4f84684f3f043f67700d2bfe7cce657acc86003f3715bf",
+      "bytes": 5104
     },
     {
       "url": "./apps/tools/calc/style.css",
@@ -280,8 +280,8 @@
     },
     {
       "url": "./apps/tools/dayhub/app.js",
-      "revision": "c507e93d32c36c1b590d0a7bfd6c966ae98388795a56b5ebb29051804b245f1c",
-      "bytes": 30617
+      "revision": "f46a8a809d129de1620d04d4cffcc1c6e1e8c0a8e4376649278741460b0795ef",
+      "bytes": 30358
     },
     {
       "url": "./apps/tools/dayhub/day-services.js",
@@ -290,18 +290,18 @@
     },
     {
       "url": "./apps/tools/dayhub/index.html",
-      "revision": "b8db5925fee2ed8500a602954a3c3c286d33c968a2019b8345b6bee4b002c1c8",
-      "bytes": 8173
+      "revision": "6d4d86a795128c33d78fad33fc9f6e8fe981e0f6997ae9ef6f2325980ccad8b3",
+      "bytes": 8085
     },
     {
       "url": "./apps/tools/dayhub/style.css",
-      "revision": "7d1812bf3aefe6bab880f4f18129593a7dac0a584f5f57bdd97911f39d53cc79",
-      "bytes": 7867
+      "revision": "7195c7a0bc15047fd29c0d3819b93de5b30f2d6df2c4a53c53920f60d75d4fee",
+      "bytes": 8004
     },
     {
       "url": "./apps/tools/journal/app.js",
-      "revision": "7e2481440f454273044445414771dcfda5676236a4838dce1c62fa5dce81daed",
-      "bytes": 49182
+      "revision": "cfe5330098650c8cc5732543f69850169f7f25fbfd14ed2bb6ef23a11d477331",
+      "bytes": 49266
     },
     {
       "url": "./apps/tools/journal/calendar-view.js",
@@ -315,13 +315,13 @@
     },
     {
       "url": "./apps/tools/journal/index.html",
-      "revision": "ccd19a8c37321d1bc4049b2f11c511ebbc89d57c86fe1dc63b9dd86dedc3bcbc",
-      "bytes": 9290
+      "revision": "fdac80c76a841f567d2ee316961509accfa110dc29dc7923612e2d6417960b42",
+      "bytes": 9335
     },
     {
       "url": "./apps/tools/journal/journal-look.css",
-      "revision": "cda74ffc1edba636bc8beee70fbdb9e6ddb9bb4fa7b6802408c6a4c06ae041c6",
-      "bytes": 9925
+      "revision": "d26c99be1ff81d87a54d607d01febc992e270e346baa9f51cdec68f8e2388136",
+      "bytes": 9905
     },
     {
       "url": "./apps/tools/journal/predictions.js",
@@ -340,13 +340,13 @@
     },
     {
       "url": "./apps/tools/keyboard/app.js",
-      "revision": "d3cf05c08d35daec45cba1273c2e4a1795c98c92e9268ba26d6f2654a2e59d4c",
-      "bytes": 43106
+      "revision": "6defd157bb67713764809601ee080ca503308bacd4b3c27136c221262968d41c",
+      "bytes": 43187
     },
     {
       "url": "./apps/tools/keyboard/index.html",
-      "revision": "104b2286bddb735eb1bcef3c333cb86280e312b3cb223ef09048ce3c171590f0",
-      "bytes": 4804
+      "revision": "829bd3a95f4782350936505971bb372ba4fac58a20131e54e392ef994feefc3e",
+      "bytes": 4731
     },
     {
       "url": "./apps/tools/keyboard/predictions.js",
@@ -365,8 +365,8 @@
     },
     {
       "url": "./apps/tools/phraseboard/board-choice.js",
-      "revision": "21ea441a40340f208801140e1bb767bc6b231ba044a1582a7046006c7fab1a82",
-      "bytes": 11774
+      "revision": "73c5edf5c96257bcf25c3bd4354f867d01d6eef66a1833f27b9aa4816bd5082d",
+      "bytes": 11846
     },
     {
       "url": "./apps/tools/phraseboard/board-core.js",
@@ -375,13 +375,13 @@
     },
     {
       "url": "./apps/tools/phraseboard/board-enhancements.css",
-      "revision": "7786a947acde46ea050c94bc7d335837cc6a22069d35a2a0ce0162ca62c0094c",
-      "bytes": 4516
+      "revision": "a1460547786584672085fc234e95c942ecf7aea8a506fd7cb4bcf7e0d759d0ac",
+      "bytes": 4528
     },
     {
       "url": "./apps/tools/phraseboard/board-live.js",
-      "revision": "58046fc1c2abd4f3a5f65c7ed36f3d17761bab08d210fe9ac144e5d08369c76b",
-      "bytes": 16894
+      "revision": "f00c115109597b4f7f00529eedc81ba619889c67909aa147dde38aef8c004bb6",
+      "bytes": 16544
     },
     {
       "url": "./apps/tools/phraseboard/boards/NARBE_Default.csv",
@@ -465,8 +465,8 @@
     },
     {
       "url": "./apps/tools/phraseboard/index.html",
-      "revision": "57116770f1589f7718ba5aa9e6fea74a5140fd19f5aa022eb7c04fce4c13d281",
-      "bytes": 105464
+      "revision": "013beef79374e0b5de2e8d2df82d923b7617bb0c57126dc72752523fbd3633a6",
+      "bytes": 103599
     },
     {
       "url": "./apps/tools/phraseboard/phrase-builder.html",
@@ -515,8 +515,8 @@
     },
     {
       "url": "./apps/tools/rtc-lite/app.js",
-      "revision": "fcc5f830abc49f07d4bb471ad3ca5e0516ca2c05f14ef7153cfcd1a0a2024bf5",
-      "bytes": 60508
+      "revision": "13f303ad05caa552a43f485b1799e4d3279d132936a48bf58945ec40f9541ccd",
+      "bytes": 60847
     },
     {
       "url": "./apps/tools/rtc-lite/core.js",
@@ -530,8 +530,8 @@
     },
     {
       "url": "./apps/tools/rtc-lite/index.html",
-      "revision": "c2e70adea3743b87de28a4b61ca59a0b784a963b99e2c90ca2a606cc54d051b7",
-      "bytes": 41755
+      "revision": "9f25b6db009a5202dcb3908b01db8ba7528aa0afaab41318a4051bc8ee8bdc30",
+      "bytes": 41682
     },
     {
       "url": "./apps/tools/rtc-lite/providers.js",
@@ -555,8 +555,8 @@
     },
     {
       "url": "./apps/tools/streaming/app.js",
-      "revision": "c38f3136ea51dfc17d57cba6cbfc95863798aaf216659a63e1ea0b041204d262",
-      "bytes": 88631
+      "revision": "717fcf462587d934d2dbd57fde9413ec7e4254fa1da625cd00e47f409402a31b",
+      "bytes": 88043
     },
     {
       "url": "./apps/tools/streaming/collections/disney-starter.json",
@@ -630,8 +630,8 @@
     },
     {
       "url": "./apps/tools/streaming/index.html",
-      "revision": "d522543963e7955833729b82722b318b4317c82e8c27f48d0d74c39d981c00a0",
-      "bytes": 10786
+      "revision": "04970fcc3737df589bc1588243d9ac3ebd9e93bd16efb59672a2925335677308",
+      "bytes": 10819
     },
     {
       "url": "./apps/tools/streaming/keyboard_integration.js",
@@ -770,13 +770,13 @@
     },
     {
       "url": "./apps/tools/ytsearch/index.html",
-      "revision": "06f9992ce66c2ed7eaa39e273e6549f41e9eaade9dd4fb4bb107ca17897cfbe1",
-      "bytes": 18703
+      "revision": "3fecfd11321f880636c08c7583e094edae0f26d84a2b21054a77e98af562c1ee",
+      "bytes": 18749
     },
     {
       "url": "./apps/tools/ytsearch/js/app.js",
-      "revision": "40623a385d083de796c973c38ecc83948021b39dab771fd01c552c22e0d82557",
-      "bytes": 34410
+      "revision": "cdaa4d6dc5bafa7368a66452badf656542da88feb7adb921bdbd7967703bba1f",
+      "bytes": 33558
     },
     {
       "url": "./apps/tools/ytsearch/js/history.js",
@@ -790,8 +790,8 @@
     },
     {
       "url": "./apps/tools/ytsearch/js/scanning.js",
-      "revision": "207904086cfa96292b9803feea1770e2f6acaa7cdb9d057c7293c214e3356579",
-      "bytes": 9232
+      "revision": "415d8e942a311bf5e169e5e02a7f5d599446311ee0c531e17a4ac1ebfebd8936",
+      "bytes": 9715
     },
     {
       "url": "./apps/tools/ytsearch/js/search.js",
@@ -805,8 +805,8 @@
     },
     {
       "url": "./apps/tools/ytsearch/js/startup.js",
-      "revision": "e90a115f40fe8dc46a534fa17f19ce8a6abb855c27bc7b77273181919d7a5417",
-      "bytes": 4884
+      "revision": "0d12abd68d05100fe4df5df7517c2cc467c3a995c81c6b9d3eae969f6a387272",
+      "bytes": 4885
     },
     {
       "url": "./apps/tools/ytsearch/startup.css",
@@ -1150,8 +1150,8 @@
     },
     {
       "url": "./index.html",
-      "revision": "2f02f3ec9d694afe79adc9c202aa12f14678ea63746e39fe327ab62c3d1623ed",
-      "bytes": 178742
+      "revision": "ded54f3fa9887c1c32009a62501c84f963595dee07cef574f46075c46fa0ce63",
+      "bytes": 177585
     },
     {
       "url": "./manifest.webmanifest",
@@ -1210,8 +1210,8 @@
     },
     {
       "url": "./shared/choice-scan-adapter.js",
-      "revision": "d35ce2e096713a577466efee4c04bfaa18119cc95b95e1d1d51f3d1bbd03da76",
-      "bytes": 13753
+      "revision": "9312538cb6ab12436a7bcb3ef546281a9c386d00818baeb7ae07535dc2249729",
+      "bytes": 14027
     },
     {
       "url": "./shared/choice-scan.js",
@@ -1295,8 +1295,8 @@
     },
     {
       "url": "./shared/hub-rows.js",
-      "revision": "5b5bfb5e0f127e61675bb01a38f656e25936704595fb31f4cb7bf2b147d67bfb",
-      "bytes": 4087
+      "revision": "5ce44c9d95c6b6fc7ba528d7ac41cd061d21e4cf91a82ea74653695d65d560d2",
+      "bytes": 4080
     },
     {
       "url": "./shared/hub-toggle-cycle.js",
@@ -1615,8 +1615,8 @@
     },
     {
       "url": "./shared/platform.js",
-      "revision": "f21c65e1f67fd8434b1d4a3d5a932d87b3f269b03d16627afadaee63aa919774",
-      "bytes": 11565
+      "revision": "7fdaa60907035380d862c351a2ddb1a97fea7fc5c0f97f4668996abe96608b04",
+      "bytes": 12280
     },
     {
       "url": "./shared/safe-audio.js",
@@ -1645,8 +1645,8 @@
     },
     {
       "url": "./shared/settings-code-panel.js",
-      "revision": "16c53afae8f587eedf917ab1170e464cf45c10a4bf2fab3a4b9917baf668a1fa",
-      "bytes": 18804
+      "revision": "cf3f8b0404c4450ab174f154f5ce741193aa564eeae1c46e3bef7a430ddb9eca",
+      "bytes": 18859
     },
     {
       "url": "./shared/settings-code.js",
@@ -1690,8 +1690,8 @@
     },
     {
       "url": "./shared/switch-runtime.js",
-      "revision": "cf4a27d424bf8e29724b7031a63bffc204e91d6a0712c053eb716233dae1e085",
-      "bytes": 21091
+      "revision": "b706db584a58857c414daf0af7fef0cdbec649560ddaf6b618587bbb6f537ca2",
+      "bytes": 24424
     },
     {
       "url": "./shared/switch-settings.js",
@@ -1700,8 +1700,8 @@
     },
     {
       "url": "./shared/tool-gate.js",
-      "revision": "1351ee06e150dab222840ccb1ac4cecfe0b9e641d99063e6778f8afee3c11009",
-      "bytes": 6432
+      "revision": "3353c6522dce50ea25282b782dd2e1bc7763b376af8054152c40f47b6d17e3ad",
+      "bytes": 6066
     },
     {
       "url": "./shared/tutorial-modal.js",

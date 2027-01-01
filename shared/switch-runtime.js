@@ -3,6 +3,26 @@
   'use strict';
   const base = win.NarbeSwitchInput;
   if (!base || base.desktop) return;
+  // Only player pages opt in. Editors and external sites own their own input.
+  const switchOnly = !!document.documentElement?.hasAttribute?.('data-switch-only');
+  // A tab into the page from browser chrome need not deliver a keydown
+  // here. Leave buttons focusable by the scanner, touch and pointer only.
+  if (switchOnly && win.MutationObserver) {
+    const stops='a[href],button,input,select,textarea,iframe,[contenteditable=true],[tabindex],summary,audio[controls],video[controls]';
+    function exclude(el){ if(el.tabIndex>=0)el.tabIndex=-1; }
+    function prepare(node){
+      if(node.nodeType!==1)return;
+      if(node.matches(stops))exclude(node);
+      if(node.childElementCount)node.querySelectorAll(stops).forEach(exclude);
+    }
+    prepare(document.documentElement);
+    new win.MutationObserver(changes=>{
+      for(const change of changes){
+        if(change.type==='attributes')exclude(change.target);
+        else change.addedNodes.forEach(prepare);
+      }
+    }).observe(document.documentElement,{childList:true,subtree:true,attributeFilter:['tabindex']});
+  }
   const choices = new Set(), down = new Map(), discarded = new Set();
   const raceUp = new Map();
   const manager = () => win.NarbeScanManager;
@@ -153,7 +173,7 @@
   function cancelSetting() {
     if (pending) endSetting(pending, false);
   }
-  function confirmSetting({button, message, confirm, caption='Tap again', detail, inline}) {
+  function confirmSetting({button, message, confirm, caption='Tap again', detail, inline, forceSpeech=false}) {
     checkSettingFocus();
     if (pending && pending.button === button) {
       endSetting(pending, true);
@@ -168,7 +188,8 @@
       attempt.scanner = currentChoice();
       attempt.identity = attempt.scanner?.identity();
       showConfirmation(attempt);
-      win.NarbeVoiceManager?.speak(message);
+      const speech = win.NarbeVoiceManager?.speak(message, forceSpeech ? {force:true, longForm:true} : undefined);
+      if (forceSpeech) attempt.restore.push(() => speech?.cancel?.());
     };
     // Run after the game's own refresh and announcement of the previous value.
     if (button || inline?.list || inline?.drawsStatus) feedback();
@@ -204,8 +225,13 @@
     if (win.parent && win.parent!==win && win.parent.location.origin===win.location.origin)
       cooldown=win.parent.NarbeSwitchInput?.cooldown || cooldown;
   } catch { /* Standalone controls keep their own clock. */ }
-  const typing = e => e.isComposing || e.target?.isContentEditable ||
-    !!e.target?.closest?.('input:not([type=button]):not([type=submit]), textarea, select, [contenteditable=true], [data-scan-exclude], [data-settings-dialog]');
+  const nativeField = 'textarea, input:not([type]), input:is([type=text],[type=search],[type=email],[type=tel],[type=url],[type=password],[type=number])';
+  const typing = e => {
+    if(e.isComposing || e.target?.isContentEditable)return true;
+    if(!switchOnly)return !!e.target?.closest?.('input:not([type=button]):not([type=submit]), textarea, select, [contenteditable=true], [data-scan-exclude], [data-settings-dialog]');
+    const field=e.target?.closest?.(nativeField);
+    return !!field && !field.readOnly && !field.disabled;
+  };
   win.NarbeSwitchInput = Object.freeze({ ...base, desktop:true, label, hints, menuHint, autoHint, registerChoice, isTyping:typing,
     tapEnabled, registerCharge, registerLiveAction, isNeutral, cooldown,
     confirmAutoOff, confirmSetting, cancelSetting, checkSettingFocus, settingPending:()=>!!pending,
@@ -216,7 +242,7 @@
   // For native mechanics retain the actual event, timing, repeat flag and trust.
   // Never synthesize a successful release. Lock the physical mapping on down.
   function alias(e,code) {
-    if (e.code === code || (e.code === 'NumpadEnter' && code === 'Enter')) return;
+    if (e.code === code || (!switchOnly && e.code === 'NumpadEnter' && code === 'Enter')) return;
     const number = code === 'Space' ? 32 : 13;
     Object.defineProperties(e,{
       code:{value:code}, key:{value:code==='Space'?' ':code},
@@ -353,8 +379,13 @@
   }
   function route(e) {
     const physical=e.code;
+    // Both edges must be inert even while capturing a new binding, editing
+    // text or testing a settings code. Keep OS window shortcuts available.
+    if(switchOnly && !e.ctrlKey && !e.altKey && !e.metaKey &&
+        (physical==='Tab' || e.key==='Tab' || e.keyCode===9))return eat(e);
     const release=e.type==='keyup';
-    if (pending && (physical==='Escape' || physical==='Backspace')) {
+    const back = physical==='Escape' || physical==='Backspace' || physical==='BrowserBack';
+    if (pending && back && (!switchOnly || win.NarbeHubTap)) {
       if (!release && !e.repeat) {
         discarded.add(physical);
         cancelSetting();
@@ -363,6 +394,7 @@
     }
     const old=down.get(physical);
     if (old) {
+      if (switchOnly) e.preventDefault();
       if (!release) {
         if (old.adapter || !old.valid || !e.repeat || old.once) eat(e);
         else alias(e,old.code);
@@ -390,6 +422,31 @@
     if (win.NarbeSwitchCapture?.handle(e)) return eat(e);
     if (typing(e)) return;
     const options=prefs(), code=base.resolve(physical,options);
+    if (switchOnly) {
+      // Leave system shortcuts to the host, never to game handlers.
+      if (e.ctrlKey || e.altKey || e.metaKey) return e.stopImmediatePropagation();
+      if (back && !e.shiftKey && !e.repeat &&
+          (document.querySelector('[data-switch-handoff]') ||
+           (win.NarbeHubTap && document.querySelector('#screen-settings .modal-overlay:not([hidden]):not(.hidden)')))) {
+        // Only a warning may handle Back. Never let it navigate the browser.
+        e.preventDefault();
+        return;
+      }
+      if (!code || e.shiftKey) return eat(e);
+      // A helper may have opened a pointer-only disclosure. Give the next
+      // switch press back to the player without activating a choice behind it.
+      if (!release && !e.repeat) {
+        const helper=document.querySelector('#hub-settings[open],#companion-required[open] details[open]');
+        if(helper){
+          helper.open=false;
+          discarded.add(physical);
+          return eat(e);
+        }
+      }
+      // A native button can still click on Enter-down or Space-up even
+      // when a game only listens to the other edge. The scanner owns both.
+      e.preventDefault();
+    }
     if (!code) {
       // Native game handlers and focused buttons still recognize the original
       // keys. Retire both edges before they reach either path or the guard.
@@ -450,7 +507,12 @@
     pointerAttempt = undefined;
     cancelIfLeaving(event);
     checkSettingFocus();
-    if (!pending?.control || pending.button || event.button > 0) return;
+    if (!pending?.control || event.button > 0) return;
+    if (pending.button) {
+      // A click begun before the warning cannot serve as its confirmation.
+      if (event.detail && started !== pending) eat(event);
+      return;
+    }
     eat(event);
     if (isNeutral() && (started === pending || (started === undefined && !event.detail)))
       endSetting(pending, true);

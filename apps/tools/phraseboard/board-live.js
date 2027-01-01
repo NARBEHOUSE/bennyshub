@@ -226,6 +226,3 @@ renderMainMenu = function () {
 if (!new URLSearchParams(location.search).has('preview')) saveSettings();
 
 stopScanning = function () { original.stopScanning(); el.mainGrid.querySelectorAll('.group-active,.group-dim').forEach(n => n.classList.remove('group-active','group-dim')); };
-
-window.addEventListener('blur', () => { setTimeout(() => { if (state.videoModalActive && document.activeElement?.tagName === 'IFRAME') el.closeIframeBtn.focus({preventScroll:true}); }, 0); });
-window.addEventListener('keydown', event => { if (event.key === 'Escape' && state.videoModalActive) { event.preventDefault(); closeIframe(); } }, true);
