@@ -95,7 +95,9 @@ test('companion launch, live sync and polling keep scan settings within the owni
       assert.equal((await call('OPEN_STREAM',{url:'https://www.youtube.com/watch?v=example',settings},sender)).ok,true);
       return {id:'test-extension',url:tabs.get(tabId).url,tab:tabs.get(tabId),frameId:0};
     };
-    assert.ok((await call('HELLO')).data.capabilities.includes('switch-input-v1'));
+    const {capabilities}=(await call('HELLO')).data;
+    assert.ok(capabilities.includes('switch-input-v1'));
+    assert.ok(capabilities.includes('switch-input-navigation'));
     const remapped={version:1,scan:{type:'key',code:'KeyF'},select:{type:'key',code:'KeyJ'}};
     const chosen={switchBindings:remapped,selectionActivation:'press',repeatWhileHeld:'once',longPressShortcuts:false,pressHoldShortcuts:true,autoScan:true,scanInterval:5000,inputSensitivity:200,parking:'chosen',loopsBeforeParking:3,spaceBrake:false,waitForSpeech:true};
     const playerA=await launch(first,chosen);
@@ -176,6 +178,14 @@ test('companion launch, live sync and polling keep scan settings within the owni
     assert.equal(unrelated.pressHoldShortcuts,false);assert.equal(unrelated.switchBindings.scan.code,'Space');assert.equal(unrelated.selectionActivation,'release');
     assert.equal(unrelated.parking,'off');assert.equal(unrelated.voice,'');assert.equal(unrelated.scanInterval,2000);
 
+    // Advertising navigation support requires preserving both switches on launch and live updates.
+    const navigation={version:1,scan:{type:'key',code:'ArrowLeft'},select:{type:'key',code:'ArrowRight'}};
+    const navPlayer=await launch(first,{switchBindings:navigation});
+    assert.deepEqual((await call('PLAYER_HELLO',{},navPlayer)).data.session.settings.switchBindings,navigation);
+    const changed={version:1,scan:{type:'key',code:'PageUp'},select:{type:'key',code:'Delete'}};
+    await call('SYNC_SCAN',{switchBindings:changed});
+    assert.deepEqual((await call('PLAYER_HELLO',{},navPlayer)).data.session.settings.switchBindings,changed);
+
     // Stored settings from the prior release gain defaults, and private or
     // malformed fields never leak through a PLAYER_HELLO response.
     delete session['scan:'+origin];
@@ -198,4 +208,52 @@ test('companion launch, live sync and polling keep scan settings within the owni
     assert.equal((await call('PLAYER_HELLO',{}, {...playerA,frameId:1})).ok,false);
     assert.equal((await call('PLAYER_HELLO',{}, {...playerA,tab:{id:99}})).ok,false);
   }finally{delete global.chrome;}
+});
+
+test('Hub leaves older players on their working bindings until both buttons are supported',async()=>{
+  const fs=require('node:fs'),vm=require('node:vm');
+  const input=require('../shared/switch-input.js');
+  const pair=(scan,select)=>({version:1,scan:{type:'key',code:scan},select:{type:'key',code:select}});
+  const normal=pair('KeyF','KeyJ');
+  let bindings=normal, capabilities=['switch-input-v1'], sync, id=0;
+  const sent=[],listeners=new Map();
+  const location={protocol:'https:',origin:'https://hub.example'};
+  function addEventListener(type,fn){
+    if(!listeners.has(type))listeners.set(type,[]);
+    listeners.get(type).push(fn);
+  }
+  const window={
+    NarbeSwitchInput:input,
+    NarbeScanManager:{getSettings:()=>({switchBindings:bindings}),subscribe:fn=>{sync=fn;}},
+    addEventListener,
+    dispatchEvent(event){for(const fn of listeners.get(event.type)||[]) fn(event);},
+    postMessage(request){
+      const data=request.action==='HELLO'?{protocol:1,capabilities}: {};
+      if(request.action==='SYNC_SCAN')sent.push(request.payload.switchBindings);
+      window.dispatchEvent({type:'message',source:window,origin:location.origin,
+        data:{channel:'benny-hub-response',protocol:1,id:request.id,response:{ok:true,data}}});
+    }
+  };
+  vm.runInNewContext(fs.readFileSync(require.resolve('../shared/extension-client.js'),'utf8'),{
+    window,location,document:{readyState:'loading',addEventListener(){}},addEventListener,
+    CustomEvent:class{constructor(type){this.type=type;}},crypto:{randomUUID:()=>String(++id)},
+    setTimeout,clearTimeout,setInterval(){}
+  });
+  const check=window.BennyExtension.check;
+  await check();
+  assert.deepEqual(sent,[normal]);
+  for(const code of ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','PageUp','PageDown','Insert','Delete']){
+    bindings=pair(code,'Enter');await sync();
+    bindings=pair('Space',code);await sync();
+  }
+  assert.deepEqual(sent,[normal]);
+  bindings=normal;await sync();
+  assert.deepEqual(sent,[normal,normal]);
+  bindings=pair('ArrowDown','Delete');await sync();
+  capabilities=['switch-input-navigation'];await check();
+  assert.equal(sent.length,2);
+  capabilities=['switch-input-v1','switch-input-navigation'];await check();
+  assert.deepEqual(sent,[normal,normal,bindings]);
+  bindings=pair('PageDown','Home');await sync();
+  assert.deepEqual(sent.at(-1),bindings);
 });

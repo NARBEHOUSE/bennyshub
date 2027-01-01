@@ -37,21 +37,36 @@
     'Minus', 'Equal', 'BracketLeft', 'BracketRight', 'NumpadAdd', 'NumpadSubtract',
     'NumpadMultiply', 'NumpadDivide', 'NumpadDecimal'
   ];
+  // Freeze the original 64 keys and their ranks. For each new key, append
+  // its pairings with all earlier keys in both directions. Each extension
+  // reuses the existing payload format in its own prefix range.
+  const addedKeys = ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','PageUp','PageDown','Insert','Delete'];
+  const addedPairs = [];
+  const earlier = keys.slice();
+  for (const code of addedKeys) {
+    for (const other of earlier) addedPairs.push([code, other], [other, code]);
+    earlier.push(code);
+  }
   function pairRank(pair) {
     // Skip the Scan key in the Select list so collisions are impossible.
-    const scan = keys.indexOf(pair?.scan?.code);
-    const select = keys.indexOf(pair?.select?.code);
     if (pair?.version !== 1 || pair.scan?.type !== 'key' || pair.select?.type !== 'key' ||
-        scan < 0 || select < 0 || scan === select) throw new TypeError('Invalid switch bindings');
-    return scan * (keys.length - 1) + (select > scan ? select - 1 : select);
+        pair.scan.code === pair.select.code) throw new TypeError('Invalid switch bindings');
+    const scan = keys.indexOf(pair.scan.code), select = keys.indexOf(pair.select.code);
+    if (scan >= 0 && select >= 0) {
+      return {extended:false, index:scan * (keys.length - 1) + (select > scan ? select - 1 : select)};
+    }
+    const index = addedPairs.findIndex(([a,b]) => a === pair.scan.code && b === pair.select.code);
+    if (index < 0) throw new TypeError('Invalid switch bindings');
+    return {extended:true, index};
   }
-  function pairAt(value) {
+  function pairAt(value, extended) {
     const scan = Math.floor(value / (keys.length - 1));
     const offset = value % (keys.length - 1);
+    const [a,b] = extended ? addedPairs[value] : [keys[scan], keys[offset >= scan ? offset + 1 : offset]];
     return {
       version: 1,
-      scan: { type: 'key', code: keys[scan] },
-      select: { type: 'key', code: keys[offset >= scan ? offset + 1 : offset] }
+      scan: { type: 'key', code: a },
+      select: { type: 'key', code: b }
     };
   }
 
@@ -90,6 +105,11 @@
   // A5 is the only original code beginning with A. AH therefore marks
   // hold shortcuts without changing a single existing code or checksum.
   const holdsPrefix = 'AH';
+  const extendedPrefix = 'AX', extendedHoldsPrefix = 'AY';
+  if (addedPairs.length > customPairs + 1) throw Error('Switch code range exhausted');
+  function prefixOf(code) {
+    return [holdsPrefix, extendedPrefix, extendedHoldsPrefix].find(p => code.startsWith(p)) || '';
+  }
   const maxLength = 8 + holdsPrefix.length;
   let start = 0;
   const ranges = shortPrefixes.map((prefixes, width) => {
@@ -103,11 +123,11 @@
   const block = 36 ** 7;
   if (total > start + longPrefixes.length * block) throw Error('Settings code capacity exceeded');
 
-  // Entry passes the whole partial code. AH needs one more character
+  // Entry passes the whole partial code. A prefix needs one more character
   // before the length of its original-format payload is known.
   function lengthFor(code) {
     if (typeof code !== 'string') return 0;
-    const offset = code.startsWith(holdsPrefix) ? holdsPrefix.length : 0;
+    const offset = prefixOf(code).length;
     const first = code[offset];
     if (typeof first !== 'string' || first.length !== 1 || !full.includes(first)) return 0;
     const range = ranges.find(r => r.prefixes.includes(first));
@@ -166,23 +186,28 @@
       rank += (counts[i][changes + 1] || 0) + (choice - 1) * counts[i][changes];
       changes++;
     }
-    const pair = pairRank(settings.scan.switchBindings);
+    const {index:pair, extended} = pairRank(settings.scan.switchBindings);
     const band = bands.find(item => item.changes === changes && item.remapped === (pair > 0));
     const value = band.start + (pair ? rank * customPairs + pair - 1 : rank);
     const holds = settings.scan.pressHoldShortcuts;
     if (holds !== undefined && typeof holds !== 'boolean') throw new TypeError('Invalid setting pressHoldShortcuts');
-    return (holds ? holdsPrefix : '') + codeAt(value);
+    const prefix = extended ? (holds ? extendedHoldsPrefix : extendedPrefix) : (holds ? holdsPrefix : '');
+    return prefix + codeAt(value);
   }
 
   function decode(code) {
-    const holds = typeof code === 'string' && code.startsWith(holdsPrefix);
-    const value = rankOf(holds ? code.slice(holdsPrefix.length) : code);
+    if (typeof code !== 'string') return null;
+    const prefix = prefixOf(code);
+    const extended = prefix === extendedPrefix || prefix === extendedHoldsPrefix;
+    const holds = prefix === holdsPrefix || prefix === extendedHoldsPrefix;
+    const value = rankOf(code.slice(prefix.length));
     if (value < 0 || value >= total) return null;
     const band = bands.find(item => value < item.end);
     let rank = value - band.start, changes = band.changes;
     const pair = band.remapped ? 1 + rank % customPairs : 0;
     if (band.remapped) rank = Math.floor(rank / customPairs);
-    const result = { scan:{switchBindings:pairAt(pair), pressHoldShortcuts:holds}, display:{} };
+    if (extended && pair >= addedPairs.length) return null;
+    const result = { scan:{switchBindings:pairAt(pair, extended), pressHoldShortcuts:holds}, display:{} };
     for (let i = fields.length - 1; i >= 0; i--) {
       const [section, name, choices] = fields[i];
       const target = section ? result[section] : result;

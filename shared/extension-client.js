@@ -27,6 +27,14 @@
     if(voice&&!subscribedVoice&&voice.onSettingsChange){subscribedVoice=true;voice.onSettingsChange(()=>syncScanSettings());}
     if(!state.connected||!scan)return;
     const v=voice?.getSettings()||{},settings={...scan.getSettings(),voice:v.voiceName||'',rate:v.rate||1,tts:v.ttsEnabled!==false};
+    // An older Companion would replace an unsupported pair with Space and Enter
+    // in every running player. Keep those players on their last working settings.
+    const pair=settings.switchBindings;
+    if(pair && [pair.scan,pair.select].some(key=>window.NarbeSwitchInput?.isNavigationKey?.(key.code)) &&
+       !(state.capabilities.includes('switch-input-v1') && state.capabilities.includes('switch-input-navigation'))){
+      lastScanSettings='';
+      return;
+    }
     const signature=JSON.stringify(settings);if(signature===lastScanSettings)return;
     try{await request('SYNC_SCAN',settings,2000);lastScanSettings=signature;}catch{}
   }

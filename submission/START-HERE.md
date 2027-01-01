@@ -8,9 +8,9 @@ Version 1.2.1 adds the optional press-down shortcut for scanning backward in the
 
 | Local path | Purpose |
 | --- | --- |
-| `releases/1.2.1-auto-scan/bennys-hub-companion-1.2.1-auto-scan.zip` | Current website testing package with 31 members: 1.2.1 plus the Auto Scan timer fix in `shared/choice-scan.js` |
-| `releases/1.2.1-auto-scan/extension/` | Unpacked release for isolated HTTPS testing |
-| `releases/1.2.1/bennys-hub-companion-1.2.1.zip` | Original 1.2.1 package, without that fix. Preserve it unchanged. |
+| `releases/1.2.1-navigation-switches/bennys-hub-companion-1.2.1-navigation-switches.zip` | Current website testing package with the Auto Scan timer fix and assigned navigation switches |
+| `releases/1.2.1-navigation-switches/extension/` | Unpacked release for isolated HTTPS testing |
+| `releases/1.2.1/bennys-hub-companion-1.2.1.zip` | Original 1.2.1 package. Preserve this and the preceding Auto Scan archive unchanged. |
 | `submission/COMPANION-1.2.1-SHA256SUMS.txt` | CI checksum for the current testing package, with the original 1.2.1 checksum as a comment. Preserve the 1.2.0 and 1.1.0 archives and checksums. |
 | `extension/` | Workspace extension for local preview; not the production-origin package. |
 | `dist/` | Generated public website; Pages uploads its contents only. |

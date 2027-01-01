@@ -56,6 +56,27 @@ let browser;
   await page.reload();
   await page.locator('#modal-cancel').click();
   assert.equal(await page.evaluate(()=>NarbeScanManager.getSettings().selectionActivation),'press');
+  // Restore a remapped profile from the offline keypad, including its two-key trial.
+  const profile = require('../shared/settings-code.js').decode('A5');
+  profile.scan.switchBindings.scan.code='ArrowLeft';
+  profile.scan.switchBindings.select.code='ArrowRight';
+  const arrows = require('../shared/settings-code.js').encode(profile);
+  await page.locator('#screen-home [data-target="settings"]').click();
+  await page.waitForFunction(()=>settingsOwnsScan());
+  await page.locator('#settings-code').click();
+  await page.locator('#code-enter').click();
+  await page.keyboard.type(arrows.toLowerCase(),{delay:80});
+  await page.locator('#code-key-review').click();
+  await page.locator('#code-use').click();
+  await expect(page.locator('#code-settings')).toHaveAttribute('data-phase','trial');
+  for(const code of ['ArrowLeft','ArrowRight']) {
+    await page.waitForTimeout(350);
+    await page.keyboard.press(code,{delay:40});
+  }
+  await expect(page.locator('#code-number')).toHaveText(arrows);
+  await page.reload();
+  await page.waitForFunction(()=>NarbeScanManager.isInputReady());
+  assert.deepEqual(await page.evaluate(()=>NarbeScanManager.getSwitchPreferences().switchBindings),profile.scan.switchBindings);
   assert.deepEqual(errors,[]);
   console.log('Offline mobile settings passed for',current,'including exact cached scripts, Auto Scan confirmation, code review, application and reload.');
 })().catch(error=>{console.error(error);process.exitCode=1;}).finally(()=>browser?.close());

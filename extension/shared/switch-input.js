@@ -17,7 +17,14 @@
   const fields = (value, names) => record(value) && Object.keys(value).length === names.length &&
     names.every(name => Object.hasOwn(value,name));
   const family = code => code === 'NumpadEnter' ? 'Enter' : code;
+  // A navigation key is a switch only after an explicit assignment.
+  const navigation = Object.freeze({
+    ArrowLeft:'Left arrow', ArrowRight:'Right arrow', ArrowUp:'Up arrow', ArrowDown:'Down arrow',
+    Home:'Home', End:'End', PageUp:'Page Up', PageDown:'Page Down', Insert:'Insert', Delete:'Delete'
+  });
+  const isNavigationKey = code => Object.hasOwn(navigation, code);
   const names = Object.freeze({
+    ...navigation,
     Space:'Spacebar', Enter:'Return (Enter)', Comma:'Comma', Period:'Period', Slash:'Slash',
     Backslash:'Backslash', Semicolon:'Semicolon', Quote:'Quote', Backquote:'Backtick',
     Minus:'Minus', Equal:'Equals', BracketLeft:'Left bracket', BracketRight:'Right bracket',
@@ -117,6 +124,6 @@
     if (id === select.code) return 'Enter';
     return null;
   }
-  return Object.freeze({ normalizePatch, preferences, createObserver, defaults, resolve, displayName,
+  return Object.freeze({ normalizePatch, preferences, createObserver, defaults, resolve, displayName, isNavigationKey,
     binding:code=>binding({type:'key',code}) });
 });

@@ -22,7 +22,11 @@ Benny's Hub began with caregivers building for Ben, who has TUBB4A-related Leuko
 
 **Scan** moves through choices. **Select** chooses one. The defaults are Spacebar and Return. Return and number-pad Enter form one assignment. Use the current physical button names in prompts. Older code may still say Space or Enter for these logical roles.
 
-The web Hub accepts supported keyboard events by `KeyboardEvent.code`. These include letters, digits, Space, Return and selected punctuation and number-pad keys in `shared/switch-input.js`. An external switch that sends a supported keystroke can use that route. Test the device's actual output. Dedicated switch events, mouse buttons as switch bindings and gamepads have no general binding path here. Direct mouse or touch actions remain available. Preserve native typing and composition in editable fields.
+The web Hub accepts supported keyboard events by `KeyboardEvent.code`. These include letters, digits, Space, Return, assignable navigation keys and selected punctuation and number-pad keys in `shared/switch-input.js`. An external switch that sends a supported keystroke can use that route. Test the device's actual output. Dedicated switch events, mouse buttons as switch bindings and gamepads have no general binding path here. Direct mouse or touch actions remain available. Preserve native typing and composition in editable fields.
+
+Only assigned keys are switches. The four arrow keys, Home, End, Page Up, Page Down, Insert and Delete can be assigned to either role in Settings → Switch buttons. A Down arrow assigned to Scan does exactly what Scan does, including in Auto Scan. It has no built-in direction or focus action. Keep Tab and Shift+Tab reserved. Escape, Backspace and browser Back cancel where offered. Modifier combinations and system shortcuts are not switch assignments.
+
+Test a Down arrow assignment for Scan and Right arrow for Select. Confirm both twice, reload, then check Step, one-switch Auto Scan, Pause and return. The remaining arrows, Tab and the original Space and Return must stay inactive. Restore the buttons and confirm the arrows become inactive again.
 
 ### Settings → Switch buttons
 
@@ -115,7 +119,7 @@ Serve the Hub at `/bennyshub/` and each game at its own `/<repo>/` route on the 
 Load these shared scripts once, **before** switch listeners in a game, tool or nested playable route. Keep release versions aligned with the deployed Hub.
 
 ```html
-<script src="/bennyshub/shared/switch-input.js?v=20261225"></script>
+<script src="/bennyshub/shared/switch-input.js?v=20270101b"></script>
 <script src="/bennyshub/shared/switch-runtime.js?v=20270101a"></script>
 <script src="/bennyshub/shared/aim-pause.js?v=20261225"></script>
 <script src="/bennyshub/shared/shot.js?v=20261225"></script>
@@ -315,7 +319,7 @@ Once the vehicle reaches either outside lane, three **additional** outward taps 
 
 Check Step, Auto Scan with Select alone and remapped switches in the launcher and every playable entry, both framed and standalone. Test Tab, Shift+Tab, arrows, old bindings and unrelated letters on a focused button. They must never move the scan or activate anything. Repeat in nested rows, menus, Pause, Settings and dialogs. Confirm text entry stays local and switching resumes on return. Test short taps, holds, recovery without holding and Exit.
 
-Run `npm run test:switch-only` with the sibling game checkouts present. Use `-- --sources --nested` for the source audit, `-- --standalone --nested` for direct entries and `-- --handoffs` for intercepted destinations. Also run `node scripts/check-hub-switch-exits.cjs`. A browser test cannot verify an actual switch or a player’s ability to recover.
+Run `npm run test:switch-only` with the sibling game checkouts present. Use `-- --sources --nested` for the source audit, `-- --standalone --nested` for direct entries and `-- --handoffs` for intercepted destinations. Also run `node scripts/check-hub-switch-exits.cjs`. With an older Companion, verify the player warning and its Cancel option before launching with assigned arrows. A browser test cannot verify an actual switch or a player’s ability to recover.
 
 Record the app, mode, player, setting combination, expected result, actual result, device and remaining limits. Treat a simulated test, an intercepted action and a player completing a task as distinct evidence.
 

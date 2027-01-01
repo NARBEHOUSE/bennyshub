@@ -187,15 +187,16 @@ async function deny(page, frame, keys=['Tab','Shift+Tab','ArrowLeft','ArrowRight
   assert.deepEqual(probe.leaked,[],'Unassigned key reached application '+JSON.stringify(probe.leaked));
   assert.deepEqual(await state(frame),baseline,'A key changed the active switch choice');
 }
-async function remap(frame) {
-  await frame.evaluate(()=>{
+async function remap(frame, arrowPair = false) {
+  await frame.evaluate(arrowPair=>{
     const prefs=JSON.parse(localStorage.getItem('narbe-scan-settings')||'{}');
-    const switchBindings={version:1,scan:{type:'key',code:'KeyJ'},select:{type:'key',code:'KeyK'}};
+    const switchBindings={version:1,scan:{type:'key',code:arrowPair?'ArrowDown':'KeyJ'},select:{type:'key',code:arrowPair?'ArrowRight':'KeyK'}};
     localStorage.setItem('narbe-scan-settings',JSON.stringify({...prefs,autoScan:false,parking:'off',
       inputSensitivityIndex:0,scanSpeedIndex:0,switchBindings}));
     NarbeScanManager.reload();
-  });
-  await frame.waitForFunction(()=>NarbeSwitchInput.label('scan')==='J' && NarbeSwitchInput.label('select')==='K');
+  },arrowPair);
+  await frame.waitForFunction(arrows=>NarbeSwitchInput.label('scan')===(arrows?'Down arrow':'J') &&
+    NarbeSwitchInput.label('select')===(arrows?'Right arrow':'K'),arrowPair);
   await wait(150);
 }
 async function launcher(page) {
@@ -263,7 +264,22 @@ async function launcher(page) {
     await page.waitForFunction(()=>!exitConfirmOpen());
     assert.deepEqual(await page.evaluate(()=>switchProbe.blocked),method==='Confirm'?['close']:[]);
   }
-  await remap(page);await deny(page,page,['Tab','Shift+Tab','Space','Enter']);
+  await enterMenu('settings');await page.locator('#settings-switches').click();
+  for(const [role,arrow] of [['scan','Down'],['select','Right']]){
+    await page.locator('#change-'+role+'-button').click();
+    await wait(350);await tap(page,'Arrow'+arrow);await wait(300);await tap(page,'Arrow'+arrow);
+    await page.waitForFunction(()=>document.getElementById('switch-dialog').hidden,null,{timeout:4500});
+    assert.equal(await page.evaluate(r=>NarbeSwitchInput.label(r),role),arrow+' arrow');
+  }
+  await enterMenu('home');await page.evaluate(()=>NarbeScanManager.reload());await wait(220);
+  await deny(page,page,['Tab','Shift+Tab','Space','Enter','ArrowLeft','ArrowUp']);
+  await tap(page,'ArrowDown');assert.equal(await active(),'nav:tools');await tap(page,'ArrowRight');
+  await page.waitForFunction(()=>currentScreen==='tools'&&hubMenuOwnsScan());
+  await enterMenu('home');await page.evaluate(()=>NarbeScanManager.previewAutoScan(true));
+  await page.waitForFunction(()=>hubMenuScanner.getState().id==='nav:tools');await tap(page,'ArrowRight');
+  await page.waitForFunction(()=>currentScreen==='tools'&&hubMenuOwnsScan());
+  await page.evaluate(()=>NarbeScanManager.previewAutoScan(false));await enterMenu('home');
+  await remap(page);await deny(page,page,['Tab','Shift+Tab','Space','Enter','ArrowDown','ArrowRight']);
   await tap(page,'j');assert.equal(await active(),'nav:tools');await tap(page,'k');
   await page.waitForFunction(()=>currentScreen==='tools'&&hubMenuOwnsScan());
   await enterMenu('home');
@@ -298,14 +314,14 @@ async function appChecks(page,app) {
   await tap(page,'Space');
   const first=await state(frame);
   assert(first.some(([i])=>i>=0),'Step did not highlight a choice '+JSON.stringify(first));
-  await remap(frame);
-  await deny(page,frame,['Space','Enter','Tab','Shift+Tab','ArrowRight']);
-  await tap(page,'j');
+  await remap(frame,true);
+  await deny(page,frame,['Space','Enter','Tab','Shift+Tab','ArrowUp','ArrowLeft']);
+  await tap(page,'ArrowDown');
   const step=await state(frame);
   assert.notDeepEqual(step,first,'Remapped scan did not move');
   if (step.every(([i])=>i<0)){
     // Single-row tools offer a blank after their only scan stop.
-    await tap(page,'j');assert.deepEqual(await state(frame),first);await tap(page,'j');
+    await tap(page,'ArrowDown');assert.deepEqual(await state(frame),first);await tap(page,'ArrowDown');
   }
   await frame.evaluate(()=>NarbeScanManager.previewAutoScan(true));
   await frame.waitForFunction(step=>switchProbe.states().some(([i])=>i>=0)&&
@@ -314,7 +330,7 @@ async function appChecks(page,app) {
   // Keep the selected game's own probe, even if Exit installs a blank frame
   // or the app opens a nested, non-interactive media frame.
   await frame.evaluate(()=>{if(self!==top) top.switchProbe.child=switchProbe;});
-  await tap(page,'k');
+  await tap(page,'ArrowRight');
   const result=await page.evaluate(()=>{
     const p=switchProbe.child||switchProbe;
     return {selected:p.selected,pads:p.padCalls,blocked:p.blocked};

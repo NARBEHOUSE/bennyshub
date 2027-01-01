@@ -5,7 +5,7 @@ Companion connects Streaming, Day Hub and Journal to the web Hub. Games and thei
 ## Development and release
 
 - For local testing, load this directory unpacked in a disposable desktop Chrome or Edge profile. Start the Hub at http://127.0.0.1:4173/bennyshub/ and refresh it after reloading the extension. Close old player windows and open a fresh stream.
-- The production ZIP for manual testing is `releases/1.2.1-auto-scan/bennys-hub-companion-1.2.1-auto-scan.zip`. It connects to the public Hub. Localhost access is removed. The file at the root of the ZIP is `manifest.json`. Publishing Hub files does not change the store listing.
+- The production ZIP for manual testing is `releases/1.2.1-navigation-switches/bennys-hub-companion-1.2.1-navigation-switches.zip`. It connects to the public Hub. Localhost access is removed. The file at the root of the ZIP is `manifest.json`. Publishing Hub files does not change the store listing.
 - Follow [release maintenance](../submission/START-HERE.md) for shared helper synchronization and immutable archives. From the Hub root, run `node scripts/sync-companion-shared.cjs --check` and `node scripts/package-companion.cjs --check` to verify without writing. Follow [switch testing](../docs/testing/SWITCH-ACCESS-TESTING.md#5-companion) and [setup and permissions](../docs/development/WEB-COMPANION.md).
 - Review `policy.mjs`, `hub-content.js` and `manifest.json` together if the production Hub address or path changes. Preserve the bundled ical.js 2.2.1 MPL-2.0 [license](vendor/ICAL-LICENSE).
 
@@ -32,3 +32,5 @@ The existing **Install, offline, Companion & data → My data → Journal → Ex
 Choose **Unlock browser** and confirm to hand control to the streaming site. This is a scanned exit. Show and speak the full warning before releasing the switches. Cancel keeps the bar in control. Alt+Shift+B opens the warning and a second press confirms. Escape cancels. When unlocked, choose **Lock controls** or press Alt+Shift+B to resume scanning. This choice stays with the playback tab across sign-in reloads. Netflix profile tiles can appear as scannable choices. The player never chooses a profile automatically.
 
 Scan pause uses only a dotted outline on the selected Companion button; the shared outline-only policy adds no Paused text marker or badge. Parked status and normal playback feedback remain inline.
+
+The player advertises both switch-input-v1 and switch-input-navigation. The Hub checks both when the player assigns an arrow, Home, End, Page Up, Page Down, Insert or Delete. Older players keep their working controls on a live settings change. Starting a new stream with unsupported assignments requires a spoken warning and confirmation.

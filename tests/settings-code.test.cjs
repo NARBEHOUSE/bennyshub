@@ -120,7 +120,7 @@ test('press hold preference extends the original code and resets on original cod
   assert.equal(codec.decode('AH99999999'),null);
 });
 
-test('all 4,032 key assignments have distinct portable codes', () => {
+test('all 4,032 original key assignments have distinct portable codes', () => {
   const seen = new Set();
   for (const scan of keys) for (const select of keys) {
     if (scan === select) continue;
@@ -130,7 +130,39 @@ test('all 4,032 key assignments have distinct portable codes', () => {
   assert.equal(seen.size,4032);
 });
 
+const navigation = ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','PageUp','PageDown','Insert','Delete'];
+test('assigned navigation switches round trip without changing existing codes', () => {
+  const input = require('../shared/switch-input.js');
+  assert.equal(input.displayName('ArrowLeft'),'Left arrow');
+  assert.equal(input.displayName('PageDown'),'Page Down');
+  assert.equal(codec.encode({...defaults,scan:{...defaults.scan,switchBindings:bindings('KeyJ','KeyK')}}),'GMBMS');
+  assert.deepEqual(codec.decode('AHGL3QC').scan.switchBindings,bindings('KeyF','KeyJ'));
+  for(const key of ['Tab','Escape','Backspace','ShiftLeft','ControlLeft','Unidentified']) assert.equal(input.binding(key),undefined);
+  assert.equal(codec.decode('AXGQKLU'),null,'unused extension payload');
+  const seen = new Set();
+  for(const key of navigation) {
+    assert.equal(input.resolve(key,input.defaults),null);
+    assert.equal(input.binding(key),key);
+    assert.equal(input.isNavigationKey(key),true);
+    const earlier = keys.concat(navigation.slice(0,navigation.indexOf(key)));
+    for(const other of earlier) for(const pair of [bindings(key,other),bindings(other,key)]) {
+      const prefs = input.preferences({switchBindings:pair});
+      assert.equal(input.resolve(pair.scan.code,prefs),'Space');
+      assert.equal(input.resolve(pair.select.code,prefs),'Enter');
+      for(const held of [false,true]) {
+        const profile = held ? largest : defaults;
+        const code = roundtrip({...profile,scan:{...profile.scan,switchBindings:pair,pressHoldShortcuts:held}});
+        assert(code.startsWith(held?'AY':'AX'));
+        for(let i=1;i<code.length;i++) assert.notEqual(codec.lengthFor(code.slice(0,i)),i);
+        seen.add(code);
+      }
+    }
+  }
+  assert.equal(seen.size,2740);
+});
+
 test('deterministic randomized profiles across all settings and stored hold modes', () => {
+  const allKeys=keys.concat(navigation);
   let state=5141;
   function pick(list) {
     state = (Math.imul(state,1664525)+1013904223) >>> 0;
@@ -138,7 +170,7 @@ test('deterministic randomized profiles across all settings and stored hold mode
   }
   const bool=()=>pick([false,true]);
   for (let n=0;n<4000;n++) {
-    const scan = pick(keys), select = pick(keys.filter(k=>k!==scan));
+    const scan = pick(allKeys), select = pick(allKeys.filter(k=>k!==scan));
     const profile = {
       scan: {
         autoScan:bool(), rowScanning:bool(), scanSpeedIndex:pick([0,1,2,3,4]), inputSensitivityIndex:pick([0,1,2,3]),

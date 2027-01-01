@@ -93,10 +93,12 @@ async function tools({id,run,until,key,checkDialog}){
   const query = selector=>'gameFrame.document.querySelector('+JSON.stringify(selector)+')';
   const click = selector=>query(selector)+'.click()';
   const warning = '[data-switch-handoff]';
+  let scan='Space', select='Return';
   const check = (kind, open, label, expected, closed='true')=>checkDialog({
     kind, open:async()=>{
       await run(open+';void 0');
       await until('!!'+query(warning));
+      if(scan==='ArrowLeft') assert.match(await run(query(warning)+'.textContent'), /switches to Space and Enter/);
       const info = await run(`(() => {
         const box = ${query(warning)};
         const body = box.querySelector('#handoffMessage,#setupMessage,#editor-warning,.warning-message');
@@ -107,9 +109,9 @@ async function tools({id,run,until,key,checkDialog}){
       assert.deepEqual(info,{buttons:['Cancel',label],visible:true,read:true},'Expected visible, fully spoken warning with Cancel first');
     },
     cancel:async()=>{
-      await key('Space');
+      await key(scan);
       await until('!!'+query(warning+' button:first-child:is(.scan-highlight,.highlighted,.modal-highlight)'));
-      await key('Return');
+      await key(select);
     },
     confirm:click(warning+' button:last-child'),
     expected, closed
@@ -128,8 +130,15 @@ async function tools({id,run,until,key,checkDialog}){
   if(id==='streaming'){
     await run(click('#btn-settings'));
     await check('Streaming editor',click('[onclick="openEditorConfirm()"]'),'Open Editor',/window/);
-    // Simulate an older Companion. OPEN_STREAM ends at the local stub.
-    await run("gameFrame.BennyExtension.state.capabilities=['streaming'];void 0");
+    // A v1 player can handle letters but loses a pair containing an arrow.
+    scan='ArrowLeft';select='ArrowRight';
+    await run(`{
+      gameFrame.BennyExtension.state.capabilities=['streaming','switch-input-v1'];
+      const prefs=JSON.parse(gameFrame.localStorage.getItem('narbe-scan-settings')||'{}');
+      prefs.switchBindings={version:1,scan:{type:'key',code:'ArrowLeft'},select:{type:'key',code:'ArrowRight'}};
+      gameFrame.localStorage.setItem('narbe-scan-settings',JSON.stringify(prefs));
+      gameFrame.NarbeScanManager.reload();
+    } void 0`);
     await check('Older Companion player',
       "gameFrame.launchContent('https://www.youtube.com/watch?v=12345678901','Test video')",
       'Open Player',/^OPEN_STREAM$/);

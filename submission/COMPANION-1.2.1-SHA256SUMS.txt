@@ -1,2 +1,3 @@
 # Original 1.2.1 package, kept unchanged: 3c2e10dfec51aad8b7e31767f6b3da20ba421646583618980b23038e7eeb8c3e  bennys-hub-companion-1.2.1.zip
-1f2dcc601b2fa512014d42e1acd64b950a9335efcab7df850610a1f92f78a22e  dist/downloads/bennys-hub-companion-1.2.1-auto-scan.zip
+# Previous Auto Scan package, kept unchanged: 1f2dcc601b2fa512014d42e1acd64b950a9335efcab7df850610a1f92f78a22e  dist/downloads/bennys-hub-companion-1.2.1-auto-scan.zip
+984beaac991e464d0b1b40dabc5e0cb4108703722e12ecb64983098c30c5c0ec  dist/downloads/bennys-hub-companion-1.2.1-navigation-switches.zip

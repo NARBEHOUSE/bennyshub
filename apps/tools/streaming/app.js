@@ -1125,8 +1125,8 @@ function getDefaultPlexUrl(episodesData) {
 // spokenLabel overrides the default "Opening <title>" announcement, so callers like
 // Start Over can describe what they're actually doing without being talked over.
 function launchContent(url, title, type="movies", season=null, episode=null, spokenLabel=null, reset=false) {
-    // Prevent double launching
-    if (isLaunching) return;
+    // A second activation must not bypass an open handoff warning.
+    if (streamWarning || isLaunching) return;
 
     try { WebStreaming.playbackURL(url); } catch (error) {
         WebStreaming.status(error.message);
@@ -1144,14 +1144,19 @@ function launchContent(url, title, type="movies", season=null, episode=null, spo
         }
         return openConfirmedStream(url, title, type, season, episode, spokenLabel);
     };
-    // New Companion players continue the same switch controls in the managed
-    // window. Older installations require the original release shortcuts.
-    if (BennyExtension.supports('switch-input-v1')) return launch();
+    // Early v1 players silently reset both bindings when either key is unsupported.
+    const supportsBindings = BennyExtension.supports('switch-input-v1');
+    const { scan, select } = NarbeScanManager.getSwitchPreferences().switchBindings;
+    const needsNavigation = [scan, select].some(key => NarbeSwitchInput.isNavigationKey?.(key.code));
+    if (supportsBindings && (!needsNavigation || BennyExtension.supports('switch-input-navigation'))) return launch();
+    const reason = supportsBindings
+        ? 'This version of Companion cannot use your assigned buttons. It switches to Space and Enter.'
+        : 'This version of Companion uses its own buttons on release.';
     const controls = h.auto ? 'Use Enter to select.' : 'Use Space to move and Enter to select.';
     const resetText = reset ? ' This starts over from the beginning.' : '';
     showStreamingWarning('Open Player', destination + ' opens in a player window.' + resetText +
-        ' Hub switch scanning stops there. This version of Companion uses its own buttons on release. ' +
-        controls + ' You may need help to return to Streaming.', launch);
+        ' Hub switch scanning stops there. ' + reason + ' ' + controls +
+        ' You may need help to return to Streaming.', launch);
 }
 
 async function openConfirmedStream(url, title, type, season, episode, spokenLabel) {
